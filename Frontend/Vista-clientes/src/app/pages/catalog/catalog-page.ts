@@ -90,7 +90,8 @@ export class CatalogPageComponent {
     });
   }
 
-  protected onSearch(): void {
+  protected onSearch(event?: Event): void {
+    event?.preventDefault();
     this.applyQuery({ page: 1 });
   }
 

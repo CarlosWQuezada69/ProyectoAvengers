@@ -21,8 +21,35 @@
   tbody tr:hover { background: #242424; }
 }
 
+.thumb-cell { width: 104px; }
+
 .thumb {
-  width: 60px; height: 40px; border-radius: 4px; object-fit: cover; background: #242424;
+  display: block;
+  width: 76px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #242424;
+  border: 1px solid #2A2A2A;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+tbody tr:hover .thumb {
+  border-color: #3a3a3a;
+  transform: scale(1.04);
+}
+
+.thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6f6f6f;
+  background: linear-gradient(135deg, #1e1e22, #141416);
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 .actions { display: flex; gap: 4px; }
@@ -48,8 +75,41 @@
   input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
 }
 
+.slider-form__preview {
+  border: 1px solid #2A2A2A;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #111113;
+}
+
+.preview-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.slider-form__replace-hint {
+  margin: 0;
+  color: #B3B3B3;
+  font-size: 12px;
+}
+
 .modal-actions {
   display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .section-header { flex-wrap: wrap; }
+
+  .modal-actions { flex-direction: column-reverse; }
+
+  .modal-actions app-btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb { transition: none; }
+  tbody tr:hover .thumb { transform: none; }
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }

@@ -20,7 +20,6 @@ public class AboutController : ControllerBase
     }
 
     [HttpGet]
-    [ResponseCache(Duration = 120)]
     public async Task<ActionResult<AboutInfoDto>> GetAbout()
     {
         var about = await _context.AboutInfos

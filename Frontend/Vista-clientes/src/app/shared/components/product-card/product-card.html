@@ -6,6 +6,10 @@
       [alt]="product().name"
     />
     <span class="product-card__sheen" aria-hidden="true"></span>
+    <span class="product-card__view" aria-hidden="true">
+      Ver pieza
+      <app-icon name="arrow-right" size="14"></app-icon>
+    </span>
 
     @if (hasDiscount()) {
       <span class="product-card__badge">-{{ discountPercent() }}%</span>
@@ -28,6 +32,7 @@
         <span class="product-card__price--compare">{{ compare }}</span>
       }
     </div>
+    <p class="product-card__tax">ITBIS incluido</p>
 
     <button
       class="btn btn-gold product-card__cta"

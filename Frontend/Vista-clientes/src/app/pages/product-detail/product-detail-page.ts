@@ -8,6 +8,10 @@ import { ProductDto, ProductListDto } from '../../core/models/product';
 import { IconComponent } from '../../shared/icon/icon';
 import { ProductImageFallbackComponent } from '../../shared/components/product-image-fallback/product-image-fallback';
 import { formatPrice } from '../../core/utils/format';
+import {
+  buildWhatsAppLink,
+  resolveWhatsAppNumber
+} from '../../core/utils/whatsapp';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 @Component({
@@ -36,15 +40,40 @@ export class ProductDetailPageComponent {
   readonly hasDiscount = computed(
     () => (this.product()?.compareAtPrice ?? 0) > (this.product()?.price ?? 0)
   );
+  readonly discountPercent = computed(() => {
+    const product = this.product();
+    if (!product?.compareAtPrice || product.compareAtPrice <= product.price) return 0;
+    return Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100);
+  });
   readonly inStock = computed(() => (this.product()?.stock ?? 0) > 0);
   readonly lowStock = computed(() => (this.product()?.stock ?? 0) > 0 && this.product()!.stock <= 5);
   readonly stockLabel = computed(() => {
     const stock = this.product()?.stock ?? 0;
-    if (stock <= 0) return 'Agotado';
-    if (stock <= 5) return `Últimas unidades (${stock})`;
-    return 'En stock';
+    if (stock <= 0) return 'Agotado por ahora';
+    if (stock === 1) return 'Última unidad disponible';
+    if (stock <= 5) return `Últimas ${stock} unidades`;
+    return 'Disponible ahora';
   });
   readonly maxQuantity = computed(() => Math.max(this.product()?.stock ?? 1, 1));
+
+  /** Enlace a WhatsApp con el producto, su precio y SKU ya escritos en el mensaje. */
+  readonly whatsappHref = computed(() => {
+    const product = this.product();
+    if (!product) return null;
+
+    const phone = resolveWhatsAppNumber(this.catalog.settings());
+    if (!phone) return null;
+
+    const productUrl = `${window.location.origin}/productos/${product.slug}`;
+    const message = [
+      `Hola, me interesa esta pieza: ${product.name}`,
+      `SKU: ${product.sku}`,
+      `Precio: ${formatPrice(product.price)}`,
+      productUrl
+    ].join('\n');
+
+    return buildWhatsAppLink(phone, message) || null;
+  });
 
   protected readonly gallery = computed(() => ({
     image: this.product()?.images[this.selectedImageIndex()] ?? null,

@@ -10,6 +10,7 @@
   </header>
 
   <div class="table-card">
+    <div class="table-scroll">
     <table class="table">
       <thead>
         <tr>
@@ -37,6 +38,7 @@
         }
       </tbody>
     </table>
+    </div>
     @if (totalPages() > 1) {
       <div class="pagination">
         <button class="page-btn" [disabled]="page <= 1" (click)="onPage(page - 1)">‹</button>

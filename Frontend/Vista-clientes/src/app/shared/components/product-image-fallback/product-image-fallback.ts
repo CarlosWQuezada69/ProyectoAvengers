@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 
 import { AssetUrlPipe } from '../../../core/pipes/asset-url.pipe';
 
@@ -28,8 +28,15 @@ let uid = 0;
   imports: [AssetUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (imageUrl(); as url) {
-      <img [src]="url | assetUrl" [alt]="alt()" loading="lazy" />
+    @if (showImage()) {
+      <img
+        [src]="imageUrl() | assetUrl"
+        [alt]="alt()"
+        loading="lazy"
+        [class.is-loaded]="loaded()"
+        (load)="loaded.set(true)"
+        (error)="onError()"
+      />
     } @else {
       <svg class="placeholder" viewBox="0 0 400 400" role="img" [attr.aria-label]="alt()">
         <defs>
@@ -88,6 +95,11 @@ let uid = 0;
       width: 100%;
       height: 100%;
       object-fit: var(--pf-object-fit, cover);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    img.is-loaded {
+      opacity: 1;
     }
     .placeholder {
       display: block;
@@ -103,4 +115,21 @@ export class ProductImageFallbackComponent {
 
   readonly theme = computed(() => themeFor(this.product().name));
   readonly gradientId = `ph-gradient-${++uid}`;
+
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly showImage = computed(() => !!this.imageUrl() && !this.failed());
+
+  constructor() {
+    // Al cambiar de imagen (galería, slider, navegación) se reintenta la carga.
+    effect(() => {
+      this.imageUrl();
+      this.loaded.set(false);
+      this.failed.set(false);
+    });
+  }
+
+  protected onError(): void {
+    this.failed.set(true);
+  }
 }

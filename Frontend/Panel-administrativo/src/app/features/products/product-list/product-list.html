@@ -17,6 +17,7 @@
   </header>
 
   <div class="table-card" reveal variant="fade">
+    <div class="table-scroll">
     <table class="table">
       <thead>
         <tr>
@@ -52,7 +53,7 @@
               </div>
             </td>
             <td>{{ product.sku }}</td>
-            <td class="price">${{ product.price.toFixed(2) }}</td>
+            <td class="price">{{ product.price | currency:'DOP':'symbol-narrow':'1.2-2' }}</td>
             <td>{{ product.stock }}</td>
             <td>
               <app-badge [variant]="product.isActive ? 'success' : 'neutral'">
@@ -76,6 +77,7 @@
         }
       </tbody>
     </table>
+    </div>
 
     @if (totalPages() > 1) {
       <div class="pagination">

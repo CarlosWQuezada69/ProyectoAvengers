@@ -10,3 +10,12 @@
 .roles-grid { display: flex; flex-wrap: wrap; gap: 12px; }
 .form-actions { display: flex; gap: 12px; justify-content: flex-end; padding-top: 8px; border-top: 1px solid #2A2A2A; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 640px) {
+  .section-header { flex-wrap: wrap; }
+  .form-card { padding: 18px; }
+  .user-form { max-width: none; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-actions { flex-direction: column-reverse; }
+  .form-actions app-btn { width: 100%; }
+}

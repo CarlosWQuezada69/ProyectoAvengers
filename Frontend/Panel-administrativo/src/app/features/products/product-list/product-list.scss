@@ -157,3 +157,15 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+@media (max-width: 640px) {
+  .page-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pagination {
+    gap: 6px;
+    padding: 12px;
+  }
+}

@@ -46,9 +46,8 @@
 
   /* Layout */
   --container-max: 1240px;
-  --header-top-h: 88px;
-  --nav-h: 56px;
-  --header-h: calc(var(--header-top-h) + var(--nav-h));
+  /* Altura del header sticky (una fila); se usa para el scroll a anclas */
+  --header-h: 84px;
 
   /* Transiciones */
   --ease: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
@@ -73,6 +72,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -459,6 +459,11 @@ a {
 .stagger.is-in-view > *:nth-child(6) { transition-delay: 400ms; }
 .stagger.is-in-view > *:nth-child(7) { transition-delay: 480ms; }
 .stagger.is-in-view > *:nth-child(8) { transition-delay: 560ms; }
+
+/* Bloqueo de scroll mientras se edita la cotización */
+body.quote-dialog-open {
+  overflow: hidden;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {

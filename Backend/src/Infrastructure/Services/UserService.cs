@@ -148,6 +148,8 @@ public class UserService : IUserService
         if (user == null) return false;
         if (!CanAccessUser(currentLevel, user.UserRoles.Max(ur => ur.Role.HierarchyLevel))) return false;
 
+        // Un usuario eliminado no debe bloquear el borrado de sus roles.
+        user.AssignRoles(Array.Empty<Guid>());
         user.SoftDelete();
         await _context.SaveChangesAsync();
         return true;

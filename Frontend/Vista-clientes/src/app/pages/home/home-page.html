@@ -1,63 +1,105 @@
-<section class="hero" aria-label="Destacados">
+<section
+  class="hero"
+  [class.is-paused]="paused()"
+  aria-roledescription="carrusel"
+  aria-label="Destacados"
+  (focusin)="pause()"
+  (focusout)="onFocusOut($event)"
+>
   <div class="hero__slides">
     @for (slide of slides(); track slide.id) {
       <div
         class="hero__slide"
         [class.is-active]="slide.id === currentSlide().id"
         [class.is-hidden]="slide.id !== currentSlide().id"
+        [attr.aria-hidden]="slide.id !== currentSlide().id"
       >
         <div class="hero__bg" aria-hidden="true">
-          <app-product-image-fallback
-            [product]="slide.productRef"
-            [imageUrl]="slide.imageUrl"
-          />
+          @if (slide.imageUrl) {
+            <app-product-image-fallback
+              [product]="slide.productRef"
+              [imageUrl]="slide.imageUrl"
+            />
+          } @else {
+            <div class="hero__scene">
+              <span class="hero__halo"></span>
+              <span class="hero__orbit hero__orbit--1"></span>
+              <span class="hero__orbit hero__orbit--2"></span>
+              <span class="hero__orbit hero__orbit--3"></span>
+              <span class="hero__spark hero__spark--1"></span>
+              <span class="hero__spark hero__spark--2"></span>
+              <span class="hero__spark hero__spark--3"></span>
+              <span class="hero__spark hero__spark--4"></span>
+              <span class="hero__spark hero__spark--5"></span>
+            </div>
+          }
         </div>
         <div class="hero__shade" aria-hidden="true"></div>
 
         <div class="container hero__content">
           <div class="hero__copy">
             <p class="hero__kicker">
-              <span class="hero__kicker-line" aria-hidden="true"></span>
+              <span class="hero__kicker-dot" aria-hidden="true"></span>
               {{ slide.kicker }}
             </p>
             <h1 class="hero__title">
-              <span>{{ slide.titleLine1 }}</span>
-              <span class="hero__title-accent">{{ slide.titleLine2 }}</span>
+              <span class="hero__line"><span>{{ slide.titleLine1 }}</span></span>
+              <span class="hero__line hero__line--accent"><span>{{ slide.titleLine2 }}</span></span>
             </h1>
             <p class="hero__desc">
-              Oro, plata y diamantes seleccionados a mano. Cada pieza llega con certificado de
-              calidad, envío asegurado y garantía de por vida.
+              Piezas seleccionadas a mano, con certificado de calidad, envío asegurado y garantía
+              de por vida.
             </p>
+            <div class="hero__actions">
+              <a
+                class="hero__cta"
+                [href]="ctaHref(slide)"
+                [attr.target]="isExternal(slide.linkUrl) ? '_blank' : null"
+                [attr.rel]="isExternal(slide.linkUrl) ? 'noopener noreferrer' : null"
+                (click)="onNavigate($event, slide)"
+              >
+                Descubrir la colección
+                <app-icon name="arrow-right" size="16"></app-icon>
+              </a>
+            </div>
           </div>
         </div>
       </div>
     }
   </div>
 
-  <div class="container hero__bar">
+  <div class="container hero__bar" (mouseenter)="pause()" (mouseleave)="resume()">
     <div class="hero__dots" role="tablist" aria-label="Seleccionar destacado">
       @for (slide of slides(); track slide.id) {
         <button
           class="hero__dot"
           [class.is-active]="slide.id === currentSlide().id"
           type="button"
+          role="tab"
+          [attr.aria-selected]="slide.id === currentSlide().id"
           [attr.aria-label]="'Ir a ' + slide.titleLine1"
           (click)="goTo(slide)"
-        ></button>
+        >
+          <span class="hero__dot-fill" aria-hidden="true"></span>
+        </button>
       }
     </div>
 
-    <div class="hero__counter" aria-hidden="true">
-      {{ current() + 1 | number: '2.0-0' }} / {{ slides().length | number: '2.0' }}
-    </div>
+    <div class="hero__nav">
+      <div class="hero__counter" aria-hidden="true">
+        <strong>{{ current() + 1 | number: '2.0-0' }}</strong>
+        <span class="hero__counter-sep"></span>
+        {{ slides().length | number: '2.0' }}
+      </div>
 
-    <div class="hero__arrows">
-      <button class="hero__arrow" type="button" aria-label="Anterior" (click)="prev()">
-        <app-icon name="chevron-left" size="20"></app-icon>
-      </button>
-      <button class="hero__arrow" type="button" aria-label="Siguiente" (click)="next()">
-        <app-icon name="chevron-right" size="20"></app-icon>
-      </button>
+      <div class="hero__arrows">
+        <button class="hero__arrow" type="button" aria-label="Anterior" (click)="prev()">
+          <app-icon name="chevron-left" size="20"></app-icon>
+        </button>
+        <button class="hero__arrow" type="button" aria-label="Siguiente" (click)="next()">
+          <app-icon name="chevron-right" size="20"></app-icon>
+        </button>
+      </div>
     </div>
   </div>
 </section>

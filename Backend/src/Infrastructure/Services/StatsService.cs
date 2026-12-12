@@ -161,11 +161,34 @@ public class StatsService : IStatsService
             ["not-found"] = "No encontrada"
         };
 
-        return rows.Select(r => new PageViewsStat
+        return rows
+            .Select(r => new { Key = NormalizePageKey(r.Key), r.Count })
+            .GroupBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new PageViewsStat
+            {
+                PageKey = g.Key,
+                PageLabel = labels.TryGetValue(g.Key, out var label) ? label : g.Key,
+                Count = g.Sum(x => x.Count)
+            })
+            .OrderByDescending(x => x.Count)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Unifica claves históricas (antes se enviaban rutas o etiquetas sueltas) con las claves canónicas.
+    /// </summary>
+    private static string NormalizePageKey(string key)
+    {
+        var normalized = (key ?? string.Empty).Trim().ToLowerInvariant();
+
+        return normalized switch
         {
-            PageKey = r.Key,
-            PageLabel = labels.TryGetValue(r.Key, out var label) ? label : r.Key,
-            Count = r.Count
-        }).ToList();
+            "" or "/" or "inicio" => "home",
+            "catalogo" or "catálogo" or "productos" => "catalog",
+            "producto" or "detalle-de-producto" or "detalle de producto" => "product",
+            "acerca" or "acerca-de" or "acerca de" => "about",
+            "#contacto" or "contacto" or "/#contacto" => "contact",
+            _ => normalized
+        };
     }
 }

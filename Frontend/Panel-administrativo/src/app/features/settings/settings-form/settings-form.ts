@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import { SettingsService } from '../../../core/services/settings.service';
 import { BrandingService } from '../../../core/services/branding.service';
 import { environment } from '../../../../environments/environment';
@@ -83,6 +84,21 @@ export class SettingsFormComponent implements OnInit {
     this.settingsService.update(key, value).subscribe(() => {
       this.branding.refresh();
       this.toast.show('Configuración guardada', 'success');
+    });
+  }
+
+  /** Guarda todos los campos de una sección (se usa al enviar el formulario con Enter). */
+  protected saveSection(keys: SettingKeys[]): void {
+    const updates = keys.map((key) =>
+      this.settingsService.update(key, String(this.form.get(key)?.value ?? '').trim())
+    );
+
+    forkJoin(updates).subscribe({
+      next: () => {
+        this.branding.refresh();
+        this.toast.show('Configuración guardada', 'success');
+      },
+      error: () => this.toast.show('No se pudieron guardar los cambios', 'error')
     });
   }
 

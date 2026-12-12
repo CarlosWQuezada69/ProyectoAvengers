@@ -4,7 +4,7 @@
   </header>
 
   <div [hidden]="loading">
-    <form [formGroup]="form" class="settings-section">
+    <form [formGroup]="form" (ngSubmit)="save()" class="settings-section">
       <h3>Información de la empresa</h3>
 
       <app-input formControlName="title" label="Título" placeholder="Acerca de The Avengers Joyero" />

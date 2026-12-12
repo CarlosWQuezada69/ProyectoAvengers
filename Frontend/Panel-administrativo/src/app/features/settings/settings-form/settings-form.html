@@ -12,7 +12,7 @@
         }
         <app-uploader (filesChange)="onLogoUpload($event)" />
       </div>
-      <form [formGroup]="form" class="settings-form">
+      <form [formGroup]="form" (ngSubmit)="saveSection(['business_name'])" class="settings-form">
         <app-input formControlName="business_name" label="Nombre del negocio" />
         <div class="form-actions">
           <app-btn size="sm" (click)="save('business_name')">Guardar</app-btn>
@@ -22,7 +22,7 @@
 
     <div class="settings-section">
       <h3>Legal</h3>
-      <form [formGroup]="form" class="settings-form">
+      <form [formGroup]="form" (ngSubmit)="saveSection(['copyright_text', 'rnc', 'address'])" class="settings-form">
         <app-input formControlName="copyright_text" label="Copyright" placeholder="© 2026 Mi Empresa" />
         <app-input formControlName="rnc" label="RNC" placeholder="1-01-00000-0" />
         <app-input formControlName="address" label="Dirección" placeholder="Calle, ciudad, país" />
@@ -36,7 +36,7 @@
 
     <div class="settings-section">
       <h3>Contacto</h3>
-      <form [formGroup]="form" class="settings-form">
+      <form [formGroup]="form" (ngSubmit)="saveSection(['contact_email', 'contact_phone', 'contact_whatsapp'])" class="settings-form">
         <app-input formControlName="contact_email" label="Correo de contacto" type="email" />
         <app-input formControlName="contact_phone" label="Teléfono" />
         <app-input formControlName="contact_whatsapp" label="WhatsApp" placeholder="+34 612 345 678" />
@@ -50,7 +50,7 @@
 
     <div class="settings-section">
       <h3>Redes sociales</h3>
-      <form [formGroup]="form" class="settings-form">
+      <form [formGroup]="form" (ngSubmit)="saveSection(['social_links'])" class="settings-form">
         <app-input formControlName="social_links" label="URLs (JSON)" placeholder='{"facebook":"...","instagram":"..."}' />
         <div class="form-actions">
           <app-btn size="sm" (click)="save('social_links')">Guardar</app-btn>

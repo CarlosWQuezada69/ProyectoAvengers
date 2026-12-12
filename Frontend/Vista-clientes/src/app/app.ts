@@ -8,6 +8,7 @@ import { SeoService } from './core/services/seo.service';
 import { SiteHeaderComponent } from './shared/layout/site-header';
 import { SiteFooterComponent } from './shared/layout/site-footer';
 import { CartDrawerComponent } from './shared/layout/cart-drawer';
+import { QuoteDialogComponent } from './shared/components/quote-dialog/quote-dialog';
 import { WhatsAppFloatComponent } from './shared/components/whatsapp-float/whatsapp-float';
 
 @Component({
@@ -17,6 +18,7 @@ import { WhatsAppFloatComponent } from './shared/components/whatsapp-float/whats
     SiteHeaderComponent,
     SiteFooterComponent,
     CartDrawerComponent,
+    QuoteDialogComponent,
     WhatsAppFloatComponent
   ],
   templateUrl: './app.html',
@@ -48,15 +50,15 @@ export class App {
   }
 
   private sendPageView(url: string): void {
-    const path = url.split('?')[0];
-    const segment = path.split('/').filter(Boolean)[0];
+    const path = url.split('#')[0].split('?')[0];
+    const segments = path.split('/').filter(Boolean);
 
     let page: string;
-    if (!segment) page = 'home';
-    else if (segment === 'productos') page = 'catalog';
-    else if (segment === 'producto') page = 'product';
-    else if (segment === 'acerca-de') page = 'about';
-    else page = segment;
+    if (segments.length === 0) page = 'home';
+    else if (segments[0] === 'productos' && segments.length > 1) page = 'product';
+    else if (segments[0] === 'productos') page = 'catalog';
+    else if (segments[0] === 'acerca' || segments[0] === 'acerca-de') page = 'about';
+    else page = segments[0];
 
     this.catalog.trackPageView(page).subscribe();
   }

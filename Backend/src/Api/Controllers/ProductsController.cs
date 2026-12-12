@@ -24,7 +24,6 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet]
-    [ResponseCache(Duration = 60, VaryByQueryKeys = new[] { "search", "categoryId", "minPrice", "maxPrice", "onlyAvailable", "sort", "page", "pageSize" })]
     public async Task<ActionResult<PaginatedResponse<ProductListDto>>> GetProducts(
         [FromQuery] string? search,
         [FromQuery] Guid? categoryId,
@@ -110,7 +109,6 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet("featured")]
-    [ResponseCache(Duration = 120)]
     public async Task<ActionResult<List<ProductListDto>>> GetFeatured()
     {
         var items = await _context.Products

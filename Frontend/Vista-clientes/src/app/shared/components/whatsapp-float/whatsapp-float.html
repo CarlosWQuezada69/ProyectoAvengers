@@ -1,5 +1,12 @@
 @if (href(); as url) {
-  <a class="whatsapp-float" [href]="url" target="_blank" rel="noopener" aria-label="Contáctanos por WhatsApp" title="Contáctanos por WhatsApp">
+  <a
+    class="whatsapp-float"
+    [href]="url"
+    target="_blank"
+    rel="noopener"
+    aria-label="Escríbenos por WhatsApp"
+  >
     <app-icon name="whatsapp" size="28"></app-icon>
+    <span class="whatsapp-float__label" aria-hidden="true">Escríbenos por WhatsApp</span>
   </a>
 }

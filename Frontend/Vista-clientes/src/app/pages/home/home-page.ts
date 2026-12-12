@@ -1,8 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { interval } from 'rxjs';
 
 import { CatalogService } from '../../core/services/catalog.service';
 import { CartService } from '../../core/services/cart.service';
@@ -128,6 +126,8 @@ function toSlide(item: SliderItemDto): HeroSlide {
   };
 }
 
+const AUTOPLAY_MS = 8000;
+
 @Component({
   selector: 'app-home-page',
   standalone: true,
@@ -139,24 +139,39 @@ function toSlide(item: SliderItemDto): HeroSlide {
 export class HomePageComponent {
   private readonly catalog = inject(CatalogService);
   private readonly cart = inject(CartService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly slides = signal<HeroSlide[]>(FALLBACK_SLIDES);
   readonly current = signal(0);
+  readonly paused = signal(false);
 
   readonly featured = signal<ProductListDto[]>(FALLBACK_PRODUCTS);
   readonly loading = signal(true);
 
   readonly currentSlide = computed(() => this.slides()[this.current()] ?? this.slides()[0]);
 
+  private readonly reduceMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  private timerHandle: number | null = null;
+  private remaining = AUTOPLAY_MS;
+  private startedAt = 0;
+
   constructor() {
-    interval(8000)
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.next());
+    this.destroyRef.onDestroy(() => this.clearTimer());
+
+    if (!this.reduceMotion) {
+      this.scheduleAdvance(AUTOPLAY_MS);
+    }
 
     this.catalog.getSlider().subscribe((items) => {
       if (items.length > 0) {
         this.slides.set(items.map(toSlide));
         this.current.set(0);
+        this.resetAutoplay();
       }
       this.loading.set(false);
     });
@@ -169,19 +184,113 @@ export class HomePageComponent {
     });
   }
 
+  /** Pausa el autoplay y el progreso visual mientras el hero tiene foco o el cursor encima. */
+  protected pause(): void {
+    if (this.paused() || this.reduceMotion) return;
+
+    this.paused.set(true);
+    if (this.timerHandle !== null) {
+      window.clearTimeout(this.timerHandle);
+      this.timerHandle = null;
+      this.remaining = Math.max(400, this.remaining - (Date.now() - this.startedAt));
+    }
+  }
+
+  protected resume(): void {
+    if (!this.paused() || this.reduceMotion) return;
+
+    this.paused.set(false);
+    this.scheduleAdvance(this.remaining > 0 ? this.remaining : AUTOPLAY_MS);
+  }
+
+  protected onFocusOut(event: FocusEvent): void {
+    const host = event.currentTarget as HTMLElement;
+    const next = event.relatedTarget as Node | null;
+    if (!next || !host.contains(next)) {
+      this.resume();
+    }
+  }
+
   protected next(): void {
-    this.current.update((i) => (i + 1) % this.slides().length);
+    this.step(1);
+    this.resetAutoplay();
   }
 
   protected prev(): void {
-    this.current.update((i) => (i - 1 + this.slides().length) % this.slides().length);
+    this.step(-1);
+    this.resetAutoplay();
   }
 
   protected goTo(slide: HeroSlide): void {
-    this.current.set(this.slides().findIndex((s) => s.id === slide.id));
+    const index = this.slides().findIndex((s) => s.id === slide.id);
+    if (index < 0 || index === this.current()) return;
+
+    this.current.set(index);
+    this.resetAutoplay();
+  }
+
+  protected ctaHref(slide: HeroSlide): string {
+    return slide.linkUrl?.trim() || '/productos';
+  }
+
+  protected isExternal(url: string | null): boolean {
+    return !!url && /^https?:\/\//i.test(url.trim());
+  }
+
+  /** Navega en la SPA para enlaces internos y deja que el navegador abra los externos. */
+  protected onNavigate(event: MouseEvent, slide: HeroSlide): void {
+    const url = this.ctaHref(slide);
+    if (this.isExternal(url)) return;
+
+    event.preventDefault();
+    void this.router.navigateByUrl(url);
   }
 
   protected addToCart(product: ProductListDto): void {
     this.cart.add(product);
+  }
+
+  private step(delta: number): void {
+    const total = this.slides().length;
+    if (total === 0) return;
+
+    this.current.update((index) => (index + delta + total) % total);
+  }
+
+  private resetAutoplay(): void {
+    if (this.reduceMotion) return;
+
+    if (this.paused()) {
+      this.remaining = AUTOPLAY_MS;
+      return;
+    }
+
+    this.scheduleAdvance(AUTOPLAY_MS);
+  }
+
+  private scheduleAdvance(delay: number): void {
+    this.clearTimer();
+    this.remaining = delay;
+    this.startedAt = Date.now();
+
+    this.timerHandle = window.setTimeout(() => {
+      this.timerHandle = null;
+
+      // No avanza en pestañas ocultas; retoma al volver.
+      if (typeof document !== 'undefined' && document.hidden) {
+        this.scheduleAdvance(AUTOPLAY_MS);
+        return;
+      }
+
+      this.step(1);
+      this.scheduleAdvance(AUTOPLAY_MS);
+    }, delay);
+  }
+
+  private clearTimer(): void {
+    if (this.timerHandle !== null) {
+      window.clearTimeout(this.timerHandle);
+      this.timerHandle = null;
+    }
   }
 }

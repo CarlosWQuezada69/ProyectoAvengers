@@ -1,0 +1,360 @@
+@if (isOpen()) {
+  <div class="quote-backdrop" (click)="close()" aria-hidden="true"></div>
+
+  <section
+    #dialog
+    class="quote-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="quote-title"
+    tabindex="-1"
+  >
+    <header class="quote-dialog__head">
+      <div>
+        <p class="quote-dialog__eyebrow">{{ businessName() }}</p>
+        <h2 id="quote-title">Generar cotización</h2>
+        <p class="quote-dialog__hint">
+          Elige el tipo de cliente, revisa los artículos y descarga. Los datos de la empresa se toman
+          de Ajustes; lo demás es opcional.
+        </p>
+      </div>
+      <button class="quote-dialog__close" type="button" aria-label="Cerrar" (click)="close()">
+        <app-icon name="close" size="20" />
+      </button>
+    </header>
+
+    <form class="quote-dialog__form" [formGroup]="form" (ngSubmit)="generate()">
+      <div class="quote-dialog__body">
+        <!-- Emisor (datos automáticos de Ajustes) -->
+        <div class="quote-issuer">
+          <div class="quote-issuer__info">
+            <span class="quote-issuer__label">Emisor</span>
+            <strong>{{ businessName() }}</strong>
+            @if (issuerDetails().length > 0) {
+              <p>{{ issuerDetails().join(' · ') }}</p>
+            }
+          </div>
+          @if (adminSettingsUrl) {
+            <a class="quote-issuer__link" [href]="adminSettingsUrl" target="_blank" rel="noopener">
+              Editar en Ajustes
+            </a>
+          }
+        </div>
+
+        <!-- Tipo de cliente: primero, porque define el formulario -->
+        <section class="quote-section">
+          <div class="quote-section__head">
+            <h3>¿Para quién es la cotización?</h3>
+            <span>Elige una opción y el formulario se adapta</span>
+          </div>
+
+          <div class="quote-choices" role="radiogroup" aria-label="Tipo de cliente">
+            <label class="quote-choice" [class.is-active]="formValue().customerType === 'final'">
+              <input type="radio" formControlName="customerType" value="final" />
+              <strong>Consumidor final</strong>
+              <span>Persona natural · precios con ITBIS incluido</span>
+            </label>
+
+            <label class="quote-choice" [class.is-active]="formValue().customerType === 'business'">
+              <input type="radio" formControlName="customerType" value="business" />
+              <strong>Empresa</strong>
+              <span>RNC · ITBIS discriminado por producto</span>
+            </label>
+
+            <label class="quote-choice" [class.is-active]="formValue().customerType === 'agent'">
+              <input type="radio" formControlName="customerType" value="agent" />
+              <strong>Agente de retención</strong>
+              <span>Incluye nota de retención de ITBIS</span>
+            </label>
+          </div>
+
+          <p class="quote-section__note">{{ customerTypeHint() }}</p>
+        </section>
+
+        <!-- Datos del cliente -->
+        <section class="quote-section">
+          <div class="quote-section__head">
+            <h3>
+              {{ taxIncluded() ? 'Datos del consumidor' : 'Datos de la empresa' }}
+            </h3>
+            <span>
+              @if (taxIncluded()) {
+                Solo lo esencial · los datos vacíos se omiten en el PDF
+              } @else {
+                Opcional · si falta un dato se mostrará entre corchetes
+              }
+            </span>
+          </div>
+
+          <div class="quote-grid">
+            <label class="qfield">
+              <span>{{ taxIncluded() ? 'Nombre' : 'Nombre o razón social' }}</span>
+              <input
+                type="text"
+                formControlName="customerName"
+                [attr.autocomplete]="taxIncluded() ? 'name' : 'organization'"
+                [placeholder]="taxIncluded() ? 'Ej. Carlos Quezada' : '[Nombre o razón social]'"
+              />
+            </label>
+
+            @if (!taxIncluded()) {
+              <label class="qfield">
+                <span>RNC</span>
+                <input type="text" formControlName="customerDocument" placeholder="[RNC]" />
+              </label>
+
+              <label class="qfield">
+                <span>Persona de contacto</span>
+                <input type="text" formControlName="customerContact" autocomplete="name" placeholder="[Contacto]" />
+              </label>
+            }
+
+            <label class="qfield">
+              <span>Teléfono / WhatsApp</span>
+              <input
+                type="tel"
+                formControlName="customerPhone"
+                autocomplete="tel"
+                [placeholder]="taxIncluded() ? 'Ej. 809-555-1234' : '[Teléfono]'"
+              />
+            </label>
+
+            <label class="qfield">
+              <span>Correo</span>
+              <input
+                type="email"
+                formControlName="customerEmail"
+                autocomplete="email"
+                [placeholder]="taxIncluded() ? 'Ej. cliente@correo.com' : '[Correo]'"
+              />
+            </label>
+
+            @if (!taxIncluded()) {
+              <label class="qfield">
+                <span>Dirección</span>
+                <input type="text" formControlName="customerAddress" autocomplete="street-address" placeholder="[Dirección]" />
+              </label>
+            }
+          </div>
+
+          @if (taxIncluded()) {
+            <button
+              type="button"
+              class="quote-more"
+              [attr.aria-expanded]="showClientExtras()"
+              (click)="toggleClientExtras()"
+            >
+              {{ showClientExtras() ? 'Ocultar datos adicionales' : 'Agregar RNC/cédula, dirección y contacto (opcional)' }}
+            </button>
+
+            @if (showClientExtras()) {
+              <div class="quote-grid quote-grid--extras">
+                <label class="qfield">
+                  <span>RNC o cédula</span>
+                  <input type="text" formControlName="customerDocument" placeholder="[RNC o cédula]" />
+                </label>
+
+                <label class="qfield">
+                  <span>Persona de contacto</span>
+                  <input type="text" formControlName="customerContact" autocomplete="name" placeholder="[Contacto]" />
+                </label>
+
+                <label class="qfield qfield--wide">
+                  <span>Dirección</span>
+                  <input type="text" formControlName="customerAddress" autocomplete="street-address" placeholder="[Dirección]" />
+                </label>
+              </div>
+            }
+          }
+        </section>
+
+        <!-- Datos de la cotización -->
+        <section class="quote-section">
+          <div class="quote-section__head">
+            <h3>Datos de la cotización</h3>
+          </div>
+
+          <div class="quote-grid">
+            <label class="qfield">
+              <span>Moneda</span>
+              <select formControlName="currency">
+                <option value="DOP">Peso dominicano (DOP)</option>
+                <option value="USD">Dólar estadounidense (USD)</option>
+              </select>
+            </label>
+
+            @if (formValue().currency === 'USD') {
+              <label class="qfield">
+                <span>Tasa de cambio (DOP por US$1)</span>
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  formControlName="exchangeRate"
+                  placeholder="Ej. 59.50"
+                />
+              </label>
+            }
+
+            <label class="qfield">
+              <span>Vigencia</span>
+              <input type="text" formControlName="validity" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Opciones avanzadas -->
+        <details class="quote-advanced">
+          <summary>
+            <span class="quote-advanced__title">Opciones avanzadas</span>
+            <span class="quote-advanced__hint">
+              Referencia, vendedor, forma de pago, entrega, garantía, datos bancarios y notas ·
+              opcional
+            </span>
+          </summary>
+
+          <div class="quote-advanced__body">
+            <div class="quote-grid">
+              <label class="qfield">
+                <span>Referencia del cliente o proyecto</span>
+                <input type="text" formControlName="reference" placeholder="[Referencia]" />
+              </label>
+
+              <label class="qfield">
+                <span>Emitido por (nombre y cargo)</span>
+                <input type="text" formControlName="seller" placeholder="[Nombre y cargo del vendedor]" />
+              </label>
+
+              <label class="qfield">
+                <span>Forma de pago</span>
+                <input type="text" formControlName="paymentTerms" placeholder="[Contado / crédito a X días / anticipo de X%]" />
+              </label>
+
+              <label class="qfield">
+                <span>Tiempo de entrega</span>
+                <input type="text" formControlName="deliveryTime" placeholder="[Plazo de entrega]" />
+              </label>
+
+              <label class="qfield qfield--wide">
+                <span>Lugar de entrega y flete</span>
+                <input type="text" formControlName="deliveryPlace" placeholder="[Lugar de entrega y quién asume el flete]" />
+              </label>
+
+              <label class="qfield qfield--wide">
+                <span>Garantía</span>
+                <textarea rows="2" formControlName="warranty" placeholder="[Garantía conforme a la Ley 358-05]"></textarea>
+              </label>
+
+              <label class="qfield qfield--wide">
+                <span>Política de cambios y devoluciones</span>
+                <textarea rows="2" formControlName="returnPolicy" placeholder="[Política de cambios y devoluciones]"></textarea>
+              </label>
+
+              <label class="qfield qfield--wide">
+                <span>Datos bancarios para transferencia</span>
+                <textarea rows="2" formControlName="bankInfo" placeholder="[Banco, tipo de cuenta, número y titular]"></textarea>
+              </label>
+
+              <label class="qfield qfield--wide">
+                <span>Notas adicionales</span>
+                <textarea rows="2" formControlName="notes" placeholder="[Notas u observaciones para el cliente]"></textarea>
+              </label>
+            </div>
+            <p class="quote-advanced__note">
+              Estos datos se guardan en este navegador para reutilizarlos en la próxima cotización.
+            </p>
+          </div>
+        </details>
+
+        <!-- Artículos -->
+        <section class="quote-section">
+          <div class="quote-section__head">
+            <h3>Artículos</h3>
+            <span>
+              {{ taxIncluded() ? 'Precios con ITBIS incluido' : 'Precios sin ITBIS' }} · ajusta
+              descuento e ITBIS por producto
+            </span>
+          </div>
+
+          <div class="quote-items">
+            <div class="quote-items__head" aria-hidden="true">
+              <span>Producto</span>
+              <span>Desc.</span>
+              <span>ITBIS</span>
+              <span class="is-right">Importe</span>
+            </div>
+
+            @for (item of displayLines(); track item.line.product.id; let i = $index) {
+              <div class="quote-item">
+                <div class="quote-item__product">
+                  <strong>{{ item.line.product.name }}</strong>
+                  <span>
+                    {{ item.line.product.sku || 'Sin SKU' }} · {{ item.line.quantity }} ×
+                    {{ money(item.computed.unitPrice) }}
+                  </span>
+                </div>
+
+                <label class="quote-item__field">
+                  <span>Desc. %</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    inputmode="decimal"
+                    [value]="item.setting.discountPercent"
+                    (input)="setDiscount(i, $any($event.target).value)"
+                  />
+                </label>
+
+                <label class="quote-item__field">
+                  <span>ITBIS</span>
+                  <select
+                    [value]="item.setting.taxRate"
+                    (change)="setTaxRate(i, $any($event.target).value)"
+                  >
+                    <option value="0.18">18%</option>
+                    <option value="0.16">16%</option>
+                    <option value="0">Exento</option>
+                  </select>
+                </label>
+
+                <div class="quote-item__total">
+                  <span>Importe</span>
+                  <strong>{{ money(item.computed.total) }}</strong>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="quote-summary">
+            <div class="quote-summary__rows">
+              <div><span>Subtotal {{ taxIncluded() ? '(con ITBIS)' : '' }}</span><span>{{ money(totals().subtotal) }}</span></div>
+              <div><span>Descuentos</span><span>- {{ money(totals().discountTotal) }}</span></div>
+              <div><span>Monto gravado</span><span>{{ money(totals().taxableBase) }}</span></div>
+              <div><span>Monto exento</span><span>{{ money(totals().exemptBase) }}</span></div>
+              <div><span>ITBIS</span><span>{{ money(totals().taxTotal) }}</span></div>
+              <div class="is-total">
+                <span>Total general</span><span>{{ money(totals().total) }}</span>
+              </div>
+            </div>
+            <p class="quote-summary__words">{{ totalWords() }}</p>
+          </div>
+        </section>
+      </div>
+
+      <footer class="quote-dialog__actions">
+        @if (error()) {
+          <p class="quote-dialog__error" role="alert">{{ error() }}</p>
+        }
+        <div class="quote-dialog__buttons">
+          <button type="button" class="btn btn-ghost" (click)="close()">Cancelar</button>
+          <button type="submit" class="btn btn-gold" [disabled]="!canDownload()">
+            <app-icon name="download" size="18" />
+            {{ submitting() ? 'Generando PDF...' : 'Descargar PDF' }}
+          </button>
+        </div>
+      </footer>
+    </form>
+  </section>
+}

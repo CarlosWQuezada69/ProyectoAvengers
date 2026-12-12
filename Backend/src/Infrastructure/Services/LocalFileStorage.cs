@@ -19,7 +19,12 @@ public class LocalFileStorage : IFileStorage
         var dir = Path.Combine(_basePath, folder);
         Directory.CreateDirectory(dir);
 
-        var uniqueName = $"{Guid.NewGuid():N}_{fileName}";
+        // Solo el nombre del archivo: evita rutas como ../.. u otros separadores.
+        var safeName = Path.GetFileName(fileName);
+        if (string.IsNullOrWhiteSpace(safeName))
+            safeName = "archivo";
+
+        var uniqueName = $"{Guid.NewGuid():N}_{safeName}";
         var filePath = Path.Combine(dir, uniqueName);
 
         await using var stream = new FileStream(filePath, FileMode.Create);

@@ -200,6 +200,43 @@ router-outlet + * {
   box-shadow: var(--shadow-sm);
 }
 
+/* Scroll horizontal para tablas en pantallas estrechas. */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.table-scroll > .table {
+  min-width: 640px;
+}
+
+@media (max-width: 640px) {
+  .table-scroll > .table {
+    min-width: 720px;
+  }
+
+  .table th,
+  .table td {
+    padding: 10px 12px;
+  }
+
+  .section-header {
+    flex-wrap: wrap;
+  }
+
+  .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .search-bar,
+  .search-input {
+    width: 100%;
+  }
+}
+
 @keyframes pageFadeIn {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }

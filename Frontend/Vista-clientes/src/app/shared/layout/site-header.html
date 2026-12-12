@@ -1,5 +1,5 @@
 <header class="site-header" [class.is-scrolled]="scrolled()">
-  <div class="container site-header__top">
+  <div class="container site-header__inner">
     <a class="site-header__logo" routerLink="/" [attr.aria-label]="businessName() + ' — Inicio'">
       @if (logoUrl(); as url) {
         <span class="site-header__logo-mark site-header__logo-image">
@@ -15,9 +15,77 @@
       </span>
     </a>
 
+    <!-- Navegación de escritorio -->
+    <nav class="site-header__nav" aria-label="Navegación principal">
+      <div class="site-header__nav-inner">
+        @if (categories().length) {
+          <div
+            class="site-header__collections"
+            (mouseenter)="onCollectionsEnter()"
+            (mouseleave)="onCollectionsLeave()"
+            (focusin)="onCollectionsEnter()"
+            (focusout)="onCollectionsFocusOut($event)"
+          >
+            <button
+              class="site-header__nav-link site-header__collections-btn"
+              type="button"
+              [class.is-active]="currentUrl().startsWith('/productos') || collectionsOpen()"
+              [class.is-open]="collectionsOpen()"
+              [attr.aria-expanded]="collectionsOpen()"
+              (click)="toggleCollections()"
+            >
+              Productos
+              <app-icon name="chevron-down" size="14"></app-icon>
+            </button>
+
+            @if (collectionsOpen()) {
+              <div class="site-header__dropdown">
+                <p class="site-header__dropdown-title">
+                  Explora por colección
+                  <span>{{ categories().length }} líneas</span>
+                </p>
+                <div class="site-header__dropdown-grid">
+                  @for (category of categories(); track category.id) {
+                    <button
+                      class="site-header__dropdown-item"
+                      type="button"
+                      (click)="goToCategory(category)"
+                    >
+                      <span class="site-header__dropdown-thumb">
+                        <app-icon name="gem" size="18"></app-icon>
+                      </span>
+                      <span class="site-header__dropdown-label">
+                        <strong>{{ category.name }}</strong>
+                        @if (category.description) {
+                          <small>{{ category.description }}</small>
+                        }
+                      </span>
+                    </button>
+                  }
+                </div>
+                <a class="site-header__dropdown-all" routerLink="/productos">
+                  Ver todo el catálogo
+                  <app-icon name="arrow-right" size="15"></app-icon>
+                </a>
+              </div>
+            }
+          </div>
+        } @else {
+          <a class="site-header__nav-link" routerLink="/productos" routerLinkActive="is-active">
+            Productos
+          </a>
+        }
+
+        <a class="site-header__nav-link" routerLink="/acerca" routerLinkActive="is-active">
+          Acerca de
+        </a>
+        <a class="site-header__nav-link" routerLink="/" fragment="contacto">Contacto</a>
+      </div>
+    </nav>
+
     <div class="site-header__actions">
       <button class="site-header__action" type="button" aria-label="Carrito" (click)="openCart()">
-        <app-icon name="cart" size="22"></app-icon>
+        <app-icon name="cart" size="21"></app-icon>
         @if (cartCount() > 0) {
           <span class="site-header__badge">{{ cartCount() }}</span>
         }
@@ -28,69 +96,6 @@
       </button>
     </div>
   </div>
-
-  <!-- Navegación de escritorio -->
-  <nav class="site-header__nav" aria-label="Navegación principal">
-    <div class="container site-header__nav-inner">
-      @for (link of navLinks; track link.label) {
-        @if (link.label === 'Contacto') {
-          <span class="site-header__nav-separator" aria-hidden="true"></span>
-        }
-        <a
-          class="site-header__nav-link"
-          [routerLink]="link.href"
-          [queryParams]="link.query"
-          [fragment]="link.fragment"
-        >{{ link.label }}</a>
-      }
-
-      @if (categories().length) {
-        <div
-          class="site-header__collections"
-          (mouseenter)="collectionsOpen.set(true)"
-          (mouseleave)="collectionsOpen.set(false)"
-        >
-        <button
-          class="site-header__nav-link site-header__collections-btn"
-          type="button"
-          [class.is-active]="collectionsOpen()"
-          (click)="toggleCollections()"
-        >
-          Colecciones
-          <app-icon name="chevron-down" size="15"></app-icon>
-        </button>
-
-        @if (collectionsOpen()) {
-          <div class="site-header__dropdown">
-            <div class="site-header__dropdown-grid">
-              @for (category of categories(); track category.id) {
-                <button
-                  class="site-header__dropdown-item"
-                  type="button"
-                  (click)="goToCategory(category)"
-                >
-                  <span class="site-header__dropdown-thumb">
-                    <app-icon name="gem" size="18"></app-icon>
-                  </span>
-                  <span class="site-header__dropdown-label">
-                    <strong>{{ category.name }}</strong>
-                    @if (category.description) {
-                      <small>{{ category.description }}</small>
-                    }
-                  </span>
-                </button>
-              }
-              <a class="site-header__dropdown-all" routerLink="/productos">
-                Ver todo el catálogo
-                <app-icon name="arrow-right" size="15"></app-icon>
-              </a>
-            </div>
-          </div>
-        }
-      </div>
-    }
-  </div>
-  </nav>
 </header>
 
 <!-- Menú móvil -->

@@ -8,70 +8,74 @@
 <section class="catalog">
   <div class="container">
     <!-- Filtros -->
-    <div class="catalog__toolbar" reveal>
-      <form class="filters__search" (ngSubmit)="onSearch()">
-        <app-icon name="search" size="18"></app-icon>
-        <input
-          type="search"
-          aria-label="Buscar en el catálogo"
-          placeholder="Buscar joyas…"
-          [value]="search()"
-          (input)="search.set(($any($event.target)).value)"
-        />
-        <button class="filters__search-btn" type="submit" aria-label="Buscar">
-          Buscar
-        </button>
-      </form>
-
-      <div class="filters__group">
-        <div class="filters__field">
-          <label for="cat-select">Categoría</label>
-          <select
-            id="cat-select"
-            class="filters__select"
-            aria-label="Filtrar por categoría"
-            [value]="categoryId()"
-            (change)="onCategoryChange(($any($event.target)).value)"
-          >
-            <option value="">Todas</option>
-            @for (category of flatCategories(); track category.id) {
-              <option [value]="category.id">{{ category.name }}</option>
-            }
-          </select>
+    <form class="catalog-filters" reveal (submit)="onSearch($event)">
+      <div class="filter filter--search">
+        <label class="filter__label" for="catalog-search">Buscar</label>
+        <div class="filter__search">
+          <app-icon name="search" size="18"></app-icon>
+          <input
+            id="catalog-search"
+            type="search"
+            aria-label="Buscar en el catálogo"
+            placeholder="Joyas, referencia, colección…"
+            [value]="search()"
+            (input)="search.set(($any($event.target)).value)"
+          />
+          <button class="filter__search-btn" type="submit">Buscar</button>
         </div>
+      </div>
 
-        <div class="filters__field">
-          <label for="sort-select">Ordenar</label>
-          <select
-            id="sort-select"
-            class="filters__select"
-            aria-label="Ordenar productos"
-            [value]="sort()"
-            (change)="onSortChange(($any($event.target)).value)"
-          >
-            @for (option of sortOptions; track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </select>
-        </div>
+      <div class="filter filter--category">
+        <label class="filter__label" for="cat-select">Categoría</label>
+        <select
+          id="cat-select"
+          class="filter__select"
+          aria-label="Filtrar por categoría"
+          [value]="categoryId()"
+          (change)="onCategoryChange(($any($event.target)).value)"
+        >
+          <option value="">Todas</option>
+          @for (category of flatCategories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </div>
 
-        <label class="filters__switch" [class.is-on]="onlyAvailable()">
+      <div class="filter filter--sort">
+        <label class="filter__label" for="sort-select">Ordenar</label>
+        <select
+          id="sort-select"
+          class="filter__select"
+          aria-label="Ordenar productos"
+          [value]="sort()"
+          (change)="onSortChange(($any($event.target)).value)"
+        >
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter filter--switch">
+        <span class="filter__label">Disponibilidad</span>
+        <label class="filter__switch" [class.is-on]="onlyAvailable()">
           <input
             type="checkbox"
             [checked]="onlyAvailable()"
             (change)="onAvailabilityChange(($any($event.target)).checked)"
           />
-          <span class="filters__switch-track" aria-hidden="true"></span>
+          <span class="filter__switch-track" aria-hidden="true"></span>
           Solo disponibles
         </label>
-
-        @if (search() || categoryId() || onlyAvailable() || sort() !== 'newest') {
-          <button class="filters__reset" type="button" (click)="resetFilters()">
-            Limpiar
-          </button>
-        }
       </div>
-    </div>
+
+      @if (search() || categoryId() || onlyAvailable() || sort() !== 'newest') {
+        <button class="filter__reset" type="button" (click)="resetFilters()">
+          <app-icon name="close" size="14"></app-icon>
+          Limpiar
+        </button>
+      }
+    </form>
 
     <!-- Meta de resultados -->
     <div class="catalog__meta" reveal variant="fade">

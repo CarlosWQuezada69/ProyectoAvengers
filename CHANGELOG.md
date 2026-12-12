@@ -56,6 +56,64 @@
 
 **Verificación**: builds OK (backend con 28/28 tests, panel y tienda); slider con 4 ítems verificado por API; navegación del panel probada con Chromium sin recargas ni parpadeo; push `03ba40f`.
 
+### 2026-12-11 — Cotización en PDF real (jsPDF) y fix de filtros en móvil
+
+**Tienda (Vista-clientes)**
+- Se reemplazó la plantilla HTML imprimible de la cotización (se perdía al cerrar el carrito por estar dentro de `@if (isOpen())`) por un **PDF real generado en el navegador** con `jsPDF` + `jspdf-autotable` + `qrcode`.
+- El PDF (tamaño carta) incluye:
+  - Encabezado con logo, nombre comercial, razón social, RNC, dirección, teléfono/WhatsApp, correo y web/redes.
+  - Número secuencial `COT-AAAA-0001`, fecha, vigencia, moneda (DOP/USD) con tasa, referencia y tipo de cliente.
+  - Datos del cliente: nombre/razón social, RNC/cédula, contacto, dirección, teléfono y correo.
+  - Tabla con código/SKU, descripción, cantidad, unidad, precio unitario, descuento, ITBIS e importe.
+  - Totales: subtotal, descuentos, monto gravado, monto exento, ITBIS (18 %, 16 % y exento por línea) y total general.
+  - Total en letras, condiciones comerciales, notas y datos bancarios.
+  - Cláusulas legales: no es comprobante fiscal, Ley 172-13 y aceptación electrónica Ley 126-02.
+  - Bloque de aceptación (nombre, firma, sello, fecha) y QR con enlace de aceptación por WhatsApp.
+- Reglas aplicadas: consumidor final con ITBIS incluido (Ley 358-05); empresa con ITBIS discriminado; agente de retención con nota de retención. Los datos faltantes se imprimen entre corchetes `[...]`.
+- Nuevo `QuoteDialogComponent` (ReactiveForms) con totales en vivo, descuento e ITBIS editables por producto, validación de tasa USD y diseño responsive.
+- Formulario simplificado: para **consumidor final** solo pide nombre, teléfono/WhatsApp y correo; RNC/cédula, dirección y persona de contacto quedan en un desplegable opcional. Referencia, vendedor, condiciones comerciales y datos bancarios pasan a **Opciones avanzadas** (plegadas por defecto).
+- Bloque **Emisor** de solo lectura en el diálogo con los datos de empresa que se imprimirán en el PDF y enlace a Ajustes.
+- En el PDF, el consumidor final ya no muestra corchetes de RNC, dirección o contacto si están vacíos, ni datos bancarios cuando no aplican.
+- La numeración se guarda en `localStorage` y solo avanza cuando el PDF se genera correctamente.
+- `jsPDF`, `autotable` y `qrcode` se cargan de forma diferida para no inflar el bundle inicial (se eliminó la advertencia de presupuesto de 500 kB).
+- Fix móvil del catálogo: en la barra de filtros en columna, `.filters__search` conservaba `flex: 1 1 280px`, lo que producía un buscador de ~280 px de alto. Ahora usa `flex: 0 0 auto; width: 100%` y el resto de filtros ocupa el ancho disponible.
+- Se añadió el icono `download` y se retiraron `printQuote`, la plantilla `.quote-print` y su CSS de impresión.
+
+**Verificación**
+- `npm run build` OK. PDF probado con consumidor final (ITBIS incluido) y con empresa + USD + 3 líneas (ITBIS 18 %, 16 % y exento, descuentos 10 %, 0 % y 5 %): los totales cuadran al centavo y el total en letras corresponde.
+- Capturas a 400 × 614 del catálogo y del diálogo de cotización: buscador y formulario ya no se deforman.
+- Datos pendientes de completar en Settings: logo, web/redes, razón social real y datos de contacto reales (RNC y teléfonos actuales son demo). La numeración es local al navegador; si se requiere numeración oficial habría que generarla en el backend.
+
+### 2026-12-11 — Pulido visual de la tienda: header, hero, catálogo y ficha de producto
+
+**Tienda (Vista-clientes)**
+- **Header rediseñado** en una sola fila (logo · navegación centrada · acciones): `Productos` agrupa las categorías en un desplegable y se retiraron `Inicio` (lo cubre el logo) y `Colecciones` como ítem aparte.
+- El logo y el padding se encogen al hacer scroll (`is-scrolled`) y el header se mantiene sticky; `--header-h` quedó en `84px` y `html` usa `scroll-padding-top` para que los enlaces a anclas (p. ej. `/#contacto`) no queden bajo el header.
+- Desplegable de `Productos`: apertura inmediata al hover/click, cierre diferido de 180 ms para cruzar al panel sin parpadeos, soporte de teclado/foco, puente invisible, dos columnas con `minmax(0, 1fr)` y descripciones limitadas a 2 líneas para que ningún texto se salga.
+- **Hero rediseñado**: escena abstracta (sin imagen), kicker, título con palabra destacada, descripción y CTA escalonados; dots con progreso, pausa/reanudación al interactuar, swipe táctil y `prefers-reduced-motion`. Se añadió un ajuste para pantallas bajas y se verificó que el kicker ya no se recorta bajo el header a 390, 1440 y 1920 px.
+- Se eliminó el enlace secundario `Ver catálogo` del hero para dejar una sola llamada a la acción.
+- **Catálogo**: nueva barra de filtros con etiquetas (`Buscar`, `Categoría`, `Ordenar`, `Disponibilidad`) alineadas a una misma línea base; buscador tipo píldora con botón integrado, selects con chevron propio, switch de disponibilidad y botón `Limpiar`; distribución en 4 columnas en escritorio y 2 en móvil, sin desbordes.
+- **Tarjetas de producto**: overlay `Ver pieza` al hover, etiqueta de categoría, precio actual/comparativo y nota `ITBIS incluido`.
+- **Ficha de producto editorial**: galería grande con badges (`-X%`), contador y miniaturas; panel de información sticky con colección, título, precio final y comparativo, descripción, datos (referencia y colección), compra (cantidad y CTA), WhatsApp contextual, condiciones de envío/garantía y tarjetas de confianza. Responsive de una columna en móvil, sin desbordes horizontales.
+- La directiva `reveal` usa un umbral más tolerante (`0.01`, margen inferior `-48px`) para que el contenido no se quede oculto tras recargas o saltos de scroll.
+- El logo/imagen de producto 404 cae al placeholder con fade-in y reintento al cambiar de URL.
+
+**Panel administrativo**
+- Tablas con scroll horizontal y paginación táctil; precios con `CurrencyPipe`; formularios de usuario/producto y ajustes responsive.
+- Miniaturas del slider con placeholder cuando no hay imagen y vista previa 16:9.
+
+**Backend**
+- Se eliminó `[ResponseCache]` de los GET públicos (categorías, productos, slider, about): era la causa de las respuestas cacheadas que hacían desaparecer categorías recién creadas.
+- `LocalFileStorage.SaveAsync` sanea el nombre con `Path.GetFileName` antes de escribir en `uploads`.
+- `UserService.DeleteAsync` limpia los roles del usuario antes del `SoftDelete`; `RolesController` responde `409` al intentar borrar un rol con usuarios asignados.
+- Tracking de vistas normalizado: `/acerca` → `about`, `/productos/:slug` → `product` y `#contacto` → `contact`; `StatsService` unifica además claves históricas (`acerca`, `#contacto`) para que el panel no muestre filas duplicadas.
+
+**Verificación**
+- `npm run build` OK en tienda y panel (sin warnings de presupuesto de estilos; los umbrales de advertencia se ajustaron a 12 kB, por debajo del error de 16 kB); backend compila y **28/28 tests** en verde con el SDK 8 aislado.
+- Pruebas en navegador real (Brave): hero y dropdown a 1920/1440/390 px, ficha de producto en escritorio y móvil, filtros del catálogo, ancla `/#contacto`, cotización PDF y API pública.
+- Dashboard del panel verificado tras normalizar el tracking: Inicio, Catálogo, Contacto, Acerca de y Detalle de producto, sin filas duplicadas.
+- Pendiente de contenido real en Settings: logo, redes, razón social y datos de contacto (RNC y teléfonos siguen siendo demo).
+
 ## Frontend (Angular) — Prioridades
 
 ### Alta

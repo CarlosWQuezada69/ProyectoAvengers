@@ -2,143 +2,233 @@
   <div class="container detail-skeleton" aria-hidden="true">
     <div class="detail-skeleton__media"></div>
     <div class="detail-skeleton__info">
+      <div class="detail-skeleton__line short"></div>
+      <div class="detail-skeleton__line tall"></div>
+      <div class="detail-skeleton__line medium"></div>
+      <div class="detail-skeleton__line"></div>
       <div class="detail-skeleton__line"></div>
       <div class="detail-skeleton__line short"></div>
-      <div class="detail-skeleton__line medium"></div>
     </div>
   </div>
 } @else if (product(); as product) {
-  <div class="container detail">
-    <nav class="breadcrumb" reveal variant="fade" aria-label="Migajas">
-      <a routerLink="/">Inicio</a>
-      <span aria-hidden="true">/</span>
-      <a routerLink="/productos">Productos</a>
-      <span aria-hidden="true">/</span>
-      <span class="breadcrumb__current">{{ product.name }}</span>
-    </nav>
+  <div class="detail-page">
+    <span class="detail-page__glow" aria-hidden="true"></span>
 
-    <div class="detail__grid">
-      <div class="gallery" reveal variant="left">
-        <div class="gallery__main">
-          <app-product-image-fallback
-            [product]="product"
-            [imageUrl]="gallery().image?.url ?? null"
-            [alt]="gallery().image?.altText ?? product.name"
-          />
-          @if (hasDiscount()) {
-            <span class="gallery__badge">Oferta</span>
-          }
-        </div>
-
-        @if (gallery().count > 1) {
-          <div class="gallery__thumbs">
-            @for (image of product.images; track image.id; let i = $index) {
-              <button
-                class="gallery__thumb"
-                [class.is-active]="i === selectedImageIndex()"
-                type="button"
-                [attr.aria-label]="'Ver imagen ' + (i + 1)"
-                (click)="selectImage(i)"
-              >
-                <app-product-image-fallback [product]="product" [imageUrl]="image.url" [alt]="image.altText ?? product.name" />
-              </button>
-            }
-          </div>
-        }
-      </div>
-
-      <div class="detail__info" reveal variant="right" [revealDelay]="80">
+    <div class="container detail">
+      <nav class="breadcrumb" reveal variant="fade" aria-label="Ruta de navegación">
+        <a routerLink="/">Inicio</a>
+        <app-icon class="breadcrumb__sep" name="chevron-right" size="12"></app-icon>
+        <a routerLink="/productos">Productos</a>
+        <app-icon class="breadcrumb__sep" name="chevron-right" size="12"></app-icon>
         @if (product.categoryName) {
-          <a class="detail__category" routerLink="/productos" [queryParams]="{ cat: product.categoryId ?? '' }">
-            {{ product.categoryName }}
-          </a>
+          <a
+            routerLink="/productos"
+            [queryParams]="{ cat: product.categoryId ?? '' }"
+          >{{ product.categoryName }}</a>
+          <app-icon class="breadcrumb__sep" name="chevron-right" size="12"></app-icon>
         }
+        <span class="breadcrumb__current">{{ product.name }}</span>
+      </nav>
 
-        <h1 class="detail__title">{{ product.name }}</h1>
+      <div class="detail__grid">
+        <section class="gallery" reveal variant="left" aria-label="Imágenes de la pieza">
+          <div class="gallery__stage">
+            <app-product-image-fallback
+              class="gallery__image"
+              [product]="product"
+              [imageUrl]="gallery().image?.url ?? null"
+              [alt]="gallery().image?.altText ?? product.name"
+            />
 
-        <div class="detail__price">
-          <span class="detail__price-current">{{ price() }}</span>
-          @if (compareAt(); as compare) {
-            <span class="detail__price-compare">{{ compare }}</span>
-          }
-        </div>
+            <div class="gallery__badges">
+              @if (hasDiscount()) {
+                <span class="gallery__badge">-{{ discountPercent() }}%</span>
+              }
+              @if (!inStock()) {
+                <span class="gallery__badge gallery__badge--out">Agotado</span>
+              }
+            </div>
 
-        <p class="detail__stock" [class.is-low]="lowStock()" [class.is-out]="!inStock()">
-          <span class="detail__stock-dot" aria-hidden="true"></span>
-          {{ stockLabel() }}
-        </p>
-
-        <p class="detail__sku">SKU: {{ product.sku }}</p>
-
-        @if (product.description) {
-          <div class="detail__description">{{ product.description }}</div>
-        }
-
-        <div class="detail__buy">
-          <div class="qty" aria-label="Cantidad">
-            <button
-              class="qty__btn"
-              type="button"
-              aria-label="Disminuir cantidad"
-              [disabled]="quantity() <= 1"
-              (click)="changeQuantity(-1)"
-            >
-              <app-icon name="minus" size="16"></app-icon>
-            </button>
-            <span class="qty__value">{{ quantity() }}</span>
-            <button
-              class="qty__btn"
-              type="button"
-              aria-label="Aumentar cantidad"
-              [disabled]="quantity() >= maxQuantity()"
-              (click)="changeQuantity(1)"
-            >
-              <app-icon name="plus" size="16"></app-icon>
-            </button>
-          </div>
-
-          <button
-            class="btn btn-gold detail__cta"
-            type="button"
-            [disabled]="!inStock()"
-            (click)="addToCart()"
-          >
-            <app-icon name="cart" size="18"></app-icon>
-            Añadir al carrito
-          </button>
-        </div>
-
-        @if (product.restrictions.length > 0) {
-          <ul class="detail__restrictions">
-            @for (restriction of product.restrictions; track restriction.id) {
-              <li>
-                <app-icon name="shield-check" size="16"></app-icon>
-                {{ restrictionLabel(restriction.restrictionType) }}
-              </li>
+            @if (gallery().count > 1) {
+              <span class="gallery__count" aria-hidden="true">
+                {{ selectedImageIndex() + 1 }} <i>/</i> {{ gallery().count }}
+              </span>
             }
-          </ul>
-        }
+          </div>
 
-        <div class="detail__trust">
-          <div class="detail__trust-item">
-            <app-icon name="truck" size="20"></app-icon>
-            <span>Envío cuidadoso y asegurado</span>
+          @if (gallery().count > 1) {
+            <div class="gallery__thumbs" role="group" aria-label="Miniaturas de la pieza">
+              @for (image of product.images; track image.id; let i = $index) {
+                <button
+                  class="gallery__thumb"
+                  [class.is-active]="i === selectedImageIndex()"
+                  type="button"
+                  [attr.aria-label]="'Ver imagen ' + (i + 1)"
+                  [attr.aria-pressed]="i === selectedImageIndex()"
+                  (click)="selectImage(i)"
+                >
+                  <app-product-image-fallback
+                    [product]="product"
+                    [imageUrl]="image.url"
+                    [alt]="image.altText ?? product.name"
+                  />
+                </button>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="detail__info" reveal variant="right" [revealDelay]="80">
+          <div class="detail__panel">
+            <div class="detail__meta">
+              @if (product.categoryName) {
+                <a
+                  class="detail__category"
+                  routerLink="/productos"
+                  [queryParams]="{ cat: product.categoryId ?? '' }"
+                >
+                  <app-icon name="gem" size="13"></app-icon>
+                  {{ product.categoryName }}
+                </a>
+              }
+
+              <span
+                class="detail__stock"
+                [class.is-low]="lowStock()"
+                [class.is-out]="!inStock()"
+              >
+                <span class="detail__stock-dot" aria-hidden="true"></span>
+                {{ stockLabel() }}
+              </span>
+            </div>
+
+            <h1 class="detail__title">{{ product.name }}</h1>
+
+            <div class="detail__price-block">
+              <div class="detail__price">
+                <span class="detail__price-current">{{ price() }}</span>
+                @if (compareAt(); as compare) {
+                  <span class="detail__price-compare">{{ compare }}</span>
+                }
+              </div>
+              <p class="detail__price-note">Precio final · ITBIS incluido</p>
+            </div>
+
+            @if (product.description) {
+              <div class="detail__description">
+                <h2 class="detail__section-title">Sobre esta pieza</h2>
+                <p>{{ product.description }}</p>
+              </div>
+            }
+
+            <div class="detail__buy">
+              <div class="qty-field">
+                <span class="qty-field__label">Cantidad</span>
+                <div class="qty">
+                  <button
+                    class="qty__btn"
+                    type="button"
+                    aria-label="Disminuir cantidad"
+                    [disabled]="quantity() <= 1"
+                    (click)="changeQuantity(-1)"
+                  >
+                    <app-icon name="minus" size="15"></app-icon>
+                  </button>
+                  <span class="qty__value" aria-live="polite">{{ quantity() }}</span>
+                  <button
+                    class="qty__btn"
+                    type="button"
+                    aria-label="Aumentar cantidad"
+                    [disabled]="quantity() >= maxQuantity()"
+                    (click)="changeQuantity(1)"
+                  >
+                    <app-icon name="plus" size="15"></app-icon>
+                  </button>
+                </div>
+              </div>
+
+              <button
+                class="btn btn-gold detail__cta"
+                type="button"
+                [disabled]="!inStock()"
+                (click)="addToCart()"
+              >
+                <app-icon name="cart" size="17"></app-icon>
+                {{ inStock() ? 'Añadir al carrito' : 'Agotado por ahora' }}
+              </button>
+            </div>
+
+            @if (whatsappHref(); as wa) {
+              <a class="detail__whatsapp" [href]="wa" target="_blank" rel="noopener">
+                <app-icon name="whatsapp" size="17"></app-icon>
+                Consultar esta pieza por WhatsApp
+              </a>
+            }
+
+            <dl class="detail__facts">
+              <div class="detail__fact">
+                <dt>Referencia</dt>
+                <dd>{{ product.sku }}</dd>
+              </div>
+              @if (product.categoryName) {
+                <div class="detail__fact">
+                  <dt>Colección</dt>
+                  <dd>{{ product.categoryName }}</dd>
+                </div>
+              }
+            </dl>
+
+            @if (product.restrictions.length > 0) {
+              <div class="detail__restrictions">
+                <h2 class="detail__section-title">Condiciones de esta pieza</h2>
+                <ul>
+                  @for (restriction of product.restrictions; track restriction.id) {
+                    <li>
+                      <app-icon name="shield-check" size="15"></app-icon>
+                      {{ restrictionLabel(restriction.restrictionType) }}
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+
+            <div class="detail__trust">
+              <div class="detail__trust-item">
+                <span class="detail__trust-icon">
+                  <app-icon name="truck" size="18"></app-icon>
+                </span>
+                <span class="detail__trust-copy">
+                  <strong>Envío asegurado</strong>
+                  <small>Cuidado en cada detalle</small>
+                </span>
+              </div>
+              <div class="detail__trust-item">
+                <span class="detail__trust-icon">
+                  <app-icon name="shield-check" size="18"></app-icon>
+                </span>
+                <span class="detail__trust-copy">
+                  <strong>Edición limitada</strong>
+                  <small>Pieza numerada</small>
+                </span>
+              </div>
+              <div class="detail__trust-item">
+                <span class="detail__trust-icon">
+                  <app-icon name="gem" size="18"></app-icon>
+                </span>
+                <span class="detail__trust-copy">
+                  <strong>Materiales nobles</strong>
+                  <small>Acabados premium</small>
+                </span>
+              </div>
+            </div>
           </div>
-          <div class="detail__trust-item">
-            <app-icon name="shield-check" size="20"></app-icon>
-            <span>Edición limitada numerada</span>
-          </div>
-          <div class="detail__trust-item">
-            <app-icon name="gem" size="20"></app-icon>
-            <span>Acabados con materiales nobles</span>
-          </div>
-        </div>
+        </section>
       </div>
     </div>
   </div>
 } @else {
   <div class="empty-state" reveal variant="fade">
-    <p>Este producto no está disponible.</p>
+    <p>Este producto no está disponible en este momento.</p>
     <a class="btn btn-gold" routerLink="/productos">Volver al catálogo</a>
   </div>
 }
