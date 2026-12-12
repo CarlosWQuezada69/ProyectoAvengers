@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -19,7 +19,7 @@ export class ResetPasswordComponent {
   private router = inject(Router);
   private toast = inject(ToastService);
 
-  protected loading = false;
+  protected readonly loading = signal(false);
   protected token = this.route.snapshot.queryParamMap.get('token') ?? '';
 
   protected form = new FormGroup({
@@ -29,7 +29,7 @@ export class ResetPasswordComponent {
 
   protected onSubmit(): void {
     if (this.form.invalid || this.form.value.password !== this.form.value.confirmPassword) return;
-    this.loading = true;
+    this.loading.set(true);
 
     this.http.post(`${environment.apiUrl}/auth/reset-password`, {
       token: this.token,
@@ -40,7 +40,7 @@ export class ResetPasswordComponent {
         this.router.navigate(['/auth/login']);
       },
       error: () => {
-        this.loading = false;
+        this.loading.set(false);
         this.toast.show('El enlace ha expirado o es inválido', 'error');
       },
     });

@@ -109,16 +109,15 @@
     </div>
 
     <nav class="mobile-menu__nav" aria-label="Menú móvil">
-      <a class="mobile-menu__link" routerLink="/" (click)="menuOpen.set(false)">Inicio</a>
-      <a class="mobile-menu__link" routerLink="/productos" (click)="menuOpen.set(false)">Productos</a>
-
       @if (categories().length) {
         <button
           class="mobile-menu__link mobile-menu__accordion"
           type="button"
+          [class.is-open]="mobileCollectionsOpen()"
+          [attr.aria-expanded]="mobileCollectionsOpen()"
           (click)="toggleMobileCollections()"
         >
-          Colecciones
+          Productos
           <app-icon name="chevron-down" size="16"></app-icon>
         </button>
         @if (mobileCollectionsOpen()) {
@@ -133,6 +132,8 @@
             </a>
           </div>
         }
+      } @else {
+        <a class="mobile-menu__link" routerLink="/productos" (click)="menuOpen.set(false)">Productos</a>
       }
 
       <a class="mobile-menu__link" routerLink="/acerca" (click)="menuOpen.set(false)">Acerca de</a>

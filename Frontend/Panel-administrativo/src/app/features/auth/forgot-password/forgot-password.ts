@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -15,9 +15,9 @@ import { BrandComponent } from '../../../shared/components/brand/brand';
 export class ForgotPasswordComponent {
   private http = inject(HttpClient);
 
-  protected sent = false;
-  protected loading = false;
-  protected resetUrl = '';
+  protected readonly sent = signal(false);
+  protected readonly loading = signal(false);
+  protected readonly resetUrl = signal('');
 
   protected form = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
@@ -25,19 +25,19 @@ export class ForgotPasswordComponent {
 
   protected onSubmit(): void {
     if (this.form.invalid) return;
-    this.loading = true;
+    this.loading.set(true);
 
     this.http.post<{ message: string; resetUrl?: string }>(
       `${environment.apiUrl}/auth/forgot-password`, { email: this.form.value.email },
     ).subscribe({
       next: res => {
-        this.sent = true;
-        this.loading = false;
-        if (res.resetUrl) this.resetUrl = res.resetUrl;
+        this.sent.set(true);
+        this.loading.set(false);
+        if (res.resetUrl) this.resetUrl.set(res.resetUrl);
       },
       error: () => {
-        this.sent = true;
-        this.loading = false;
+        this.sent.set(true);
+        this.loading.set(false);
       },
     });
   }

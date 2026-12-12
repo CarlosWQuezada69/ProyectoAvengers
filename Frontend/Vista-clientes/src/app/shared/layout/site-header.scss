@@ -550,6 +550,10 @@
   transition: transform var(--ease);
 }
 
+.mobile-menu__accordion.is-open app-icon {
+  transform: rotate(180deg);
+}
+
 .mobile-menu__sub {
   display: flex;
   flex-direction: column;
@@ -625,13 +629,13 @@
    Responsive
    ========================================================= */
 
-@media (min-width: 1025px) {
+@media (min-width: 901px) {
   .site-header__nav {
     display: flex;
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 900px) {
   .site-header__menu-btn {
     display: inline-flex;
     align-items: center;

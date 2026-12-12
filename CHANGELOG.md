@@ -114,6 +114,30 @@
 - Dashboard del panel verificado tras normalizar el tracking: Inicio, Catálogo, Contacto, Acerca de y Detalle de producto, sin filas duplicadas.
 - Pendiente de contenido real en Settings: logo, redes, razón social y datos de contacto (RNC y teléfonos siguen siendo demo).
 
+### 2026-12-11 — Responsive móvil/tableta y recuperación de contraseña
+
+**Tienda (Vista-clientes)**
+- Header: la navegación de escritorio ahora se muestra desde **901 px** y por debajo se usa el botón de menú. Antes el corte estaba en 1024 px y en tablet horizontal el menú móvil aparecía aunque hubiera espacio para la navegación completa.
+- Menú móvil alineado con el escritorio: `Productos` es un acordeón con las categorías y la opción **Ver todo el catálogo**; se retiraron `Inicio` y el acordeón `Colecciones` independiente. El chevron rota al abrir.
+- Catálogo: 4 columnas en escritorio, **3 columnas entre 901–1024 px** y 2 por debajo. Se comprobó que el precio comparativo no se desborda en 641, 768, 901 y 1024 px.
+- Ficha de producto: galería limitada a **520 px** en pantallas ≤960 px para que el panel de información gane protagonismo en tablet; se mantiene una columna en móvil sin overflow.
+
+**Panel administrativo**
+- Sidebar cerrada por defecto en móvil/tableta (≤768 px), **riel colapsado entre 769–1100 px** y abierta en escritorio amplio; se ajusta al cruzar el breakpoint.
+- La marca de la sidebar hace salto de línea en móvil y ya no se trunca (`THE AVENGERS JOYERIA`); en teléfonos ≤480 px la sidebar ocupa el ancho completo.
+- Dashboard sin scroll horizontal a 360/390 px: `.charts-grid` usa `minmax(0, 1fr)`, las tarjetas permiten encogerse (`min-width: 0`) y las etiquetas de los días pasan a dos líneas.
+- **Fix del gráfico de barras**: los grupos no tenían altura (el contenedor alineaba al final), por lo que las barras quedaban en 0; ahora los grupos se estiran y se ven las visitas de los últimos 7 días.
+- Verificado que las tablas de productos, categorías, slider, usuarios, roles y auditoría hacen scroll dentro de `.table-scroll` sin desbordar la página.
+
+**Autenticación (panel)**
+- `ForgotPasswordComponent` y `ResetPasswordComponent` usaban `OnPush` con campos planos mutados en los callbacks HTTP; el botón quedaba en “Enviando…” y no aparecía el enlace de recuperación. Se migraron a `signal()` y se verificó el flujo completo.
+- En Development sin SMTP el enlace de restablecimiento se muestra en pantalla (MockEmailSender); en producción requiere `Email:SmtpHost`/`Email:SmtpUser` o las variables `EMAIL_SMTP_*` para enviarlo por correo.
+- Probado: solicitar enlace → abrir con token → establecer nueva contraseña → login correcto. Se restauró `Admin123!` al finalizar.
+
+**Verificación**
+- `npm run build` OK en tienda y panel (la advertencia de `qrcode` CommonJS es informativa y corresponde al PDF de carga diferida).
+- Navegador real a 390/768/1024 px: sin overflow horizontal en home, catálogo, detalle, acerca, carrito, dashboard, productos, categorías, slider, settings, about, usuarios, roles y auditoría.
+
 ## Frontend (Angular) — Prioridades
 
 ### Alta
@@ -124,7 +148,7 @@
 - [ ] Crear servicios dedicados para forgot-password, reset-password, confirm-email
 
 ### Media
-- [ ] Evaluar componentes con estado `loading: boolean` sin signal + `markForCheck` para evitar problemas de render con OnPush
+- [ ] Revisar el resto de componentes con estado `loading: boolean` sin signal (forgot/reset ya se migraron a signals y se verificaron)
 
 ---
 

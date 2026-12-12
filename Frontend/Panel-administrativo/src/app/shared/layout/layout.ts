@@ -25,7 +25,7 @@ export class LayoutComponent {
   private authService = inject(AuthService);
   protected branding = inject(BrandingService);
 
-  protected sidebarOpen = signal(true);
+  protected sidebarOpen = signal(window.innerWidth > 1100);
   protected dropdownOpen = false;
   protected isMobile = signal(window.innerWidth < 769);
 
@@ -34,10 +34,12 @@ export class LayoutComponent {
 
   @HostListener('window:resize')
   onResize() {
-    this.isMobile.set(window.innerWidth < 769);
-    if (!this.isMobile()) {
-      this.sidebarOpen.set(true);
-    }
+    const mobile = window.innerWidth < 769;
+    if (mobile === this.isMobile()) return;
+
+    this.isMobile.set(mobile);
+    // Móvil: cerrado; tableta: riel colapsado; escritorio amplio: abierto.
+    this.sidebarOpen.set(!mobile && window.innerWidth > 1100);
   }
 
   @HostListener('document:keydown.escape')
