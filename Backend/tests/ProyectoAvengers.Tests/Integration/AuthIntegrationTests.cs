@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ProyectoAvengers.Infrastructure.Persistence;
 using ProyectoAvengers.Shared.DTOs;
@@ -101,5 +102,94 @@ public class AuthIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ForgotPassword_InvalidatesPreviousTokens()
+    {
+        const string email = "reset-tokens@example.com";
+        await SeedUserAsync(email);
+
+        var firstRequest = await _client.PostAsJsonAsync("/api/v1/auth/forgot-password", new { email });
+        Assert.Equal(HttpStatusCode.OK, firstRequest.StatusCode);
+        var firstToken = await GetActiveResetTokenAsync(email);
+
+        var secondRequest = await _client.PostAsJsonAsync("/api/v1/auth/forgot-password", new { email });
+        Assert.Equal(HttpStatusCode.OK, secondRequest.StatusCode);
+        var secondToken = await GetActiveResetTokenAsync(email);
+
+        Assert.NotEqual(firstToken.Token, secondToken.Token);
+
+        using var scope = _factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var tokens = await context.PasswordResetTokens
+            .Where(t => t.UserId == firstToken.UserId)
+            .ToListAsync();
+
+        Assert.Equal(2, tokens.Count);
+        Assert.Single(tokens, t => t.UsedAt == null);
+        Assert.NotNull(tokens.Single(t => t.Token == firstToken.Token).UsedAt);
+    }
+
+    [Fact]
+    public async Task ResetPassword_WithValidToken_ChangesPasswordAndSendsConfirmation()
+    {
+        const string email = "reset-valid@example.com";
+        const string oldPassword = "OldPassword123!";
+        const string newPassword = "NewPassword123!";
+        await SeedUserAsync(email, oldPassword);
+
+        var emails = _factory.Services.GetRequiredService<TestEmailStore>();
+
+        var request = await _client.PostAsJsonAsync("/api/v1/auth/forgot-password", new { email });
+        Assert.Equal(HttpStatusCode.OK, request.StatusCode);
+
+        var (_, token) = await GetActiveResetTokenAsync(email);
+
+        Assert.Contains(emails.Messages, m =>
+            m.To == email &&
+            m.Subject.Contains("Recupera") &&
+            m.Body.Contains("<!DOCTYPE html>") &&
+            m.Body.Contains("The Avengers") &&
+            m.Body.Contains(token));
+
+        var reset = await _client.PostAsJsonAsync("/api/v1/auth/reset-password", new
+        {
+            token,
+            newPassword
+        });
+        Assert.Equal(HttpStatusCode.OK, reset.StatusCode);
+
+        Assert.Contains(emails.Messages, m =>
+            m.To == email &&
+            m.Subject.Contains("actualizada") &&
+            m.Body.Contains("<!DOCTYPE html>") &&
+            m.Body.Contains("The Avengers"));
+
+        var oldLogin = await _client.PostAsJsonAsync("/api/v1/auth/login", new { email, password = oldPassword });
+        Assert.Equal(HttpStatusCode.Unauthorized, oldLogin.StatusCode);
+
+        var newLogin = await _client.PostAsJsonAsync("/api/v1/auth/login", new { email, password = newPassword });
+        Assert.Equal(HttpStatusCode.OK, newLogin.StatusCode);
+
+        var reuse = await _client.PostAsJsonAsync("/api/v1/auth/reset-password", new
+        {
+            token,
+            newPassword = "AnotherPassword123!"
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, reuse.StatusCode);
+    }
+
+    private async Task<(Guid UserId, string Token)> GetActiveResetTokenAsync(string email)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var user = await context.Users.SingleAsync(u => u.Email == email);
+        var token = await context.PasswordResetTokens
+            .Where(t => t.UserId == user.Id && t.UsedAt == null)
+            .OrderByDescending(t => t.CreatedAt)
+            .FirstAsync();
+
+        return (user.Id, token.Token);
     }
 }

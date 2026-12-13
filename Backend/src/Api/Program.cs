@@ -126,7 +126,7 @@ builder.Services.AddRateLimiter(options =>
 {
     options.AddFixedWindowLimiter("Auth", opt =>
     {
-        opt.PermitLimit = 10;
+        opt.PermitLimit = builder.Configuration.GetValue("RateLimiting:AuthPermitLimit", 10);
         opt.Window = TimeSpan.FromMinutes(1);
         opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
         opt.QueueLimit = 0;

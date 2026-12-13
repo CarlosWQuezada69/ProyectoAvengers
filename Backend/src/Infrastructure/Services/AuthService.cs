@@ -144,11 +144,22 @@ public class AuthService : IAuthService
     public async Task<(bool success, string? message, string? resetUrl)> ForgotPasswordAsync(
         string email, string? frontendUrl, CancellationToken ct = default)
     {
+        var normalizedEmail = email.ToLowerInvariant().Trim();
+
         var user = await _context.Users
-            .FirstOrDefaultAsync(u => u.Email == email && u.DeletedAt == null, ct);
+            .FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.DeletedAt == null, ct);
 
         if (user == null)
             return (true, null, null);
+
+        // Un solo enlace vigente por cuenta: al pedir uno nuevo se invalidan los anteriores.
+        var previousTokens = await _context.PasswordResetTokens
+            .AsTracking()
+            .Where(t => t.UserId == user.Id && t.UsedAt == null)
+            .ToListAsync(ct);
+
+        foreach (var previousToken in previousTokens)
+            previousToken.MarkAsUsed();
 
         var tokenBytes = new byte[64];
         using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
@@ -158,11 +169,14 @@ public class AuthService : IAuthService
         _context.PasswordResetTokens.Add(new PasswordResetToken(user.Id, token, DateTime.UtcNow.AddHours(1)));
         await _context.SaveChangesAsync(ct);
 
-        var frontend = frontendUrl ?? _configuration["App:FrontendUrl"] ?? "http://localhost:4200";
+        var frontend = (frontendUrl ?? _configuration["App:FrontendUrl"] ?? "http://localhost:4200").TrimEnd('/');
         var resetUrl = $"{frontend}/auth/reset-password?token={token}";
+        var businessName = await GetBusinessNameAsync(ct);
 
-        await _emailSender.SendAsync(user.Email, "Recuperación de contraseña",
-            $"Para restablecer tu contraseña, abre este enlace: {resetUrl}\n\nEl enlace es válido por 1 hora.");
+        await _emailSender.SendAsync(
+            user.Email,
+            $"Recupera tu contraseña · {businessName}",
+            EmailTemplates.PasswordReset(user.FirstName, resetUrl, businessName));
 
         return (true, null, _environment.IsDevelopment() ? resetUrl : null);
     }
@@ -180,10 +194,31 @@ public class AuthService : IAuthService
 
         resetToken.MarkAsUsed();
         resetToken.User.ChangePassword(BCrypt.Net.BCrypt.HashPassword(newPassword));
-
         await _context.SaveChangesAsync(ct);
 
+        var businessName = await GetBusinessNameAsync(ct);
+        var frontend = (_configuration["App:FrontendUrl"] ?? "http://localhost:4200").TrimEnd('/');
+
+        await _emailSender.SendAsync(
+            resetToken.User.Email,
+            $"Tu contraseña fue actualizada · {businessName}",
+            EmailTemplates.PasswordChanged(
+                resetToken.User.FirstName,
+                DateTime.UtcNow,
+                businessName,
+                $"{frontend}/auth/login"));
+
         return (true, null, null);
+    }
+
+    private async Task<string> GetBusinessNameAsync(CancellationToken ct)
+    {
+        var name = await _context.SiteSettings
+            .Where(s => s.Key == "business_name")
+            .Select(s => s.Value)
+            .FirstOrDefaultAsync(ct);
+
+        return string.IsNullOrWhiteSpace(name) ? "The Avengers Joyeria" : name!;
     }
 
     public async Task<LoginResponse?> GetMeAsync(Guid? userId, CancellationToken ct = default)

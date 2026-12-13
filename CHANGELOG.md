@@ -138,6 +138,23 @@
 - `npm run build` OK en tienda y panel (la advertencia de `qrcode` CommonJS es informativa y corresponde al PDF de carga diferida).
 - Navegador real a 390/768/1024 px: sin overflow horizontal en home, catálogo, detalle, acerca, carrito, dashboard, productos, categorías, slider, settings, about, usuarios, roles y auditoría.
 
+### 2026-12-13 — Correos HTML y seguridad en la recuperación de contraseña
+
+**Backend**
+- **Correo HTML con branding**: nueva plantilla `EmailTemplates` (tablas + estilos inline para Gmail/Outlook/móvil) con el wordmark de The Avengers Joyeria, paleta negra/dorada, botón **Restablecer contraseña**, enlace de respaldo y aviso de vigencia de 1 hora. El nombre comercial se toma de `site_settings.business_name`.
+- **Invalidación de tokens anteriores**: al solicitar un nuevo enlace se marcan como usados todos los tokens activos de la cuenta, de modo que solo el último enlace puede restablecer la contraseña.
+- **Correo de confirmación**: después de cambiar la contraseña se envía un segundo correo HTML con la fecha del cambio (es-DO) y una advertencia por si no fue el usuario.
+- El correo se normaliza (`Trim` + minúsculas) en `ForgotPasswordAsync`, igual que en el login.
+- El límite de intentos de `Auth` ahora es configurable (`RateLimiting:AuthPermitLimit`, por defecto 10/min) para no bloquear la batería de pruebas.
+
+**Panel administrativo**
+- La pantalla de recuperación indica que se revise la carpeta de spam, que el enlace vence en 1 hora y que solo puede usarse una vez.
+
+**Verificación**
+- Backend compila y **30/30 tests** en verde con el SDK 8 aislado (nuevos tests: invalidación del token anterior, cambio de contraseña con token válido, correo HTML de recuperación y correo de confirmación).
+- Prueba end-to-end contra PostgreSQL real: dos solicitudes seguidas → el primer token responde **400**, el segundo **200**, login con la contraseña restablecida **200**. Los dos correos HTML quedaron registrados por `MockEmailSender` (sin SMTP configurado).
+- Para envíos reales sigue haciendo falta configurar `Email:SmtpHost`/`Email:SmtpUser` (o `EMAIL_SMTP_*`) y `App:FrontendUrl` con el dominio de producción.
+
 ## Frontend (Angular) — Prioridades
 
 ### Alta
