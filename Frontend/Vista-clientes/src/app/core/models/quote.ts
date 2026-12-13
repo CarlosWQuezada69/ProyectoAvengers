@@ -1,7 +1,7 @@
 import { ProductListDto } from './product';
 
 export type QuoteCurrency = 'DOP' | 'USD';
-export type QuoteCustomerType = 'final' | 'business' | 'agent';
+export type QuoteCustomerType = 'final' | 'business';
 
 export interface QuoteLineSetting {
   discountPercent: number;

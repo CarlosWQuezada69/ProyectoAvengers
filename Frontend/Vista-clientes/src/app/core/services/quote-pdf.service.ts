@@ -84,11 +84,7 @@ export class QuotePdfService {
 
     const money = (value: number) => clean(formatMoney(value, options.currency));
     const customerTypeLabel =
-      options.customerType === 'final'
-        ? 'Consumidor final'
-        : options.customerType === 'agent'
-          ? 'Empresa / agente de retención'
-          : 'Empresa';
+      options.customerType === 'final' ? 'Consumidor final' : 'Empresa';
 
     const customerName = bracketed(options.customer.name, 'Nombre o razón social');
     const customerDocument = bracketed(options.customer.document, 'RNC o cédula');
@@ -422,19 +418,6 @@ export class QuotePdfService {
       cursorY += lines.length * 3.7 + 1;
     }
 
-    if (options.customerType === 'agent') {
-      const lines = doc.splitTextToSize(
-        'Nota: el cliente es agente de retención; podría aplicar retención de ITBIS al momento del pago conforme a la normativa vigente.',
-        CONTENT_WIDTH
-      );
-      ensure(lines.length * 3.7 + 2);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(7.2);
-      doc.setTextColor(...GRAY);
-      doc.text(lines, MARGIN, cursorY);
-      cursorY += lines.length * 3.7 + 1;
-    }
-
     // Las condiciones, cláusulas y aceptación se mantienen juntas: si no caben,
     // pasan completas a una página nueva para evitar una hoja con solo la firma.
     const closingBlockHeight = 150;
@@ -457,7 +440,7 @@ export class QuotePdfService {
       ['Disponibilidad', 'Sujeta a confirmación de inventario al momento de aceptar la cotización.']
     ];
 
-    // Los datos bancarios solo se incluyen si aplican (empresa/agente o si se escribieron).
+    // Los datos bancarios solo se incluyen si aplican (empresa o si se escribieron).
     if (options.customerType !== 'final' || options.bankInfo.trim()) {
       conditionBullets.push([
         'Datos bancarios',

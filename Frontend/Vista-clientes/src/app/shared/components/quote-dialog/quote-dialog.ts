@@ -163,8 +163,6 @@ export class QuoteDialogComponent {
     switch (this.formValue().customerType) {
       case 'final':
         return 'Consumidor final: solo necesitas el nombre y un medio de contacto. El RNC, la dirección y la persona de contacto son opcionales; el ITBIS ya está incluido (Ley 358-05).';
-      case 'agent':
-        return 'Agente de retención: el ITBIS se discrimina y se agrega la nota de retención al pago.';
       default:
         return 'Empresa: el ITBIS se discrimina por producto.';
     }

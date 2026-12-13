@@ -60,12 +60,6 @@
               <strong>Empresa</strong>
               <span>RNC · ITBIS discriminado por producto</span>
             </label>
-
-            <label class="quote-choice" [class.is-active]="formValue().customerType === 'agent'">
-              <input type="radio" formControlName="customerType" value="agent" />
-              <strong>Agente de retención</strong>
-              <span>Incluye nota de retención de ITBIS</span>
-            </label>
           </div>
 
           <p class="quote-section__note">{{ customerTypeHint() }}</p>

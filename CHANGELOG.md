@@ -162,6 +162,14 @@
 - Verificado a 901, 1024 y 1440 px: la navegación (Inicio · Productos · Acerca de · Contacto) no se solapa con el logo ni con el carrito/menú. En móvil el menú muestra Inicio, Productos, Acerca de y Contacto sin overflow.
 - La ficha de producto ya no muestra el bloque **Referencia / SKU** al público; solo queda la colección. El SKU sigue disponible en el panel y en la cotización PDF.
 
+### 2026-12-13 — Cotización solo para consumidor final y empresa
+
+**Tienda (Vista-clientes)**
+- Se eliminó la opción **Agente de retención** del diálogo de cotización. Ahora solo quedan **Consumidor final** y **Empresa**, con el selector en dos columnas en escritorio y una en móvil.
+- El tipo `QuoteCustomerType` quedó en `'final' | 'business'`; el PDF ya no imprime la etiqueta "Empresa / agente de retención" ni la nota de retención de ITBIS.
+- Se mantiene el comportamiento existente: consumidor final con ITBIS incluido y empresa con ITBIS discriminado por producto.
+- Verificado en navegador real a 1440 y 390 px: dos opciones, sin textos de agente/retención, sin overflow horizontal en el diálogo.
+
 ## Frontend (Angular) — Prioridades
 
 ### Alta
