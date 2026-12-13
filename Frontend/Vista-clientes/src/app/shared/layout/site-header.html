@@ -18,6 +18,15 @@
     <!-- Navegación de escritorio -->
     <nav class="site-header__nav" aria-label="Navegación principal">
       <div class="site-header__nav-inner">
+        <a
+          class="site-header__nav-link"
+          routerLink="/"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          Inicio
+        </a>
+
         @if (categories().length) {
           <div
             class="site-header__collections"
@@ -109,6 +118,8 @@
     </div>
 
     <nav class="mobile-menu__nav" aria-label="Menú móvil">
+      <a class="mobile-menu__link" routerLink="/" (click)="menuOpen.set(false)">Inicio</a>
+
       @if (categories().length) {
         <button
           class="mobile-menu__link mobile-menu__accordion"

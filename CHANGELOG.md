@@ -155,6 +155,13 @@
 - Prueba end-to-end contra PostgreSQL real: dos solicitudes seguidas → el primer token responde **400**, el segundo **200**, login con la contraseña restablecida **200**. Los dos correos HTML quedaron registrados por `MockEmailSender` (sin SMTP configurado).
 - Para envíos reales sigue haciendo falta configurar `Email:SmtpHost`/`Email:SmtpUser` (o `EMAIL_SMTP_*`) y `App:FrontendUrl` con el dominio de producción.
 
+### 2026-12-13 — Inicio en la navegación y referencia oculta en la tienda
+
+**Tienda (Vista-clientes)**
+- Se restauró **Inicio** como primer enlace de la navegación de escritorio y del menú móvil, con estado activo y coincidencia exacta para que no se marque en las demás rutas.
+- Verificado a 901, 1024 y 1440 px: la navegación (Inicio · Productos · Acerca de · Contacto) no se solapa con el logo ni con el carrito/menú. En móvil el menú muestra Inicio, Productos, Acerca de y Contacto sin overflow.
+- La ficha de producto ya no muestra el bloque **Referencia / SKU** al público; solo queda la colección. El SKU sigue disponible en el panel y en la cotización PDF.
+
 ## Frontend (Angular) — Prioridades
 
 ### Alta
