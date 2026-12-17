@@ -14,8 +14,8 @@
         <p class="quote-dialog__eyebrow">{{ businessName() }}</p>
         <h2 id="quote-title">Generar cotización</h2>
         <p class="quote-dialog__hint">
-          Elige el tipo de cliente, revisa los artículos y descarga. Los datos de la empresa se toman
-          de Ajustes; lo demás es opcional.
+          Elige el tipo de cliente, revisa los artículos y descarga. Los datos de la empresa se
+          completan automáticamente; lo demás es opcional.
         </p>
       </div>
       <button class="quote-dialog__close" type="button" aria-label="Cerrar" (click)="close()">
@@ -25,7 +25,7 @@
 
     <form class="quote-dialog__form" [formGroup]="form" (ngSubmit)="generate()">
       <div class="quote-dialog__body">
-        <!-- Emisor (datos automáticos de Ajustes) -->
+        <!-- Emisor (datos automáticos de la tienda) -->
         <div class="quote-issuer">
           <div class="quote-issuer__info">
             <span class="quote-issuer__label">Emisor</span>
@@ -34,11 +34,6 @@
               <p>{{ issuerDetails().join(' · ') }}</p>
             }
           </div>
-          @if (adminSettingsUrl) {
-            <a class="quote-issuer__link" [href]="adminSettingsUrl" target="_blank" rel="noopener">
-              Editar en Ajustes
-            </a>
-          }
         </div>
 
         <!-- Tipo de cliente: primero, porque define el formulario -->

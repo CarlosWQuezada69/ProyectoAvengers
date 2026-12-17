@@ -1,76 +1,138 @@
-<div class="about-page">
-  <header class="section-header">
-    <h2>Acerca de</h2>
+<div class="about-page form-page">
+  <header class="page-header">
+    <div class="page-header__text">
+      <span class="page-eyebrow">Contenido</span>
+      <h2>Acerca de</h2>
+      <p class="page-header__desc">
+        Presenta la historia de la joyería y su galería. Este contenido se muestra en la página
+        «Acerca de» de la tienda.
+      </p>
+    </div>
   </header>
 
-  <div [hidden]="loading">
-    <form [formGroup]="form" (ngSubmit)="save()" class="settings-section">
-      <h3>Información de la empresa</h3>
-
-      <app-input formControlName="title" label="Título" placeholder="Acerca de The Avengers Joyero" />
-
-      <div class="form-group">
-        <label class="input-label">Historia</label>
-        <textarea
-          class="textarea"
-          formControlName="history"
-          rows="6"
-          placeholder="Historia de la empresa. Separa los párrafos con una línea en blanco."
-        ></textarea>
-      </div>
-
-      <div class="form-grid form-grid-2">
-        <div class="form-group">
-          <label class="input-label">Misión</label>
-          <textarea class="textarea" formControlName="mission" rows="4" placeholder="Misión de la empresa (opcional)"></textarea>
-        </div>
-        <div class="form-group">
-          <label class="input-label">Visión</label>
-          <textarea class="textarea" formControlName="vision" rows="4" placeholder="Visión de la empresa (opcional)"></textarea>
-        </div>
-      </div>
-
-      <div class="form-actions">
-        <app-btn type="submit" [loading]="saving">Guardar</app-btn>
-      </div>
-    </form>
-
-    <div class="settings-section">
-      <h3>Galería</h3>
-      <div class="gallery-toolbar">
-        <div class="form-group">
-          <label class="input-label" for="gallery-section">Sección</label>
-          <select
-            id="gallery-section"
-            class="select"
-            [value]="gallerySection"
-            (change)="setGallerySection($any($event.target).value)"
-          >
-            <option value="default">General</option>
-            <option value="founder">Fundador</option>
-            <option value="employees">Equipo</option>
-            <option value="location">Ubicación</option>
-          </select>
-        </div>
-        <app-uploader (filesChange)="onUpload($event)" />
-      </div>
-
-      @if (gallery().length) {
-        <div class="image-grid">
-          @for (img of gallery(); track img.id; let i = $index) {
-            <div class="image-card">
-              <img [src]="toAbsolute(img.url)" [alt]="img.altText || 'Imagen de la galería'" />
-              <div class="image-overlay">
-                <button type="button" class="img-action" (click)="move(i, -1)" title="Mover arriba">↑</button>
-                <button type="button" class="img-action" (click)="move(i, 1)" title="Mover abajo">↓</button>
-                <button type="button" class="img-action danger" (click)="deleteImage(img.id)" title="Eliminar">✕</button>
-              </div>
+  <form [formGroup]="form" (ngSubmit)="save()" [hidden]="loading" class="about-form">
+    <div class="form-layout">
+      <div class="form-layout__main">
+        <section class="form-section">
+          <header class="form-section__head">
+            <span class="form-section__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+            </span>
+            <div class="form-section__heading">
+              <h3 class="form-section__title">Presentación</h3>
+              <p class="form-section__desc">Título e historia que encabezan la página.</p>
             </div>
-          }
-        </div>
-      } @else {
-        <p class="hint">Sin imágenes en la galería.</p>
-      }
+          </header>
+
+          <div class="form-section__body">
+            <app-input
+              formControlName="title"
+              label="Título"
+              placeholder="Acerca de The Avengers Joyeria"
+              hint="Encabezado principal de la página."
+            />
+
+            <app-textarea
+              formControlName="history"
+              label="Historia"
+              placeholder="Cuenta cómo nació la joyería, su trayectoria y lo que la hace única."
+              [rows]="7"
+              hint="Separa los párrafos con una línea en blanco."
+            />
+          </div>
+        </section>
+
+        <section class="form-section">
+          <header class="form-section__head">
+            <span class="form-section__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="6"/>
+                <circle cx="12" cy="12" r="2"/>
+              </svg>
+            </span>
+            <div class="form-section__heading">
+              <h3 class="form-section__title">Misión y visión</h3>
+              <p class="form-section__desc">Opcional. Se muestran junto a la historia.</p>
+            </div>
+          </header>
+
+          <div class="form-section__body">
+            <div class="form-grid">
+              <app-textarea
+                formControlName="mission"
+                label="Misión"
+                placeholder="¿Qué hace la empresa cada día y para quién?"
+                [rows]="5"
+                [optional]="true"
+              />
+              <app-textarea
+                formControlName="vision"
+                label="Visión"
+                placeholder="¿Hacia dónde quiere llegar la empresa?"
+                [rows]="5"
+                [optional]="true"
+              />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="form-layout__side">
+        <section class="form-section gallery-section">
+          <header class="form-section__head">
+            <span class="form-section__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+            </span>
+            <div class="form-section__heading">
+              <h3 class="form-section__title">Galería</h3>
+              <p class="form-section__desc">Fotos de la tienda, el equipo y el proceso.</p>
+            </div>
+          </header>
+
+          <div class="form-section__body">
+            <app-select
+              [formControl]="gallerySectionControl"
+              label="Sección"
+              [options]="gallerySections"
+              hint="Agrupa las fotos según el bloque donde se mostrarán."
+            />
+
+            <app-uploader [compact]="true" (filesChange)="onUpload($event)" />
+            <p class="form-hint">Arrastra una imagen o haz clic para seleccionarla. Se añade al final de la galería.</p>
+
+            @if (gallery().length) {
+              <div class="image-grid">
+                @for (img of gallery(); track img.id; let i = $index) {
+                  <div class="image-card">
+                    <img [src]="toAbsolute(img.url)" [alt]="img.altText || 'Imagen de la galería'" />
+                    <div class="image-overlay">
+                      <button type="button" class="img-action" (click)="move(i, -1)" title="Mover arriba" aria-label="Mover arriba">↑</button>
+                      <button type="button" class="img-action" (click)="move(i, 1)" title="Mover abajo" aria-label="Mover abajo">↓</button>
+                      <button type="button" class="img-action danger" (click)="deleteImage(img.id)" title="Eliminar" aria-label="Eliminar">✕</button>
+                    </div>
+                    <span class="image-index">{{ i + 1 }}</span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="form-hint">Sin imágenes en la galería.</p>
+            }
+          </div>
+        </section>
+      </div>
     </div>
-  </div>
+
+    <footer class="form-actions-bar">
+      <span class="form-actions-bar__hint">Las imágenes se guardan al subirlas; el texto se guarda con este botón.</span>
+      <app-btn type="submit" [loading]="saving">Guardar contenido</app-btn>
+    </footer>
+  </form>
 </div>

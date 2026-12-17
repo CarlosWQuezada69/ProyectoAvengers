@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { SettingsService } from '../../../core/services/settings.service';
 import { BrandingService } from '../../../core/services/branding.service';
@@ -8,18 +8,63 @@ import { ButtonComponent } from '../../../shared/components/button/button';
 import { InputComponent } from '../../../shared/components/input/input';
 import { UploaderComponent } from '../../../shared/components/uploader/uploader';
 import { ToastService } from '../../../shared/services/toast.service';
-import type { SiteSetting } from '../../../core/models/index';
+import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
-type SettingKeys =
+type SettingKey =
   | 'business_name'
   | 'copyright_text'
   | 'rnc'
   | 'address'
-  | 'contact_email'
-  | 'contact_phone'
-  | 'contact_whatsapp'
-  | 'social_links';
-import { RevealDirective } from '../../../shared/directives/reveal.directive';
+  | 'contact_whatsapp';
+
+type SocialKey =
+  | 'social_instagram'
+  | 'social_facebook'
+  | 'social_tiktok'
+  | 'social_youtube';
+
+type QuoteSocialKey =
+  | 'quote_instagram'
+  | 'quote_facebook'
+  | 'quote_tiktok'
+  | 'quote_youtube';
+
+const SETTING_KEYS: ReadonlyArray<SettingKey> = [
+  'business_name',
+  'copyright_text',
+  'rnc',
+  'address',
+  'contact_whatsapp',
+];
+
+interface SocialEntry {
+  name: string;
+  url: string;
+  showOnQuote: boolean;
+}
+
+interface ContactEntry {
+  value: string;
+  showOnQuote: boolean;
+}
+
+const KNOWN_SOCIALS: ReadonlyArray<readonly [string, SocialKey, QuoteSocialKey]> = [
+  ['instagram', 'social_instagram', 'quote_instagram'],
+  ['facebook', 'social_facebook', 'quote_facebook'],
+  ['tiktok', 'social_tiktok', 'quote_tiktok'],
+  ['youtube', 'social_youtube', 'quote_youtube'],
+];
+
+type ContactGroup = FormGroup<{
+  value: FormControl<string>;
+  showOnQuote: FormControl<boolean>;
+}>;
+
+type CustomLinkGroup = FormGroup<{
+  name: FormControl<string>;
+  url: FormControl<string>;
+  showOnQuote: FormControl<boolean>;
+}>;
 
 @Component({
   selector: 'app-settings-form',
@@ -34,20 +79,33 @@ export class SettingsFormComponent implements OnInit {
   private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
 
-  protected settings: SiteSetting[] = [];
   protected loading = true;
+  protected saving = false;
+  protected uploadingLogo = false;
   protected logoUrl = '';
 
   protected form = new FormGroup({
-    business_name: new FormControl(''),
-    copyright_text: new FormControl(''),
-    rnc: new FormControl(''),
-    address: new FormControl(''),
-    contact_email: new FormControl(''),
-    contact_phone: new FormControl(''),
-    contact_whatsapp: new FormControl(''),
-    social_links: new FormControl(''),
+    business_name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    copyright_text: new FormControl('', { nonNullable: true }),
+    rnc: new FormControl('', { nonNullable: true }),
+    address: new FormControl('', { nonNullable: true }),
+    contact_whatsapp: new FormControl('', { nonNullable: true }),
+    social_instagram: new FormControl('', { nonNullable: true }),
+    social_facebook: new FormControl('', { nonNullable: true }),
+    social_tiktok: new FormControl('', { nonNullable: true }),
+    social_youtube: new FormControl('', { nonNullable: true }),
+    quote_instagram: new FormControl(true, { nonNullable: true }),
+    quote_facebook: new FormControl(true, { nonNullable: true }),
+    quote_tiktok: new FormControl(true, { nonNullable: true }),
+    quote_youtube: new FormControl(true, { nonNullable: true }),
   });
+
+  /** Correos y teléfonos: el primero es el público; cada uno decide si va en la cotización. */
+  protected emails = new FormArray<ContactGroup>([]);
+  protected phones = new FormArray<ContactGroup>([]);
+
+  /** Redes adicionales definidas por el negocio (Pinterest, X, Threads…). */
+  protected customLinks = new FormArray<CustomLinkGroup>([]);
 
   ngOnInit(): void {
     this.loadSettings();
@@ -62,13 +120,43 @@ export class SettingsFormComponent implements OnInit {
   private loadSettings(): void {
     this.settingsService.getAll().subscribe({
       next: data => {
-        this.settings = data;
-        for (const s of data) {
-          if (s.key === 'logo_url') { this.logoUrl = s.value ?? ''; }
-          if (s.key in this.form.controls) {
-            this.form.controls[s.key as SettingKeys].setValue(s.value ?? '');
-          }
+        const values = new Map(data.map(setting => [setting.key, setting.value ?? '']));
+
+        for (const key of SETTING_KEYS) {
+          this.form.get(key)?.setValue(values.get(key) ?? '');
         }
+
+        this.logoUrl = values.get('logo_url') ?? '';
+
+        const socials = this.parseSocialLinks(values.get('social_links') ?? '');
+        for (const [name, urlKey, quoteKey] of KNOWN_SOCIALS) {
+          const entry = socials.find(item => item.name === name);
+          this.form.controls[urlKey].setValue(entry?.url ?? '');
+          this.form.controls[quoteKey].setValue(entry?.showOnQuote ?? true);
+        }
+
+        const known = new Set(KNOWN_SOCIALS.map(([name]) => name));
+        this.customLinks.clear();
+        for (const entry of socials) {
+          if (known.has(entry.name)) continue;
+          this.customLinks.push(
+            this.createCustomLink(this.prettyName(entry.name), entry.url, entry.showOnQuote)
+          );
+        }
+
+        this.emails.clear();
+        for (const entry of this.parseContacts(values.get('contact_emails'), values.get('contact_email'))) {
+          this.emails.push(this.createContact(entry.value, entry.showOnQuote));
+        }
+
+        this.phones.clear();
+        for (const entry of this.parseContacts(values.get('contact_phones'), values.get('contact_phone'))) {
+          this.phones.push(this.createContact(entry.value, entry.showOnQuote));
+        }
+
+        if (!this.emails.length) this.emails.push(this.createContact('', true));
+        if (!this.phones.length) this.phones.push(this.createContact('', true));
+
         this.loading = false;
         this.cdr.detectChanges();
       },
@@ -79,40 +167,222 @@ export class SettingsFormComponent implements OnInit {
     });
   }
 
-  protected save(key: string): void {
-    const value = this.form.get(key as SettingKeys)?.value ?? '';
-    this.settingsService.update(key, value).subscribe(() => {
-      this.branding.refresh();
-      this.toast.show('Configuración guardada', 'success');
-    });
-  }
+  protected save(): void {
+    if (this.saving) return;
 
-  /** Guarda todos los campos de una sección (se usa al enviar el formulario con Enter). */
-  protected saveSection(keys: SettingKeys[]): void {
-    const updates = keys.map((key) =>
-      this.settingsService.update(key, String(this.form.get(key)?.value ?? '').trim())
+    const emails = this.collectContacts(this.emails);
+    const phones = this.collectContacts(this.phones);
+
+    const updates = SETTING_KEYS.map(key =>
+      this.settingsService.update(key, String(this.form.controls[key].value ?? '').trim())
     );
+
+    updates.push(
+      this.settingsService.update('contact_email', emails[0]?.value ?? ''),
+      this.settingsService.update('contact_phone', phones[0]?.value ?? ''),
+      this.settingsService.update('contact_emails', JSON.stringify(emails)),
+      this.settingsService.update('contact_phones', JSON.stringify(phones)),
+      this.settingsService.update('social_links', this.buildSocialLinks())
+    );
+
+    this.saving = true;
+    this.cdr.markForCheck();
 
     forkJoin(updates).subscribe({
       next: () => {
         this.branding.refresh();
         this.toast.show('Configuración guardada', 'success');
+        this.saving = false;
+        this.cdr.markForCheck();
       },
-      error: () => this.toast.show('No se pudieron guardar los cambios', 'error')
+      error: () => {
+        this.toast.show('No se pudieron guardar los cambios', 'error');
+        this.saving = false;
+        this.cdr.markForCheck();
+      },
     });
   }
 
   protected onLogoUpload(files: File[]): void {
-    if (!files[0]) return;
+    if (!files[0] || this.uploadingLogo) return;
+    this.uploadingLogo = true;
     this.settingsService.uploadLogo(files[0]).subscribe({
       next: res => {
         this.logoUrl = this.toAbsolute(res.value ?? '');
         this.branding.refresh();
+        this.uploadingLogo = false;
         this.cdr.markForCheck();
         this.toast.show('Logo actualizado', 'success');
       },
-      error: () => this.toast.show('Error al subir el logo', 'error'),
+      error: () => {
+        this.uploadingLogo = false;
+        this.cdr.markForCheck();
+        this.toast.show('Error al subir el logo', 'error');
+      },
     });
+  }
+
+  protected addEmail(): void {
+    this.emails.push(this.createContact('', true));
+    this.cdr.markForCheck();
+  }
+
+  protected removeEmail(index: number): void {
+    this.emails.removeAt(index);
+    this.cdr.markForCheck();
+  }
+
+  protected addPhone(): void {
+    this.phones.push(this.createContact('', true));
+    this.cdr.markForCheck();
+  }
+
+  protected removePhone(index: number): void {
+    this.phones.removeAt(index);
+    this.cdr.markForCheck();
+  }
+
+  protected addCustomLink(): void {
+    this.customLinks.push(this.createCustomLink('', '', true));
+    this.cdr.markForCheck();
+  }
+
+  protected removeCustomLink(index: number): void {
+    this.customLinks.removeAt(index);
+    this.cdr.markForCheck();
+  }
+
+  private createContact(value: string, showOnQuote: boolean): ContactGroup {
+    return new FormGroup({
+      value: new FormControl(value, { nonNullable: true }),
+      showOnQuote: new FormControl(showOnQuote, { nonNullable: true }),
+    });
+  }
+
+  private createCustomLink(name: string, url: string, showOnQuote: boolean): CustomLinkGroup {
+    return new FormGroup({
+      name: new FormControl(name, { nonNullable: true }),
+      url: new FormControl(url, { nonNullable: true }),
+      showOnQuote: new FormControl(showOnQuote, { nonNullable: true }),
+    });
+  }
+
+  private collectContacts(groups: FormArray<ContactGroup>): ContactEntry[] {
+    return groups.controls
+      .map(group => ({
+        value: group.controls.value.value.trim(),
+        showOnQuote: group.controls.showOnQuote.value,
+      }))
+      .filter(entry => !!entry.value);
+  }
+
+  private buildSocialLinks(): string {
+    const entries: SocialEntry[] = [];
+
+    for (const [name, urlKey, quoteKey] of KNOWN_SOCIALS) {
+      const url = this.normalizeUrl(this.form.controls[urlKey].value);
+      if (url) {
+        entries.push({ name, url, showOnQuote: this.form.controls[quoteKey].value });
+      }
+    }
+
+    for (const group of this.customLinks.controls) {
+      const name = this.normalizeName(group.controls.name.value);
+      const url = this.normalizeUrl(group.controls.url.value);
+      if (!name || !url || entries.some(entry => entry.name === name)) continue;
+      entries.push({ name, url, showOnQuote: group.controls.showOnQuote.value });
+    }
+
+    return entries.length ? JSON.stringify(entries) : '';
+  }
+
+  /** Acepta el JSON guardado, el formato antiguo `{ "instagram": "..." }` o `instagram=https://...`. */
+  private parseSocialLinks(raw: string): SocialEntry[] {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .map(item => ({
+              name: this.normalizeName(String(item?.name ?? '')),
+              url: String(item?.url ?? '').trim(),
+              showOnQuote: item?.showOnQuote !== false,
+            }))
+            .filter(entry => !!entry.name && !!entry.url);
+        }
+        if (parsed && typeof parsed === 'object') {
+          return Object.entries(parsed)
+            .filter(([, value]) => typeof value === 'string' && (value as string).trim())
+            .map(([name, value]) => ({
+              name: this.normalizeName(name),
+              url: String(value).trim(),
+              showOnQuote: true,
+            }));
+        }
+      } catch {
+        return [];
+      }
+    }
+
+    return trimmed
+      .split(/[\n,]/)
+      .map(pair => {
+        const [key, ...rest] = pair.split('=');
+        return {
+          name: this.normalizeName(key ?? ''),
+          url: rest.join('=').trim(),
+          showOnQuote: true,
+        };
+      })
+      .filter(entry => !!entry.name && !!entry.url);
+  }
+
+  private parseContacts(raw: string | undefined, legacy: string | undefined): ContactEntry[] {
+    const trimmed = (raw ?? '').trim();
+
+    if (trimmed) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .map(item =>
+              typeof item === 'string'
+                ? { value: item.trim(), showOnQuote: true }
+                : {
+                    value: String(item?.value ?? '').trim(),
+                    showOnQuote: item?.showOnQuote !== false,
+                  }
+            )
+            .filter(entry => !!entry.value);
+        }
+      } catch {
+        /* formato antiguo o inválido: se usa el valor simple */
+      }
+    }
+
+    const fallback = (legacy ?? '').trim();
+    return fallback ? [{ value: fallback, showOnQuote: true }] : [];
+  }
+
+  private normalizeName(value: string): string {
+    return value.trim().toLowerCase().replace(/\s+/g, '-');
+  }
+
+  private normalizeUrl(value: string): string {
+    const trimmed = value.trim();
+    if (!trimmed) return '';
+    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  }
+
+  private prettyName(key: string): string {
+    return key
+      .split(/[-_]/)
+      .filter(Boolean)
+      .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
   }
 
   private toAbsolute(url: string): string {

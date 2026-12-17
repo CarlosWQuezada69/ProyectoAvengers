@@ -7,6 +7,8 @@ export interface PublicSettings {
   contact_email?: string;
   contact_phone?: string;
   contact_whatsapp?: string;
+  contact_emails?: string;
+  contact_phones?: string;
   social_links?: string;
   seo_title?: string;
   seo_description?: string;

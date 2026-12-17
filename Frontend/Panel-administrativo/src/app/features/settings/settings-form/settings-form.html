@@ -1,61 +1,337 @@
-<div class="settings-page">
-  <header class="section-header" reveal variant="fade">
-    <h2>Configuración del sitio</h2>
+<div class="settings-page form-page">
+  <header class="page-header" reveal variant="fade">
+    <div class="page-header__text">
+      <span class="page-eyebrow">Tienda y documentos</span>
+      <h2>Configuración del sitio</h2>
+      <p class="page-header__desc">
+        Estos datos alimentan la tienda, la cotización en PDF y los correos del sistema. Al guardar,
+        los cambios se aplican en todos esos lugares.
+      </p>
+    </div>
   </header>
 
-  <div [hidden]="loading">
-    <div class="settings-section">
-      <h3>Identidad</h3>
-      <div class="logo-section">
-        @if (logoUrl) {
-          <img [src]="logoUrl" alt="Logo" class="logo-preview" />
-        }
-        <app-uploader (filesChange)="onLogoUpload($event)" />
+  <form [formGroup]="form" (ngSubmit)="save()" [hidden]="loading" class="settings-form">
+    <div class="form-layout">
+      <div class="form-layout__main">
+        <section class="form-section">
+          <header class="form-section__head">
+            <span class="form-section__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </span>
+            <div class="form-section__heading">
+              <h3 class="form-section__title">Identidad de marca</h3>
+              <p class="form-section__desc">El nombre y el logo con los que tus clientes reconocen la joyería.</p>
+            </div>
+          </header>
+
+          <div class="form-section__body">
+            <div class="logo-row">
+              <div class="logo-preview-box">
+                @if (logoUrl) {
+                  <img [src]="logoUrl" alt="Logo actual de la empresa" class="logo-preview" />
+                } @else {
+                  <span class="logo-preview-empty">Sin logo</span>
+                }
+              </div>
+              <div class="logo-upload">
+                <span class="form-label">Logo de la empresa</span>
+                <app-uploader [compact]="true" (filesChange)="onLogoUpload($event)" />
+                <p class="form-hint">
+                  PNG o SVG con fondo transparente · máximo 5 MB. Aparece en el panel, la tienda y los correos.
+                </p>
+              </div>
+            </div>
+
+            <app-input
+              formControlName="business_name"
+              label="Nombre del negocio"
+              placeholder="Ej. The Avengers Joyeria"
+              hint="Se muestra en el panel, la tienda, la cotización y los correos."
+              autocomplete="organization"
+              [required]="true"
+            />
+          </div>
+        </section>
+
+        <section class="form-section">
+          <header class="form-section__head">
+            <span class="form-section__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v18"/>
+                <path d="M5 7h14"/>
+                <path d="M5 7l-2 6a4 4 0 0 0 8 0L9 7"/>
+                <path d="M19 7l-2 6a4 4 0 0 0 8 0l-2-6"/>
+              </svg>
+            </span>
+            <div class="form-section__heading">
+              <h3 class="form-section__title">Datos legales</h3>
+              <p class="form-section__desc">Información fiscal y de contacto que se imprime en las cotizaciones.</p>
+            </div>
+          </header>
+
+          <div class="form-section__body">
+            <div class="form-grid">
+              <div class="span-2">
+                <app-input
+                  formControlName="copyright_text"
+                  label="Texto de copyright"
+                  placeholder="© 2026 The Avengers Joyeria. Todos los derechos reservados."
+                  hint="Se muestra en el pie de la tienda."
+                />
+              </div>
+              <app-input
+                formControlName="rnc"
+                label="RNC"
+                placeholder="1-01-00000-0"
+                inputmode="numeric"
+                hint="Formato: 1-01-00000-0. Aparece en la cotización."
+              />
+              <app-input
+                formControlName="address"
+                label="Dirección"
+                placeholder="Calle, ciudad, país"
+                autocomplete="street-address"
+                hint="Dirección física que se imprime en la cotización."
+              />
+            </div>
+          </div>
+        </section>
       </div>
-      <form [formGroup]="form" (ngSubmit)="saveSection(['business_name'])" class="settings-form">
-        <app-input formControlName="business_name" label="Nombre del negocio" />
-        <div class="form-actions">
-          <app-btn size="sm" (click)="save('business_name')">Guardar</app-btn>
-        </div>
-      </form>
+
+      <div class="form-layout__side">
+        <section class="form-section">
+          <header class="form-section__head">
+            <span class="form-section__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>
+              </svg>
+            </span>
+            <div class="form-section__heading">
+              <h3 class="form-section__title">Contacto</h3>
+              <p class="form-section__desc">Correos y teléfonos del negocio. El primero se publica en la tienda.</p>
+            </div>
+          </header>
+
+          <div class="form-section__body">
+            <app-input
+              formControlName="contact_whatsapp"
+              label="WhatsApp"
+              type="tel"
+              inputmode="tel"
+              placeholder="+1 809 000 0000"
+              hint="Número del botón flotante de WhatsApp. Incluye el código de país."
+            />
+
+            <div class="repeat-group">
+              <div class="repeat-group__head">
+                <span class="form-label">Correos de contacto</span>
+                <span class="form-hint">El primero se publica en la tienda. Marca los que van en la cotización.</span>
+              </div>
+
+              @for (email of emails.controls; track email; let i = $index) {
+                <div class="repeat-row">
+                  <app-input
+                    [formControl]="email.controls.value"
+                    [label]="'Correo ' + (i + 1)"
+                    type="email"
+                    inputmode="email"
+                    [placeholder]="'correo' + (i + 1) + '@tudominio.com'"
+                  />
+                  <div class="repeat-row__actions">
+                    <label class="checkbox">
+                      <input type="checkbox" [formControl]="email.controls.showOnQuote" />
+                      <span>Incluir en la cotización</span>
+                    </label>
+                    <button
+                      type="button"
+                      class="link-btn"
+                      [disabled]="emails.length === 1"
+                      (click)="removeEmail(i)"
+                      aria-label="Quitar este correo"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                </div>
+              }
+
+              <app-btn variant="secondary" size="sm" type="button" (click)="addEmail()">
+                + Agregar correo
+              </app-btn>
+            </div>
+
+            <div class="repeat-group">
+              <div class="repeat-group__head">
+                <span class="form-label">Teléfonos de contacto</span>
+                <span class="form-hint">El primero se publica en la tienda. Marca los que van en la cotización.</span>
+              </div>
+
+              @for (phone of phones.controls; track phone; let i = $index) {
+                <div class="repeat-row">
+                  <app-input
+                    [formControl]="phone.controls.value"
+                    [label]="'Teléfono ' + (i + 1)"
+                    type="tel"
+                    inputmode="tel"
+                    placeholder="+1 809 000 0000"
+                  />
+                  <div class="repeat-row__actions">
+                    <label class="checkbox">
+                      <input type="checkbox" [formControl]="phone.controls.showOnQuote" />
+                      <span>Incluir en la cotización</span>
+                    </label>
+                    <button
+                      type="button"
+                      class="link-btn"
+                      [disabled]="phones.length === 1"
+                      (click)="removePhone(i)"
+                      aria-label="Quitar este teléfono"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                </div>
+              }
+
+              <app-btn variant="secondary" size="sm" type="button" (click)="addPhone()">
+                + Agregar teléfono
+              </app-btn>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <header class="form-section__head">
+            <span class="form-section__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/>
+                <line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/>
+              </svg>
+            </span>
+            <div class="form-section__heading">
+              <h3 class="form-section__title">Redes sociales</h3>
+              <p class="form-section__desc">Enlaces del pie de la tienda. Elige cuáles se imprimen en la cotización.</p>
+            </div>
+          </header>
+
+          <div class="form-section__body">
+            <div class="social-item">
+              <app-input
+                formControlName="social_instagram"
+                label="Instagram"
+                type="url"
+                placeholder="https://instagram.com/tu-marca"
+              />
+              <label class="checkbox">
+                <input type="checkbox" formControlName="quote_instagram" />
+                <span>En la cotización</span>
+              </label>
+            </div>
+
+            <div class="social-item">
+              <app-input
+                formControlName="social_facebook"
+                label="Facebook"
+                type="url"
+                placeholder="https://facebook.com/tu-marca"
+              />
+              <label class="checkbox">
+                <input type="checkbox" formControlName="quote_facebook" />
+                <span>En la cotización</span>
+              </label>
+            </div>
+
+            <div class="social-item">
+              <app-input
+                formControlName="social_tiktok"
+                label="TikTok"
+                type="url"
+                placeholder="https://tiktok.com/@tu-marca"
+              />
+              <label class="checkbox">
+                <input type="checkbox" formControlName="quote_tiktok" />
+                <span>En la cotización</span>
+              </label>
+            </div>
+
+            <div class="social-item">
+              <app-input
+                formControlName="social_youtube"
+                label="YouTube"
+                type="url"
+                placeholder="https://youtube.com/@tu-marca"
+              />
+              <label class="checkbox">
+                <input type="checkbox" formControlName="quote_youtube" />
+                <span>En la cotización</span>
+              </label>
+            </div>
+
+            <div class="custom-links">
+              <div class="custom-links__head">
+                <span class="form-label">Otras redes</span>
+                <span class="form-hint">Pinterest, X, Threads u otra que uses.</span>
+              </div>
+
+              @for (link of customLinks.controls; track link; let i = $index) {
+                <div class="custom-link">
+                  <div class="custom-link__fields">
+                    <app-input
+                      [formControl]="link.controls.name"
+                      label="Nombre de la red"
+                      placeholder="Ej. Pinterest"
+                    />
+                    <app-input
+                      [formControl]="link.controls.url"
+                      label="URL"
+                      type="url"
+                      placeholder="https://pinterest.com/tu-marca"
+                    />
+                  </div>
+                  <div class="repeat-row__actions">
+                    <label class="checkbox">
+                      <input type="checkbox" [formControl]="link.controls.showOnQuote" />
+                      <span>Incluir en la cotización</span>
+                    </label>
+                    <button
+                      type="button"
+                      class="link-btn"
+                      (click)="removeCustomLink(i)"
+                      [attr.aria-label]="'Quitar ' + (link.controls.name.value || 'red social')"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                </div>
+              }
+
+              <app-btn variant="secondary" size="sm" type="button" (click)="addCustomLink()">
+                + Agregar otra red
+              </app-btn>
+            </div>
+
+            <div class="form-note">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              <span>Pega la URL completa, empezando por <strong>https://</strong>. Deja vacío lo que no uses.</span>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
 
-    <div class="settings-section">
-      <h3>Legal</h3>
-      <form [formGroup]="form" (ngSubmit)="saveSection(['copyright_text', 'rnc', 'address'])" class="settings-form">
-        <app-input formControlName="copyright_text" label="Copyright" placeholder="© 2026 Mi Empresa" />
-        <app-input formControlName="rnc" label="RNC" placeholder="1-01-00000-0" />
-        <app-input formControlName="address" label="Dirección" placeholder="Calle, ciudad, país" />
-        <div class="form-actions">
-          <app-btn size="sm" (click)="save('copyright_text')">Guardar</app-btn>
-          <app-btn size="sm" (click)="save('rnc')">Guardar RNC</app-btn>
-          <app-btn size="sm" (click)="save('address')">Guardar dirección</app-btn>
-        </div>
-      </form>
-    </div>
-
-    <div class="settings-section">
-      <h3>Contacto</h3>
-      <form [formGroup]="form" (ngSubmit)="saveSection(['contact_email', 'contact_phone', 'contact_whatsapp'])" class="settings-form">
-        <app-input formControlName="contact_email" label="Correo de contacto" type="email" />
-        <app-input formControlName="contact_phone" label="Teléfono" />
-        <app-input formControlName="contact_whatsapp" label="WhatsApp" placeholder="+34 612 345 678" />
-        <div class="form-actions">
-          <app-btn size="sm" (click)="save('contact_email')">Guardar</app-btn>
-          <app-btn size="sm" (click)="save('contact_phone')">Guardar</app-btn>
-          <app-btn size="sm" (click)="save('contact_whatsapp')">Guardar</app-btn>
-        </div>
-      </form>
-    </div>
-
-    <div class="settings-section">
-      <h3>Redes sociales</h3>
-      <form [formGroup]="form" (ngSubmit)="saveSection(['social_links'])" class="settings-form">
-        <app-input formControlName="social_links" label="URLs (JSON)" placeholder='{"facebook":"...","instagram":"..."}' />
-        <div class="form-actions">
-          <app-btn size="sm" (click)="save('social_links')">Guardar</app-btn>
-        </div>
-      </form>
-    </div>
-  </div>
+    <footer class="form-actions-bar">
+      <span class="form-actions-bar__hint">Los cambios afectan la tienda y la cotización en PDF.</span>
+      <app-btn type="submit" [loading]="saving" [disabled]="form.invalid">Guardar cambios</app-btn>
+    </footer>
+  </form>
 </div>

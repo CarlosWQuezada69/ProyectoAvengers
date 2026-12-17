@@ -16,6 +16,7 @@ public class SettingsController : ControllerBase
         "logo_url", "business_name", "copyright_text",
         "rnc", "address",
         "contact_email", "contact_phone", "contact_whatsapp", "social_links",
+        "contact_emails", "contact_phones",
         "seo_title", "seo_description", "seo_keywords"
     };
 

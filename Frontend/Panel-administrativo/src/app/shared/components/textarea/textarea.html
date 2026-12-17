@@ -1,0 +1,43 @@
+<div class="field">
+  @if (label()) {
+    <label class="field__label" [attr.for]="id">
+      <span>{{ label() }}</span>
+      @if (required()) {
+        <span class="field__req" aria-hidden="true">*</span>
+      }
+      @if (optional()) {
+        <span class="field__opt">Opcional</span>
+      }
+    </label>
+  }
+
+  <div class="field__control field__control--textarea" [class.is-invalid]="!!error()">
+    <textarea
+      class="field__textarea"
+      [class.field__textarea--sm]="small()"
+      [class.field__textarea--mono]="monospace()"
+      [attr.id]="id"
+      [attr.rows]="rows()"
+      [attr.maxlength]="maxlength()"
+      [placeholder]="placeholder()"
+      [value]="value"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-describedby]="error() ? id + '-error' : hint() ? id + '-hint' : null"
+      (input)="onInput($any($event).target.value)"
+      (blur)="onBlur()"
+    ></textarea>
+  </div>
+
+  @if (error()) {
+    <p class="field__error" [attr.id]="id + '-error'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>{{ error() }}</span>
+    </p>
+  } @else if (hint()) {
+    <p class="field__hint" [attr.id]="id + '-hint'">{{ hint() }}</p>
+  }
+</div>

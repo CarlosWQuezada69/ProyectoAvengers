@@ -7,7 +7,7 @@ import { CatalogService } from '../../core/services/catalog.service';
 import { CategoryDto } from '../../core/models/category';
 import { AssetUrlPipe } from '../../core/pipes/asset-url.pipe';
 import { parseSocialLinks, SocialLink } from '../../core/utils/social';
-import { IconComponent } from '../icon/icon';
+import { IconComponent, IconName } from '../icon/icon';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 @Component({
@@ -38,6 +38,13 @@ export class SiteFooterComponent {
   readonly socials = computed<SocialLink[]>(() =>
     parseSocialLinks(this.catalog.settings()?.social_links ?? null)
   );
+
+  private static readonly SOCIAL_ICONS = new Set(['facebook', 'instagram', 'youtube', 'whatsapp']);
+
+  protected iconFor(name: string): IconName {
+    const key = name.toLowerCase();
+    return (SiteFooterComponent.SOCIAL_ICONS.has(key) ? key : 'link') as IconName;
+  }
 
   constructor() {
     this.catalog

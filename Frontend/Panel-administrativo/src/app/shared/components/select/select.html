@@ -1,19 +1,48 @@
-<div class="select-group">
+<div class="field">
   @if (label()) {
-    <label class="select-label">
-      {{ label() }}
-      @if (required()) { <span class="required">*</span> }
+    <label class="field__label" [attr.for]="id">
+      <span>{{ label() }}</span>
+      @if (required()) {
+        <span class="field__req" aria-hidden="true">*</span>
+      }
+      @if (optional()) {
+        <span class="field__opt">Opcional</span>
+      }
     </label>
   }
-  <select
-    class="select"
-    [value]="value"
-    [disabled]="disabled()"
-    (change)="onSelect($any($event).target.value)"
-  >
-    <option value="" disabled>{{ placeholder() }}</option>
-    @for (opt of options(); track opt.value) {
-      <option [value]="opt.value">{{ opt.label }}</option>
-    }
-  </select>
+
+  <div class="field__control" [class.is-invalid]="!!error()">
+    <select
+      class="field__select"
+      [attr.id]="id"
+      [value]="value"
+      [disabled]="disabled()"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-describedby]="error() ? id + '-error' : hint() ? id + '-hint' : null"
+      (change)="onSelect($any($event).target.value)"
+      (blur)="onBlur()"
+    >
+      <option value="" disabled>{{ placeholder() }}</option>
+      @for (opt of options(); track opt.value) {
+        <option [value]="opt.value">{{ opt.label }}</option>
+      }
+    </select>
+
+    <svg class="field__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  </div>
+
+  @if (error()) {
+    <p class="field__error" [attr.id]="id + '-error'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>{{ error() }}</span>
+    </p>
+  } @else if (hint()) {
+    <p class="field__hint" [attr.id]="id + '-hint'">{{ hint() }}</p>
+  }
 </div>

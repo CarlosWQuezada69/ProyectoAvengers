@@ -8,19 +8,28 @@ export class BrandingService {
   private http = inject(HttpClient);
 
   readonly logoUrl = signal('');
-  readonly businessName = signal('Avengers');
+  readonly businessName = signal('The Avengers Joyeria');
 
   constructor() {
     this.refresh();
   }
 
-  refresh(): void {
+  refresh(attempt = 0): void {
     this.http.get<Record<string, string>>(
       `${environment.apiUrl}/settings/public?t=${Date.now()}`
     ).pipe(take(1)).subscribe({
       next: settings => {
-        if (settings['logo_url']) this.logoUrl.set(this.toAbsolute(settings['logo_url']));
-        if (settings['business_name']) this.businessName.set(settings['business_name']);
+        this.logoUrl.set(settings['logo_url'] ? this.toAbsolute(settings['logo_url']) : '');
+        if (settings['business_name']?.trim()) {
+          this.businessName.set(settings['business_name'].trim());
+        }
+      },
+      error: () => {
+        // Si el API aún no está listo (arranque en frío), reintenta sin dejar
+        // el nombre por defecto de forma permanente.
+        if (attempt < 3) {
+          setTimeout(() => this.refresh(attempt + 1), 1000 * (attempt + 1));
+        }
       },
     });
   }

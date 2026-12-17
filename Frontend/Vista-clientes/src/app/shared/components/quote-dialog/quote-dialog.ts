@@ -15,7 +15,6 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { startWith } from 'rxjs';
 
 import { QuoteCurrency, QuoteCustomerType, QuoteLine, QuoteLineSetting, QuoteOptions } from '../../../core/models/quote';
-import { environment } from '../../../../environments/environment';
 import { CatalogService } from '../../../core/services/catalog.service';
 import { CartService, CartLine } from '../../../core/services/cart.service';
 import { QuotePdfService } from '../../../core/services/quote-pdf.service';
@@ -74,8 +73,6 @@ export class QuoteDialogComponent {
   readonly businessName = computed(
     () => this.catalog.settings()?.business_name?.trim() || 'THE AVENGERS JOYERIA'
   );
-
-  readonly adminSettingsUrl = environment.adminUrl ? `${environment.adminUrl}/settings` : null;
 
   readonly issuerDetails = computed(() => {
     const settings = this.catalog.settings();

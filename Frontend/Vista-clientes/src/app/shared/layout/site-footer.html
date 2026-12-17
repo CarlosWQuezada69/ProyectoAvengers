@@ -49,7 +49,7 @@
           <div class="site-footer__socials">
             @for (social of socials(); track social.url) {
               <a [href]="social.url" target="_blank" rel="noopener" [attr.aria-label]="social.label">
-                <app-icon [name]="$any(social.name)" size="17"></app-icon>
+                <app-icon [name]="iconFor(social.name)" size="17"></app-icon>
               </a>
             }
           </div>

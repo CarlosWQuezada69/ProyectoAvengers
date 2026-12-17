@@ -39,6 +39,7 @@ export class LoginComponent {
       next: (res) => {
         this.authService.setTokens(res.accessToken, res.refreshToken);
         this.authService.setUser(res.user);
+        this.branding.refresh();
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {

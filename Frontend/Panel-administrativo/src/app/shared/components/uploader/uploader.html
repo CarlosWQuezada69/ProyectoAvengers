@@ -1,6 +1,7 @@
 <div
   class="uploader"
   [class.dragging]="dragging"
+  [class.uploader--compact]="compact()"
   (dragover)="onDragOver($event)"
   (dragleave)="onDragLeave()"
   (drop)="onDrop($event)"
@@ -15,8 +16,13 @@
   />
   <div class="uploader-content" (click)="fileInput.click()">
     <span class="upload-icon">↑</span>
-    <p>Arrastra archivos aquí o haz clic para seleccionar</p>
-    <span class="upload-hint">Máx. {{ maxSizeMb() }}MB por archivo</span>
+    @if (compact()) {
+      <p>Subir imagen</p>
+      <span class="upload-hint">Arrastra o haz clic · máx. {{ maxSizeMb() }} MB</span>
+    } @else {
+      <p>Arrastra archivos aquí o haz clic para seleccionar</p>
+      <span class="upload-hint">Máx. {{ maxSizeMb() }}MB por archivo</span>
+    }
   </div>
 </div>
 @if (error) {

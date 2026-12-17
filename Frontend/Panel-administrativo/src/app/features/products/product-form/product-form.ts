@@ -6,6 +6,7 @@ import { CategoriesService } from '../../../core/services/categories.service';
 import { ButtonComponent } from '../../../shared/components/button/button';
 import { InputComponent } from '../../../shared/components/input/input';
 import { SelectComponent } from '../../../shared/components/select/select';
+import { TextareaComponent } from '../../../shared/components/textarea/textarea';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { UploaderComponent } from '../../../shared/components/uploader/uploader';
@@ -17,7 +18,7 @@ import type { Category } from '../../../core/models/category';
 
 @Component({
   selector: 'app-product-form',
-  imports: [ReactiveFormsModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, BadgeComponent, ModalComponent, UploaderComponent, HasPermissionDirective, AssetUrlPipe],
+  imports: [ReactiveFormsModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextareaComponent, BadgeComponent, ModalComponent, UploaderComponent, HasPermissionDirective, AssetUrlPipe],
   templateUrl: './product-form.html',
   styleUrl: './product-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

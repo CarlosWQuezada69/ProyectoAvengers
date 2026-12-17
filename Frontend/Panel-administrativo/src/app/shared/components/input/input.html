@@ -1,23 +1,78 @@
-<div class="input-group">
+<div class="field">
   @if (label()) {
-    <label class="input-label">
-      {{ label() }}
-      @if (required()) { <span class="required">*</span> }
+    <label class="field__label" [attr.for]="id">
+      <span>{{ label() }}</span>
+      @if (required()) {
+        <span class="field__req" aria-hidden="true">*</span>
+      }
+      @if (optional()) {
+        <span class="field__opt">Opcional</span>
+      }
     </label>
   }
-  <input
-    class="input"
-    [class.input-error]="!!error()"
-    [type]="type()"
-    [placeholder]="placeholder()"
-    [value]="value"
-    [disabled]="disabled()"
-    (input)="onInput($any($event).target.value)"
-    (blur)="onBlurHandler()"
-  />
+
+  <div class="field__control" [class.is-invalid]="!!error()">
+    @if (prefix()) {
+      <span class="field__affix field__affix--prefix">{{ prefix() }}</span>
+    }
+
+    <input
+      class="field__input"
+      [attr.id]="id"
+      [type]="type() === 'password' && showPassword ? 'text' : type()"
+      [placeholder]="placeholder()"
+      [value]="value"
+      [disabled]="disabled()"
+      [attr.autocomplete]="autocomplete() || null"
+      [attr.inputmode]="inputmode() || null"
+      [attr.maxlength]="maxlength()"
+      [attr.min]="min()"
+      [attr.max]="max()"
+      [attr.step]="step()"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-describedby]="error() ? id + '-error' : hint() ? id + '-hint' : null"
+      (input)="onInput($any($event).target.value)"
+      (blur)="onBlurHandler()"
+    />
+
+    @if (type() === 'password') {
+      <button
+        class="field__toggle"
+        type="button"
+        [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        [attr.aria-pressed]="showPassword"
+        (click)="togglePassword()"
+      >
+        @if (showPassword) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        }
+      </button>
+    }
+
+    @if (suffix()) {
+      <span class="field__affix field__affix--suffix">{{ suffix() }}</span>
+    }
+  </div>
+
   @if (error()) {
-    <span class="input-helper error">{{ error() }}</span>
+    <p class="field__error" [attr.id]="id + '-error'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>{{ error() }}</span>
+    </p>
   } @else if (hint()) {
-    <span class="input-helper hint">{{ hint() }}</span>
+    <p class="field__hint" [attr.id]="id + '-hint'">{{ hint() }}</p>
   }
 </div>

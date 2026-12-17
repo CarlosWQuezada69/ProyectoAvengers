@@ -170,6 +170,35 @@
 - Se mantiene el comportamiento existente: consumidor final con ITBIS incluido y empresa con ITBIS discriminado por producto.
 - Verificado en navegador real a 1440 y 390 px: dos opciones, sin textos de agente/retención, sin overflow horizontal en el diálogo.
 
+### 2026-12-17 — Rediseño de formularios, contacto/redes múltiples, PDF robusto y pulido de marca
+
+**Panel administrativo**
+- Sistema global de formularios en `styles.scss` (`.form-page`, `.form-layout`, `.form-section`, `.form-grid`, `.field`, `.form-actions-bar`): jerarquía clara, ayudas por campo y una única barra de acciones al final (apilada a ancho completo en móvil, sin sticky).
+- Ajustes, Producto, Usuario y Acerca de rediseñados con el sistema compartido; nuevo componente `app-textarea`; configuración con un solo botón **Guardar cambios**.
+- Fix CVA con `OnPush`: `ChangeDetectorRef.markForCheck()` en `writeValue` de `app-input`, `app-select` y `app-textarea`.
+- Logo del panel sin desbordamiento; branding aplicado desde Ajustes con fallback.
+- Contacto: `FormArray` de correos y teléfonos (`{value, showOnQuote}`), con opción por ítem de aparecer en la cotización; el primero se sincroniza a `contact_email`/`contact_phone`.
+- Redes: Instagram, Facebook, TikTok y YouTube fijas con casilla `quote_*`, más filas dinámicas nombre/URL/`showOnQuote`; se guardan en `social_links` como array JSON `[{name,url,showOnQuote}]`.
+
+**Backend (API)**
+- `SettingsController` expone `contact_emails` y `contact_phones` entre las claves públicas.
+
+**Tienda (Vista-clientes)**
+- Store parsea `social_links` en formato array y también el formato antiguo; icono de respaldo `link` para redes nuevas (p. ej. Pinterest).
+- Branding, contacto y redes consistentes con el panel; WhatsApp funcional con mensaje contextual y enlaces limitados en el PDF.
+- Se eliminó el enlace **Editar en Ajustes** del diálogo de cotización; la tienda ya no ofrece accesos al panel desde la cotización (se conserva el icono discreto del footer cuando `adminUrl` está configurado).
+- Brillo dorado parpadeante con rebote elástico al hover en el logo y texto de marca (header/footer de tienda, sidebar/login del panel), respetando `prefers-reduced-motion`.
+
+**Cotización PDF (jsPDF) robusta**
+- Totales y "Total en letras" medidos con la fuente real antes de paginar; bloque de cierre medido con alturas reales (sin `150` fijo); aceptación con `ensure()` dinámico.
+- Fuente fijada antes de `splitTextToSize` en totales, condiciones, notas y cláusulas (sin desbordes a la derecha); columnas de tabla suman 187.9 mm.
+- Encabezado acotado (máx. 2 valores y 2 líneas por grupo de contacto; 6 líneas máx.), con `joinLimited`/`shorten`/`fitLines`; si hay datos pero ninguno marcado, se omite la fila.
+- Caja del cliente con separación vertical corregida (consumidor final y empresa) y enlace de aceptación por WhatsApp bajo el QR centrado y limitado al margen.
+- Harness de estrés con esbuild + jsPDF en Node: 5 escenarios (normal, empresa, 80 ítems/6 páginas, 150 ítems/9 páginas y placeholders) sin desbordes ni solapamientos (>3 pt).
+
+**Verificación**
+- `npm run build` OK en tienda y panel; backend compila y 30/30 tests en verde; datos de prueba de Ajustes restaurados en la BD.
+
 ## Frontend (Angular) — Prioridades
 
 ### Alta

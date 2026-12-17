@@ -25,6 +25,12 @@ export class LayoutComponent {
   private authService = inject(AuthService);
   protected branding = inject(BrandingService);
 
+  constructor() {
+    // Refresca el nombre/logo al entrar al panel por si la carga inicial
+    // ocurrió antes de que el API estuviera disponible.
+    this.branding.refresh();
+  }
+
   protected sidebarOpen = signal(window.innerWidth > 1100);
   protected dropdownOpen = false;
   protected isMobile = signal(window.innerWidth < 769);

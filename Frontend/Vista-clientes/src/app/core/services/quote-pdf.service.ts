@@ -6,6 +6,7 @@ import { QuoteCurrency, QuoteOptions } from '../models/quote';
 import { computeQuoteTotals } from '../utils/quote-calc';
 import { amountInWords, formatMoney, formatQuoteDate } from '../utils/quote-format';
 import { parseSocialLinks } from '../utils/social';
+import { parseContactList, quoteContacts } from '../utils/contacts';
 import { toAssetUrl } from '../utils/asset-url';
 import { buildWhatsAppLink, resolveWhatsAppNumber } from '../utils/whatsapp';
 import { CatalogService } from './catalog.service';
@@ -45,6 +46,27 @@ function bracketed(value: string | null | undefined, label: string): string {
   return valueOr(value, `[${label}]`);
 }
 
+/** Une valores y resume el resto para que el encabezado no crezca sin control. */
+function joinLimited(values: string[], max: number): string {
+  const items = values.map((value) => value.trim()).filter(Boolean);
+  const shown = items.slice(0, max).join(' · ');
+  return items.length > max ? `${shown} (+${items.length - max})` : shown;
+}
+
+/** Recorta valores largos (URLs, correos) para que nunca desborden el ancho. */
+function shorten(value: string, max: number): string {
+  const trimmed = value.trim();
+  return trimmed.length > max ? `${trimmed.slice(0, max - 3)}...` : trimmed;
+}
+
+/** Limita la cantidad de líneas de un texto ya ajustado y marca el corte con "...". */
+function fitLines(lines: string[], max: number): string[] {
+  if (lines.length <= max) return lines;
+  const clipped = lines.slice(0, max);
+  clipped[max - 1] = `${clipped[max - 1]}...`;
+  return clipped;
+}
+
 @Injectable({ providedIn: 'root' })
 export class QuotePdfService {
   private readonly catalog = inject(CatalogService);
@@ -66,17 +88,34 @@ export class QuotePdfService {
     const legalName = valueOr(settings?.business_name, '[Razón social]');
     const rnc = bracketed(settings?.rnc, 'RNC');
     const address = bracketed(settings?.address, 'Dirección');
-    const phone = bracketed(settings?.contact_whatsapp || settings?.contact_phone, 'Teléfono / WhatsApp');
-    const email = bracketed(settings?.contact_email, 'Correo');
-    const socialLinks = parseSocialLinks(settings?.social_links)
-      .map((link) => link.url)
-      .join(' · ');
-    const social = socialLinks || bracketed(settings?.social_links, 'Sitio web / redes');
+    const emailEntries = parseContactList(settings?.contact_emails, settings?.contact_email);
+    const phoneEntries = parseContactList(settings?.contact_phones, settings?.contact_phone);
+    const emailValues = quoteContacts(emailEntries);
+    const phoneValues = quoteContacts(phoneEntries);
+
+    const phone = phoneValues.length
+      ? joinLimited(phoneValues.map((value) => shorten(value, 26)), 2)
+      : phoneEntries.length
+        ? ''
+        : bracketed(settings?.contact_whatsapp || settings?.contact_phone, 'Teléfono / WhatsApp');
+    const email = emailValues.length
+      ? joinLimited(emailValues.map((value) => shorten(value, 34)), 2)
+      : emailEntries.length
+        ? ''
+        : bracketed(settings?.contact_email, 'Correo');
+
+    const allSocials = parseSocialLinks(settings?.social_links);
+    const quoteSocials = allSocials.filter((link) => link.showOnQuote !== false);
+    const social = quoteSocials.length
+      ? joinLimited(quoteSocials.map((link) => shorten(link.url, 40)), 2)
+      : allSocials.length
+        ? ''
+        : '[Sitio web / redes]';
     const logoUrl = toAssetUrl(settings?.logo_url);
 
     const [logo, acceptance] = await Promise.all([
       this.loadImage(logoUrl),
-      this.buildAcceptance(companyName, options, phone, email)
+      this.buildAcceptance(companyName, options, phoneValues, emailValues)
     ]);
 
     const doc = new JsPDF({ unit: 'mm', format: 'letter', orientation: 'portrait' });
@@ -119,33 +158,47 @@ export class QuotePdfService {
     }
 
     const companyX = logoX + logoW + 7;
-    const companyW = 82;
+    // El bloque de empresa se mantiene a la izquierda del bloque de metadatos
+    // (que ocupa hasta 72 mm desde el margen derecho) para que nunca se solapen.
+    const companyW = 70;
     let y = logoY + 1;
 
     doc.setTextColor(...DARK);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(companyName.length > 30 ? 11 : 13);
-    const nameLines = doc.splitTextToSize(companyName, companyW).slice(0, 2);
+    const nameLines = fitLines(doc.splitTextToSize(companyName, companyW), 3);
     doc.text(nameLines, companyX, y + 3);
     y += 3 + nameLines.length * 4.6;
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.6);
     doc.setTextColor(...GRAY);
-    doc.text(`Razón social: ${legalName}`, companyX, y);
-    y += 4;
+    const legalLines = fitLines(doc.splitTextToSize(`Razón social: ${legalName}`, companyW), 2);
+    doc.text(legalLines, companyX, y);
+    y += legalLines.length * 4;
     doc.text(`RNC: ${rnc}`, companyX, y);
     y += 4;
-    const addressLines = doc.splitTextToSize(`Dirección: ${address}`, companyW).slice(0, 2);
+    const addressLines = fitLines(doc.splitTextToSize(`Dirección: ${address}`, companyW), 2);
     doc.text(addressLines, companyX, y);
     y += addressLines.length * 4;
-    doc.text(`Tel. / WhatsApp: ${phone}`, companyX, y);
-    y += 4;
-    doc.text(`Correo: ${email}`, companyX, y);
-    y += 4;
-    const socialLines = doc.splitTextToSize(`Web / redes: ${social}`, companyW).slice(0, 2);
-    doc.text(socialLines, companyX, y);
-    y += socialLines.length * 4;
+
+    // Contacto acotado: aunque haya muchos correos, teléfonos o redes,
+    // el encabezado nunca crece más de 6 líneas (2 por grupo).
+    const contactRows: string[] = [];
+    if (phone) contactRows.push(`Tel. / WhatsApp: ${phone}`);
+    if (email) contactRows.push(`Correo: ${email}`);
+    if (social) contactRows.push(`Web / redes: ${social}`);
+
+    let contactLines = 0;
+    const maxContactLines = 6;
+    for (const row of contactRows) {
+      const available = Math.min(2, maxContactLines - contactLines);
+      if (available <= 0) break;
+      const wrapped = fitLines(doc.splitTextToSize(row, companyW), available);
+      doc.text(wrapped, companyX, y);
+      y += wrapped.length * 4;
+      contactLines += wrapped.length;
+    }
 
     const metaX = PAGE_WIDTH - MARGIN;
     let metaY = MARGIN + 2;
@@ -218,8 +271,8 @@ export class QuotePdfService {
         entries.push(['Correo', clean(options.customer.email), 1]);
       }
 
-      clientH =
-        12 + entries.reduce((height, [, , lines]) => height + (lines === 2 ? 7 : 5.8), 0);
+      const rowGap = (lines: number): number => (lines === 2 ? 9.4 : 6.4);
+      clientH = 12 + entries.reduce((height, [, , lines]) => height + rowGap(lines), 0);
 
       doc.setFillColor(...SOFT_FILL);
       doc.rect(MARGIN, clientY, CONTENT_WIDTH, clientH, 'F');
@@ -238,7 +291,7 @@ export class QuotePdfService {
       let rowY = clientY + 10.6;
       for (const [label, value, lines] of entries) {
         this.drawField(doc, clientLeftX, rowY, CONTENT_WIDTH - 10, label, value, lines);
-        rowY += lines === 2 ? 7 : 5.8;
+        rowY += rowGap(lines);
       }
     } else {
       clientH = 38;
@@ -263,8 +316,8 @@ export class QuotePdfService {
       this.drawField(doc, clientLeftX, clientY + 30.4, 80, 'Tipo de cliente', customerTypeLabel, 1);
 
       this.drawField(doc, clientRightX, clientY + 10.6, 82, 'Dirección', customerAddress, 2);
-      this.drawField(doc, clientRightX, clientY + 20, 82, 'Teléfono', customerPhone, 1);
-      this.drawField(doc, clientRightX, clientY + 25.6, 82, 'Correo', customerEmail, 1);
+      this.drawField(doc, clientRightX, clientY + 21.2, 82, 'Teléfono', customerPhone, 1);
+      this.drawField(doc, clientRightX, clientY + 28.4, 82, 'Correo', customerEmail, 1);
     }
 
     // ---------- Detalle de productos ----------
@@ -313,13 +366,13 @@ export class QuotePdfService {
       alternateRowStyles: { fillColor: [250, 248, 243] },
       columnStyles: {
         0: { cellWidth: 20 },
-        1: { cellWidth: 54 },
+        1: { cellWidth: 61.9 },
         2: { cellWidth: 12, halign: 'right' },
         3: { cellWidth: 15, halign: 'center' },
         4: { cellWidth: 25, halign: 'right' },
         5: { cellWidth: 14, halign: 'right' },
         6: { cellWidth: 14, halign: 'right' },
-        7: { cellWidth: 25, halign: 'right' }
+        7: { cellWidth: 26, halign: 'right' }
       }
     };
 
@@ -338,8 +391,6 @@ export class QuotePdfService {
     };
 
     // ---------- Totales ----------
-    ensure(48);
-
     const totalsX = PAGE_WIDTH - MARGIN - 82;
     const totalsW = 82;
     const rows: Array<[string, string, boolean]> = [
@@ -354,6 +405,18 @@ export class QuotePdfService {
       ['ITBIS', money(totals.taxTotal), false],
       ['TOTAL GENERAL', money(totals.total), true]
     ];
+
+    // Los totales y el "total en letras" viajan juntos: se mide el bloque real
+    // con la misma fuente con la que se dibuja para que nunca desborde.
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.8);
+    const totalsHeight = rows.reduce((height, [, , strong]) => height + (strong ? 8 : 4.6), 0);
+    const wordsLines = doc.splitTextToSize(
+      `Total en letras: ${amountInWords(totals.total, options.currency)}.`,
+      CONTENT_WIDTH
+    );
+    const wordsHeight = wordsLines.length * 3.9 + 2;
+    ensure(totalsHeight + wordsHeight + 4);
 
     let totalsY = cursorY;
     doc.setFontSize(7.8);
@@ -381,16 +444,11 @@ export class QuotePdfService {
     cursorY = totalsY + 4;
 
     // Total en letras
-    ensure(14);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7.8);
     doc.setTextColor(...DARK);
-    const wordsLines = doc.splitTextToSize(
-      `Total en letras: ${amountInWords(totals.total, options.currency)}.`,
-      CONTENT_WIDTH
-    );
     doc.text(wordsLines, MARGIN, cursorY);
-    cursorY += wordsLines.length * 3.9 + 2;
+    cursorY += wordsHeight;
 
     if (options.customerType === 'final') {
       const includedLines = doc.splitTextToSize(
@@ -418,19 +476,7 @@ export class QuotePdfService {
       cursorY += lines.length * 3.7 + 1;
     }
 
-    // Las condiciones, cláusulas y aceptación se mantienen juntas: si no caben,
-    // pasan completas a una página nueva para evitar una hoja con solo la firma.
-    const closingBlockHeight = 150;
-    if (cursorY + closingBlockHeight > pageBottom) {
-      doc.addPage();
-      cursorY = 30;
-    }
-
-    // ---------- Condiciones comerciales ----------
-    cursorY += 3;
-    this.sectionTitle(doc, 'CONDICIONES COMERCIALES', MARGIN, cursorY);
-    cursorY += 5.5;
-
+    // ---------- Bloque de cierre ----------
     const conditionBullets: Array<[string, string]> = [
       ['Forma de pago', valueOr(options.paymentTerms, '[Forma de pago: contado / crédito a X días / anticipo de X%]')],
       ['Tiempo de entrega', valueOr(options.deliveryTime, '[Tiempo de entrega]')],
@@ -448,21 +494,62 @@ export class QuotePdfService {
       ]);
     }
 
+    const legalParagraphs = [
+      'Esta cotización no constituye un comprobante fiscal. El comprobante fiscal (e-CF/NCF) se emitirá al momento de facturar.',
+      'Protección de datos (Ley 172-13): los datos personales del cliente se utilizarán únicamente para la elaboración, seguimiento y ejecución de esta cotización, y no se compartirán con terceros sin su consentimiento.',
+      'La aceptación de esta cotización puede realizarse de forma electrónica, conforme a la Ley 126-02 sobre Comercio Electrónico, Documentos y Firmas Digitales.'
+    ];
+
+    // Se mide el bloque de cierre real (condiciones + notas + cláusulas + aceptación)
+    // en lugar de usar una altura fija: así nunca se parte la firma ni se desborda.
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.4);
+    let closingBlockHeight = 3 + 5.5;
     for (const [label, value] of conditionBullets) {
       const lines = doc.splitTextToSize(`• ${label}: ${clean(value)}`, CONTENT_WIDTH - 2);
-      ensure(lines.length * 3.8 + 1.2);
+      closingBlockHeight += lines.length * 3.8 + 1.4;
+    }
+    if (options.notes.trim()) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.4);
+      closingBlockHeight +=
+        doc.splitTextToSize(`Notas: ${clean(options.notes)}`, CONTENT_WIDTH - 2).length * 3.8 + 2;
+    }
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.2);
+    closingBlockHeight += 3 + 5.5;
+    for (const paragraph of legalParagraphs) {
+      closingBlockHeight +=
+        doc.splitTextToSize(paragraph, CONTENT_WIDTH - 2).length * 3.8 + 2;
+    }
+    closingBlockHeight += 2 + 7 + 4 * 7 + 10;
+
+    const contentTop = 30;
+    if (cursorY + closingBlockHeight > pageBottom && closingBlockHeight <= pageBottom - contentTop) {
+      doc.addPage();
+      cursorY = contentTop;
+    }
+
+    // ---------- Condiciones comerciales ----------
+    cursorY += 3;
+    this.sectionTitle(doc, 'CONDICIONES COMERCIALES', MARGIN, cursorY);
+    cursorY += 5.5;
+
+    for (const [label, value] of conditionBullets) {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(7.4);
+      const lines = doc.splitTextToSize(`• ${label}: ${clean(value)}`, CONTENT_WIDTH - 2);
+      ensure(lines.length * 3.8 + 1.2);
       doc.setTextColor(...DARK);
       doc.text(lines, MARGIN + 1, cursorY);
       cursorY += lines.length * 3.8 + 1.4;
     }
 
     if (options.notes.trim()) {
-      const lines = doc.splitTextToSize(`Notas: ${clean(options.notes)}`, CONTENT_WIDTH - 2);
-      ensure(lines.length * 3.8 + 2);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(7.4);
+      const lines = doc.splitTextToSize(`Notas: ${clean(options.notes)}`, CONTENT_WIDTH - 2);
+      ensure(lines.length * 3.8 + 2);
       doc.setTextColor(...DARK);
       doc.text(lines, MARGIN + 1, cursorY);
       cursorY += lines.length * 3.8 + 2;
@@ -473,17 +560,11 @@ export class QuotePdfService {
     this.sectionTitle(doc, 'CLÁUSULAS LEGALES', MARGIN, cursorY);
     cursorY += 5.5;
 
-    const legalParagraphs = [
-      'Esta cotización no constituye un comprobante fiscal. El comprobante fiscal (e-CF/NCF) se emitirá al momento de facturar.',
-      'Protección de datos (Ley 172-13): los datos personales del cliente se utilizarán únicamente para la elaboración, seguimiento y ejecución de esta cotización, y no se compartirán con terceros sin su consentimiento.',
-      'La aceptación de esta cotización puede realizarse de forma electrónica, conforme a la Ley 126-02 sobre Comercio Electrónico, Documentos y Firmas Digitales.'
-    ];
-
     for (const paragraph of legalParagraphs) {
-      const lines = doc.splitTextToSize(paragraph, CONTENT_WIDTH - 2);
-      ensure(lines.length * 3.8 + 2);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(7.2);
+      const lines = doc.splitTextToSize(paragraph, CONTENT_WIDTH - 2);
+      ensure(lines.length * 3.8 + 2);
       doc.setTextColor(...GRAY);
       doc.text(lines, MARGIN + 1, cursorY);
       cursorY += lines.length * 3.8 + 2;
@@ -491,13 +572,13 @@ export class QuotePdfService {
 
     // ---------- Aceptación + QR ----------
     cursorY += 2;
-    ensure(42);
-    this.sectionTitle(doc, 'ACEPTACIÓN DEL CLIENTE', MARGIN, cursorY);
-    cursorY += 7;
-
     const lineStartX = MARGIN + 1;
     const lineEndX = MARGIN + 100;
     const fields = ['Nombre', 'Firma', 'Sello', 'Fecha'];
+    ensure(7 + fields.length * 7 + 10);
+    this.sectionTitle(doc, 'ACEPTACIÓN DEL CLIENTE', MARGIN, cursorY);
+    cursorY += 7;
+
     for (const field of fields) {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(7.4);
@@ -529,9 +610,15 @@ export class QuotePdfService {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(6.8);
       doc.setTextColor(...GOLD);
-      doc.textWithLink('Aceptar cotización por WhatsApp', qrX + qrSize / 2, qrY + qrSize + 4.5, {
-        url: acceptance.url,
-        align: 'center'
+      const linkText = 'Aceptar cotización por WhatsApp';
+      const linkWidth = doc.getTextWidth(linkText);
+      const qrCenterX = qrX + qrSize / 2;
+      const linkX = Math.min(
+        Math.max(qrCenterX - linkWidth / 2, MARGIN),
+        PAGE_WIDTH - MARGIN - linkWidth
+      );
+      doc.textWithLink(linkText, linkX, qrY + qrSize + 4.5, {
+        url: acceptance.url
       });
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(6.4);
@@ -579,13 +666,13 @@ export class QuotePdfService {
   private async buildAcceptance(
     companyName: string,
     options: QuoteOptions,
-    phone: string,
-    email: string
+    phones: string[],
+    emails: string[]
   ): Promise<{ url: string | null; qrDataUrl: string | null; label: string }> {
     const message = `Hola, deseo aceptar la cotización ${options.number} de ${companyName}.`;
     const whatsapp = resolveWhatsAppNumber(this.catalog.settings());
-    const phoneDigits = /^\[/.test(phone) ? null : phone.replace(/\D/g, '');
-    const emailValue = /^\[/.test(email) ? null : email;
+    const phoneDigits = phones.map((phone) => phone.replace(/\D/g, '')).find(Boolean) ?? null;
+    const emailValue = emails[0] ?? null;
 
     let url: string | null = null;
     if (whatsapp) {
