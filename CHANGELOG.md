@@ -187,7 +187,7 @@
 - Store parsea `social_links` en formato array y también el formato antiguo; icono de respaldo `link` para redes nuevas (p. ej. Pinterest).
 - Branding, contacto y redes consistentes con el panel; WhatsApp funcional con mensaje contextual y enlaces limitados en el PDF.
 - Se eliminó el enlace **Editar en Ajustes** del diálogo de cotización; la tienda ya no ofrece accesos al panel desde la cotización (se conserva el icono discreto del footer cuando `adminUrl` está configurado).
-- Brillo parpadeante en blanco y dorado con rebote elástico al hover en el logo y texto de marca (header/footer de tienda, sidebar/login del panel), respetando `prefers-reduced-motion`.
+- Brillo parpadeante en blanco y dorado (intensidad atenuada) con rebote elástico al hover en el logo y texto de marca (header/footer de tienda, sidebar/login del panel), respetando `prefers-reduced-motion`.
 - Fix en gestión de usuarios: `UserService` calcula `GetHighestRoleLevel` (nivel 0 si el usuario no tiene roles) para que un SuperAdmin pueda eliminar/editar cualquier otro usuario, incluido `Test SinRol`, que antes fallaba con 409 `Sequence contains no elements`. Se bloquea la autoeliminación con un mensaje claro, se oculta la papelera del usuario actual, se muestra toast al eliminar y el formulario de edición marca los roles actuales del usuario.
 
 **Cotización PDF (jsPDF) robusta**

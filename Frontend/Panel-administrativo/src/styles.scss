@@ -923,25 +923,25 @@ router-outlet + * {
 /* Brillo dorado parpadeante para la marca del negocio */
 @keyframes panel-brand-gold-logo {
   0%, 100% {
-    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.3))
-      drop-shadow(0 4px 12px rgba(217, 163, 55, 0.25));
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.16))
+      drop-shadow(0 3px 10px rgba(217, 163, 55, 0.15));
   }
   50% {
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95))
-      drop-shadow(0 0 16px rgba(246, 216, 152, 0.85))
-      drop-shadow(0 0 26px rgba(217, 163, 55, 0.6));
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5))
+      drop-shadow(0 0 11px rgba(246, 216, 152, 0.38))
+      drop-shadow(0 0 18px rgba(217, 163, 55, 0.28));
   }
 }
 
 @keyframes panel-brand-gold-text {
   0%, 100% {
-    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.25))
-      drop-shadow(0 2px 8px rgba(217, 163, 55, 0.2));
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.14))
+      drop-shadow(0 2px 7px rgba(217, 163, 55, 0.12));
   }
   50% {
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.92))
-      drop-shadow(0 0 16px rgba(246, 216, 152, 0.85))
-      drop-shadow(0 0 22px rgba(217, 163, 55, 0.55));
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.46))
+      drop-shadow(0 0 11px rgba(246, 216, 152, 0.34))
+      drop-shadow(0 0 17px rgba(217, 163, 55, 0.24));
   }
 }
 
