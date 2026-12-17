@@ -149,10 +149,13 @@
   font-size: 22px;
   text-transform: uppercase;
   letter-spacing: 4px;
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #fbfaf6;
+  -webkit-text-fill-color: #fbfaf6;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 rgba(232, 224, 204, 0.9),
+    0 3px 0 rgba(190, 170, 120, 0.75),
+    0 4px 8px rgba(0, 0, 0, 0.45);
   animation: panel-brand-gold-text 2.6s ease-in-out 0.35s infinite;
 }
 

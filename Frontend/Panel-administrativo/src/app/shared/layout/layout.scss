@@ -63,10 +63,12 @@
   text-transform: uppercase;
   letter-spacing: 2px;
   line-height: 1.15;
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #fbfaf6;
+  -webkit-text-fill-color: #fbfaf6;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 0 rgba(232, 224, 204, 0.8),
+    0 3px 6px rgba(0, 0, 0, 0.45);
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
