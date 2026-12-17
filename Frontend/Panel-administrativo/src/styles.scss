@@ -935,13 +935,19 @@ router-outlet + * {
 
 @keyframes panel-brand-gold-text {
   0%, 100% {
-    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.14))
-      drop-shadow(0 2px 7px rgba(217, 163, 55, 0.12));
+    filter:
+      drop-shadow(1px 1px 0 rgba(255, 255, 255, 0.95))
+      drop-shadow(2px 2px 0 rgba(240, 238, 232, 0.85))
+      drop-shadow(3px 3px 5px rgba(0, 0, 0, 0.35))
+      drop-shadow(0 0 2px rgba(255, 255, 255, 0.12));
   }
   50% {
-    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.46))
-      drop-shadow(0 0 11px rgba(246, 216, 152, 0.34))
-      drop-shadow(0 0 17px rgba(217, 163, 55, 0.24));
+    filter:
+      drop-shadow(1px 1px 0 rgba(255, 255, 255, 0.95))
+      drop-shadow(2px 2px 0 rgba(240, 238, 232, 0.85))
+      drop-shadow(3px 3px 5px rgba(0, 0, 0, 0.35))
+      drop-shadow(0 0 5px rgba(255, 255, 255, 0.42))
+      drop-shadow(0 0 11px rgba(246, 216, 152, 0.3));
   }
 }
 
