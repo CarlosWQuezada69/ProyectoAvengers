@@ -6,6 +6,7 @@ export interface User {
   phone?: string;
   isActive: boolean;
   emailConfirmed: boolean;
+  roleIds?: string[];
   roles: string[];
   permissions: string[];
   createdAt: string;

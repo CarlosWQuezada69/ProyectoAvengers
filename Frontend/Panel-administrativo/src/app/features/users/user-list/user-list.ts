@@ -65,8 +65,13 @@ export class UserListComponent implements OnInit {
   }
 
   protected async deleteUser(id: string): Promise<void> {
-    const confirmed = await this.confirmDialog.confirm('¿Desactivar este usuario?');
+    const confirmed = await this.confirmDialog.confirm('¿Eliminar este usuario? Esta acción no se puede deshacer.');
     if (!confirmed) return;
-    this.usersService.delete(id).subscribe(() => this.loadUsers());
+    this.usersService.delete(id).subscribe({
+      next: () => {
+        this.toast.success('Usuario eliminado');
+        this.loadUsers();
+      },
+    });
   }
 }

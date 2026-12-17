@@ -43,7 +43,11 @@ export class UserFormComponent implements OnInit {
     if (this.editMode && this.userId) {
       this.loading = true;
       this.usersService.getById(this.userId).subscribe({
-        next: u => { this.form.patchValue(u); this.loading = false; },
+        next: u => {
+          this.form.patchValue(u);
+          this.selectedRoleIds = [...(u.roleIds ?? [])];
+          this.loading = false;
+        },
         error: () => this.loading = false,
       });
     }

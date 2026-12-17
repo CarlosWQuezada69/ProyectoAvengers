@@ -34,6 +34,11 @@ public class UserService : IUserService
 
     private static bool CanAccessUser(int currentLevel, int targetLevel) => targetLevel <= currentLevel;
 
+    private static int GetHighestRoleLevel(User user) =>
+        user.UserRoles.Count == 0
+            ? 0
+            : user.UserRoles.Max(ur => ur.Role.HierarchyLevel);
+
     public async Task<PaginatedResponse<UserDto>> ListAsync(string? search, Guid? roleId, bool? isActive, int page, int pageSize)
     {
         pageSize = Math.Clamp(pageSize, 1, 100);
@@ -84,7 +89,7 @@ public class UserService : IUserService
             .FirstOrDefaultAsync(u => u.Id == id && u.DeletedAt == null);
 
         if (user == null) return null;
-        if (!CanAccessUser(currentLevel, user.UserRoles.Max(ur => ur.Role.HierarchyLevel))) return null;
+        if (!CanAccessUser(currentLevel, GetHighestRoleLevel(user))) return null;
 
         return user.ToDto();
     }
@@ -128,7 +133,7 @@ public class UserService : IUserService
             .FirstOrDefaultAsync(u => u.Id == id && u.DeletedAt == null);
 
         if (user == null) return null;
-        if (!CanAccessUser(currentLevel, user.UserRoles.Max(ur => ur.Role.HierarchyLevel))) return null;
+        if (!CanAccessUser(currentLevel, GetHighestRoleLevel(user))) return null;
 
         user.UpdateDetails(request.FirstName, request.LastName, request.Phone, request.IsActive);
 
@@ -138,6 +143,10 @@ public class UserService : IUserService
 
     public async Task<bool> DeleteAsync(Guid id)
     {
+        var currentUserId = _currentUser.GetUserId();
+        if (currentUserId == id)
+            throw new InvalidOperationException("No puedes eliminar tu propio usuario.");
+
         var currentLevel = await GetCurrentUserLevelAsync();
 
         var user = await _context.Users
@@ -146,7 +155,7 @@ public class UserService : IUserService
             .FirstOrDefaultAsync(u => u.Id == id && u.DeletedAt == null);
 
         if (user == null) return false;
-        if (!CanAccessUser(currentLevel, user.UserRoles.Max(ur => ur.Role.HierarchyLevel))) return false;
+        if (!CanAccessUser(currentLevel, GetHighestRoleLevel(user))) return false;
 
         // Un usuario eliminado no debe bloquear el borrado de sus roles.
         user.AssignRoles(Array.Empty<Guid>());
@@ -165,7 +174,7 @@ public class UserService : IUserService
             .FirstOrDefaultAsync(u => u.Id == id && u.DeletedAt == null);
 
         if (user == null) return false;
-        if (!CanAccessUser(currentLevel, user.UserRoles.Max(ur => ur.Role.HierarchyLevel))) return false;
+        if (!CanAccessUser(currentLevel, GetHighestRoleLevel(user))) return false;
 
         if (request.RoleIds.Count > 0)
         {

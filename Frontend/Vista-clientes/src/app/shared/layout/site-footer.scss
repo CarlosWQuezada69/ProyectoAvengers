@@ -51,11 +51,12 @@
   border-radius: 18px;
   background: radial-gradient(
     ellipse at center,
-    rgba(240, 196, 25, 0.32),
-    rgba(201, 151, 47, 0.1) 55%,
-    transparent 78%
+    rgba(255, 255, 255, 0.32),
+    rgba(248, 226, 122, 0.2) 46%,
+    rgba(240, 196, 25, 0.1) 68%,
+    transparent 82%
   );
-  filter: blur(9px);
+  filter: blur(10px);
   opacity: 0.4;
   pointer-events: none;
   animation: brand-gold-aura 2.6s ease-in-out 0.35s infinite;

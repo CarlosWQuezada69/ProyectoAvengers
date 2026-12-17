@@ -39,7 +39,9 @@
               <div class="actions">
                 <a [routerLink]="['/users', u.id]" class="icon-btn">✏️</a>
                 <div *hasPermission="'users.delete'">
-                  <button class="icon-btn danger" (click)="deleteUser(u.id)">🗑️</button>
+                  @if (u.id !== currentUserId()?.id) {
+                    <button class="icon-btn danger" (click)="deleteUser(u.id)" title="Eliminar usuario" aria-label="Eliminar usuario">🗑️</button>
+                  }
                 </div>
               </div>
             </td>
