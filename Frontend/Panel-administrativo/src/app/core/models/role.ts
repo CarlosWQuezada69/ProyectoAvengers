@@ -10,6 +10,7 @@ export interface Role {
   description?: string;
   hierarchyLevel?: number;
   permissionCount?: number;
+  permissionIds?: string[];
   userCount?: number;
   users?: RoleUser[];
 }

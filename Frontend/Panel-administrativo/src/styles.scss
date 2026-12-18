@@ -17,6 +17,7 @@
   --accent-strong: #E6AE3E;
   --accent-deep: #B37A2A;
   --accent-gradient: linear-gradient(135deg, #E6AE3E, #C47A2A);
+  --accent-text-gradient: linear-gradient(180deg, #FFFFFF 0%, #FFF4CC 24%, #F6D898 50%, #E6AE3E 78%, #C47A2A 100%);
   --accent-rgb: 217, 163, 55;
   --accent-soft: rgba(var(--accent-rgb), 0.08);
   --accent-soft-strong: rgba(var(--accent-rgb), 0.15);
@@ -890,9 +891,137 @@ router-outlet + * {
   }
 }
 
+/* ── Acciones de tabla / iconos ─────────────────────────────────────────── */
+.icon-btn,
+.action-btn,
+.img-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+
+  app-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    background: rgba(var(--accent-rgb), 0.1);
+    border-color: rgba(var(--accent-rgb), 0.45);
+    color: var(--accent-strong);
+    transform: translateY(-1px);
+  }
+
+  &.danger:hover {
+    background: var(--danger-bg);
+    border-color: rgba(239, 68, 68, 0.5);
+    color: #f87171;
+  }
+}
+
+.img-action {
+  width: 30px;
+  height: 30px;
+  background: rgba(10, 10, 10, 0.72);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+.table-actions,
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+}
+
+.page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+
+  app-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover:not(:disabled) {
+    background: rgba(var(--accent-rgb), 0.1);
+    border-color: rgba(var(--accent-rgb), 0.45);
+    color: var(--accent-strong);
+  }
+
+  &.active {
+    background: var(--accent-gradient);
+    border-color: rgba(var(--accent-rgb), 0.5);
+    color: #0a0a0a;
+    font-weight: 700;
+    box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.25);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+}
+
+.sort-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  vertical-align: middle;
+
+  app-icon {
+    width: 12px;
+    height: 12px;
+  }
+}
+
 @media (max-width: 640px) {
   .table-scroll > .table {
     min-width: 720px;
+  }
+
+  .page-btn {
+    width: 40px;
+    height: 40px;
   }
 
   .table th,
@@ -918,37 +1047,6 @@ router-outlet + * {
 @keyframes pageFadeIn {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
-}
-
-/* Brillo dorado parpadeante para la marca del negocio */
-@keyframes panel-brand-gold-logo {
-  0%, 100% {
-    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.16))
-      drop-shadow(0 3px 10px rgba(217, 163, 55, 0.15));
-  }
-  50% {
-    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5))
-      drop-shadow(0 0 11px rgba(246, 216, 152, 0.38))
-      drop-shadow(0 0 18px rgba(217, 163, 55, 0.28));
-  }
-}
-
-@keyframes panel-brand-gold-text {
-  0%, 100% {
-    filter:
-      drop-shadow(1px 1px 0 rgba(255, 255, 255, 0.95))
-      drop-shadow(2px 2px 0 rgba(240, 238, 232, 0.85))
-      drop-shadow(3px 3px 5px rgba(0, 0, 0, 0.35))
-      drop-shadow(0 0 2px rgba(255, 255, 255, 0.12));
-  }
-  50% {
-    filter:
-      drop-shadow(1px 1px 0 rgba(255, 255, 255, 0.95))
-      drop-shadow(2px 2px 0 rgba(240, 238, 232, 0.85))
-      drop-shadow(3px 3px 5px rgba(0, 0, 0, 0.35))
-      drop-shadow(0 0 5px rgba(255, 255, 255, 0.42))
-      drop-shadow(0 0 11px rgba(246, 216, 152, 0.3));
-  }
 }
 
 @keyframes panel-logo-bounce {

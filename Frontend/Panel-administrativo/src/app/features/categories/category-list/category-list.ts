@@ -5,6 +5,7 @@ import { ButtonComponent } from '../../../shared/components/button/button';
 import { InputComponent } from '../../../shared/components/input/input';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
+import { IconComponent } from '../../../shared/components/icon/icon';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -13,7 +14,7 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
 @Component({
   selector: 'app-category-list',
-  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, ModalComponent, BadgeComponent, HasPermissionDirective, RevealDirective],
+  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, ModalComponent, BadgeComponent, IconComponent, HasPermissionDirective, RevealDirective],
   templateUrl: './category-list.html',
   styleUrl: './category-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

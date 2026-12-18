@@ -3,9 +3,9 @@
    ========================================================= */
 
 .hero {
-  --hero-control: 46px;
+  --hero-control: 38px;
   position: relative;
-  min-height: clamp(560px, 72vh, 760px);
+  min-height: clamp(430px, 60vh, 600px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -204,38 +204,38 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  padding-block: clamp(56px, 8vh, 96px);
+  padding-block: clamp(40px, 6vh, 68px);
 }
 
 .hero__copy {
-  max-width: 680px;
-  padding-block: 12px;
+  max-width: 560px;
+  padding-block: 8px;
 }
 
 /* Kicker tipo pill de cristal */
 .hero__kicker {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 22px;
-  padding: 8px 15px;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 6px 12px;
   border: 1px solid rgba(var(--color-gold-rgb), 0.24);
   border-radius: var(--radius-pill);
   background: rgba(8, 8, 10, 0.42);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   color: var(--color-gold);
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   opacity: 0;
   will-change: opacity, transform;
 }
 
 .hero__kicker-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--color-gold);
   box-shadow: 0 0 12px rgba(var(--color-gold-rgb), 0.9);
@@ -251,9 +251,9 @@
   display: flex;
   flex-direction: column;
   margin: 0;
-  font-size: clamp(52px, 7.6vw, 94px);
-  line-height: 0.9;
-  letter-spacing: clamp(2px, 0.35vw, 5px);
+  font-size: clamp(38px, 5.6vw, 68px);
+  line-height: 0.92;
+  letter-spacing: clamp(1.5px, 0.28vw, 3.5px);
   text-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
 }
 
@@ -289,11 +289,11 @@
 }
 
 .hero__desc {
-  margin: 22px 0 0;
-  max-width: 48ch;
+  margin: 16px 0 0;
+  max-width: 44ch;
   color: rgba(255, 255, 255, 0.68);
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: 13px;
+  line-height: 1.6;
   opacity: 0;
   will-change: opacity, transform;
 }
@@ -306,8 +306,8 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 22px;
-  margin-top: 30px;
+  gap: 16px;
+  margin-top: 22px;
   opacity: 0;
   will-change: opacity, transform;
 }
@@ -354,21 +354,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding-block: 22px;
+  gap: 18px;
+  padding-block: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .hero__dots {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .hero__dot {
   position: relative;
-  width: 44px;
-  height: 4px;
+  width: 36px;
+  height: 3px;
   padding: 0;
   border: 0;
   border-radius: 99px;
@@ -382,7 +382,7 @@
 }
 
 .hero__dot.is-active {
-  width: 76px;
+  width: 60px;
   background: rgba(var(--color-gold-rgb), 0.22);
 }
 
@@ -406,15 +406,15 @@
 .hero__nav {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 18px;
 }
 
 .hero__counter {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 13px;
   letter-spacing: 0.22em;
   color: rgba(255, 255, 255, 0.45);
 }
@@ -425,14 +425,14 @@
 }
 
 .hero__counter-sep {
-  width: 22px;
+  width: 18px;
   height: 1px;
   background: rgba(255, 255, 255, 0.25);
 }
 
 .hero__arrows {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .hero__arrow {
@@ -538,13 +538,20 @@
    ========================================================= */
 
 .collections {
-  padding: 72px 0 32px;
+  padding: 48px 0 22px;
 }
 
 .collections__grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (min-width: 1280px) {
+  .collections__grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 
 /* Skeletons */
@@ -565,12 +572,12 @@
 .card-skeleton__lines {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 18px;
+  gap: 7px;
+  padding: 12px;
 }
 
 .card-skeleton__line {
-  height: 14px;
+  height: 10px;
   border-radius: 4px;
   background: #1c1c20;
 }
@@ -584,10 +591,6 @@
    ========================================================= */
 
 @media (max-width: 1024px) {
-  .collections__grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .hero__scene {
     transform: scale(0.92);
     transform-origin: 72% 50%;
@@ -596,8 +599,8 @@
 
 @media (max-width: 768px) {
   .hero {
-    --hero-control: 42px;
-    min-height: clamp(520px, 80svh, 640px);
+    --hero-control: 36px;
+    min-height: clamp(420px, 70svh, 540px);
   }
 
   .hero__scene {
@@ -640,7 +643,7 @@
   .hero__content {
     display: flex;
     align-items: flex-end;
-    padding-block: 84px 30px;
+    padding-block: 64px 24px;
   }
 
   .hero__copy {
@@ -648,15 +651,15 @@
   }
 
   .hero__kicker {
-    margin-bottom: 16px;
-    padding: 7px 12px;
-    font-size: 10px;
-    letter-spacing: 0.18em;
+    margin-bottom: 12px;
+    padding: 5px 10px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
   }
 
   .hero__title {
-    font-size: clamp(44px, 12.5vw, 64px);
-    letter-spacing: 2px;
+    font-size: clamp(36px, 10vw, 52px);
+    letter-spacing: 1.6px;
   }
 
   .hero__desc {
@@ -664,14 +667,14 @@
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    margin-top: 16px;
-    font-size: 13.5px;
-    line-height: 1.6;
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.55;
   }
 
   .hero__actions {
-    margin-top: 20px;
-    gap: 16px;
+    margin-top: 16px;
+    gap: 12px;
   }
 
   .hero__cta {
@@ -680,7 +683,7 @@
   }
 
   .hero__bar {
-    padding-block: 16px;
+    padding-block: 12px;
   }
 
   .hero__counter {
@@ -692,60 +695,69 @@
   }
 
   .hero__dot {
-    width: 36px;
+    width: 30px;
   }
 
   .hero__dot.is-active {
-    width: 58px;
+    width: 46px;
   }
 
   .collections {
-    padding: 56px 0 24px;
+    padding: 40px 0 18px;
   }
 }
 
 @media (max-width: 640px) {
   .collections__grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .card-skeleton {
+    border-radius: var(--radius-sm);
   }
 
   .card-skeleton__lines {
-    padding: 10px;
+    gap: 4px;
+    padding: 5px;
+  }
+
+  .card-skeleton__line {
+    height: 6px;
   }
 }
 
 @media (max-width: 400px) {
   .hero__title {
-    font-size: clamp(38px, 13vw, 54px);
+    font-size: clamp(30px, 10.5vw, 44px);
   }
 
   .hero__actions {
-    gap: 12px;
+    gap: 10px;
   }
 }
 
 /* Pantallas bajas: mantiene el hero y sus controles dentro del primer pantallazo */
 @media (min-width: 1025px) and (max-height: 820px) {
   .hero__title {
-    font-size: clamp(44px, 6.2vw, 82px);
+    font-size: clamp(36px, 4.8vw, 58px);
   }
 
   .hero__content {
-    padding-block: 40px;
+    padding-block: 28px;
   }
 
   .hero__desc {
-    margin-top: 18px;
-    font-size: 14px;
+    margin-top: 14px;
+    font-size: 12.5px;
   }
 
   .hero__actions {
-    margin-top: 24px;
+    margin-top: 18px;
   }
 
   .hero__kicker {
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
 }
 

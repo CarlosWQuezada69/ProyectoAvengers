@@ -63,6 +63,18 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasColumnName("is_featured")
             .HasDefaultValue(false);
 
+        builder.Property(e => e.ShowSecureShipping)
+            .HasColumnName("show_secure_shipping")
+            .HasDefaultValue(true);
+
+        builder.Property(e => e.ShowLimitedEdition)
+            .HasColumnName("show_limited_edition")
+            .HasDefaultValue(true);
+
+        builder.Property(e => e.ShowNobleMaterials)
+            .HasColumnName("show_noble_materials")
+            .HasDefaultValue(true);
+
         builder.Property(e => e.CreatedByUserId)
             .HasColumnName("created_by_user_id");
 

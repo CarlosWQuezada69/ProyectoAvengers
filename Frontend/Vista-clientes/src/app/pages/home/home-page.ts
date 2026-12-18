@@ -176,9 +176,9 @@ export class HomePageComponent {
       this.loading.set(false);
     });
 
-    this.catalog.getFeaturedProducts(4).subscribe((products) => {
+    this.catalog.getFeaturedProducts(8).subscribe((products) => {
       if (products.length > 0) {
-        this.featured.set(products.slice(0, 4));
+        this.featured.set(products.slice(0, 8));
       }
       this.loading.set(false);
     });

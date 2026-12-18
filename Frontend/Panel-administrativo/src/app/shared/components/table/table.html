@@ -14,7 +14,9 @@
           >
             {{ col.header }}
             @if (col.sortable && sortField() === col.key) {
-              <span class="sort-icon">{{ sortDir() === 'asc' ? '▲' : '▼' }}</span>
+              <span class="sort-icon">
+                <app-icon [name]="sortDir() === 'asc' ? 'arrow-up' : 'arrow-down'" />
+              </span>
             }
           </th>
         }
@@ -38,7 +40,9 @@
   </table>
   @if (totalPages > 1) {
     <div class="pagination">
-      <button class="page-btn" [disabled]="page() <= 1" (click)="onPage(page() - 1)">‹</button>
+      <button class="page-btn" [disabled]="page() <= 1" (click)="onPage(page() - 1)" aria-label="Página anterior">
+        <app-icon name="chevron-left" />
+      </button>
       @for (p of [].constructor(totalPages); track $index) {
         <button
           class="page-btn"
@@ -48,7 +52,9 @@
           {{ $index + 1 }}
         </button>
       }
-      <button class="page-btn" [disabled]="page() >= totalPages" (click)="onPage(page() + 1)">›</button>
+      <button class="page-btn" [disabled]="page() >= totalPages" (click)="onPage(page() + 1)" aria-label="Página siguiente">
+        <app-icon name="chevron-right" />
+      </button>
     </div>
   }
 </div>

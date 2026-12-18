@@ -24,7 +24,9 @@
             <td>{{ log.userName || '—' }}</td>
             <td><app-badge [variant]="actionVariant(log.action)">{{ log.action }}</app-badge></td>
             <td>{{ log.entityName }}</td>
-            <td>{{ expandedId === log.id ? '▲' : '▼' }}</td>
+            <td>
+              <app-icon [name]="expandedId === log.id ? 'arrow-up' : 'arrow-down'" />
+            </td>
           </tr>
           @if (expandedId === log.id && log.changes) {
             <tr class="expanded-row">
@@ -41,11 +43,15 @@
     </div>
     @if (totalPages() > 1) {
       <div class="pagination">
-        <button class="page-btn" [disabled]="page <= 1" (click)="onPage(page - 1)">‹</button>
+        <button class="page-btn" [disabled]="page <= 1" (click)="onPage(page - 1)" aria-label="Página anterior">
+          <app-icon name="chevron-left" />
+        </button>
         @for (p of [].constructor(totalPages()); track $index) {
           <button class="page-btn" [class.active]="page === $index + 1" (click)="onPage($index + 1)">{{ $index + 1 }}</button>
         }
-        <button class="page-btn" [disabled]="page >= totalPages()" (click)="onPage(page + 1)">›</button>
+        <button class="page-btn" [disabled]="page >= totalPages()" (click)="onPage(page + 1)" aria-label="Página siguiente">
+          <app-icon name="chevron-right" />
+        </button>
       </div>
     }
   </div>

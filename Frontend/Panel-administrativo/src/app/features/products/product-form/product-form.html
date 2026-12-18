@@ -103,9 +103,13 @@
                       <img [src]="img.url | assetUrl" [alt]="img.altText || ''" />
                       <div class="image-overlay">
                         @if (!img.isPrimary) {
-                          <button type="button" class="img-action" (click)="setPrimaryImage(img.id)" title="Marcar principal">★</button>
+                          <button type="button" class="img-action" (click)="setPrimaryImage(img.id)" title="Marcar principal" aria-label="Marcar principal">
+                            <app-icon name="star" />
+                          </button>
                         }
-                        <button type="button" class="img-action danger" (click)="removeImage(img.id)" title="Eliminar">✕</button>
+                        <button type="button" class="img-action danger" (click)="removeImage(img.id)" title="Eliminar" aria-label="Eliminar">
+                          <app-icon name="x" />
+                        </button>
                       </div>
                       @if (img.isPrimary) {
                         <span class="primary-badge">Principal</span>
@@ -163,8 +167,12 @@
                       </app-badge>
                     </div>
                     <div class="restriction-actions">
-                      <button type="button" class="icon-btn" (click)="openRestrictionModal(r)" title="Editar">✏️</button>
-                      <button type="button" class="icon-btn danger" (click)="deleteRestriction(r.id)" title="Eliminar">🗑️</button>
+                      <button type="button" class="icon-btn" (click)="openRestrictionModal(r)" title="Editar" aria-label="Editar restricción">
+                        <app-icon name="edit" />
+                      </button>
+                      <button type="button" class="icon-btn danger" (click)="deleteRestriction(r.id)" title="Eliminar" aria-label="Eliminar restricción">
+                        <app-icon name="trash" />
+                      </button>
                     </div>
                   </div>
                 }
@@ -249,6 +257,35 @@
                 <small>Puede aparecer en la portada o en selecciones especiales.</small>
               </span>
             </label>
+
+            <div class="check-group">
+              <p class="check-group__title">Sellos visibles en la ficha del producto</p>
+              <p class="check-group__hint">Activa o desactiva cada sello de confianza que se muestra debajo de la información de la pieza.</p>
+
+              <label class="checkbox check-card">
+                <input type="checkbox" formControlName="showSecureShipping" />
+                <span>
+                  <strong>Envío asegurado</strong>
+                  <small>Muestra «Envío asegurado · Cuidado en cada detalle».</small>
+                </span>
+              </label>
+
+              <label class="checkbox check-card">
+                <input type="checkbox" formControlName="showLimitedEdition" />
+                <span>
+                  <strong>Edición limitada</strong>
+                  <small>Muestra «Edición limitada · Pieza numerada».</small>
+                </span>
+              </label>
+
+              <label class="checkbox check-card">
+                <input type="checkbox" formControlName="showNobleMaterials" />
+                <span>
+                  <strong>Materiales nobles</strong>
+                  <small>Muestra «Materiales nobles · Acabados premium».</small>
+                </span>
+              </label>
+            </div>
           </div>
         </section>
 

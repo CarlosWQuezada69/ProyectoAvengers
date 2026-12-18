@@ -2,7 +2,7 @@
   <header class="section-header">
     <h2>Roles</h2>
     <div *hasPermission="'roles.create'">
-      <app-btn>Nuevo rol</app-btn>
+      <app-btn (click)="openCreateModal()">Nuevo rol</app-btn>
     </div>
   </header>
 
@@ -42,7 +42,7 @@
           <tr>
             <td class="role-name">{{ role.name }}</td>
             <td>{{ role.description }}</td>
-            <td><app-badge variant="info">{{ role.permissionCount ?? 0 }}</app-badge></td>
+            <td><app-badge variant="info">{{ role.permissionIds?.length ?? 0 }}</app-badge></td>
             <td>
               @if (role.users?.length) {
                 <div class="role-users">
@@ -59,9 +59,13 @@
             </td>
             <td>
               <div class="actions">
-                <a [routerLink]="['/roles', role.id]" class="icon-btn">✏️</a>
+                <a [routerLink]="['/roles', role.id]" class="icon-btn" title="Editar rol" aria-label="Editar rol">
+                  <app-icon name="edit" />
+                </a>
                 <div *hasPermission="'roles.delete'">
-                  <button class="icon-btn danger" (click)="deleteRole(role.id)">🗑️</button>
+                  <button class="icon-btn danger" (click)="deleteRole(role.id)" title="Eliminar rol" aria-label="Eliminar rol">
+                    <app-icon name="trash" />
+                  </button>
                 </div>
               </div>
             </td>
@@ -74,3 +78,45 @@
     </div>
   </div>
 </div>
+
+<app-modal [open]="createOpen()" title="Nuevo rol" size="md" (close)="closeCreateModal()">
+  <form [formGroup]="createForm" (ngSubmit)="createRole()" class="role-form">
+    <app-input formControlName="name" label="Nombre" [required]="true" placeholder="Ej. Editor de catálogo" [maxlength]="100" />
+    <app-textarea formControlName="description" label="Descripción" placeholder="Qué puede hacer este rol" [optional]="true" [rows]="2" />
+
+    <div class="perm-picker">
+      <span class="perm-picker__label">Permisos <strong>*</strong></span>
+      @if (permissions().length) {
+        @for (group of groupedPermissions(); track group.module) {
+          <div class="perm-group">
+            <span class="perm-group__module">{{ group.module }}</span>
+            <div class="perm-group__items">
+              @for (perm of group.perms; track perm.id) {
+                <label class="perm-option">
+                  <input
+                    type="checkbox"
+                    [checked]="selectedPermissionIds().includes(perm.id)"
+                    (change)="togglePermission(perm.id)"
+                  />
+                  <span>{{ perm.description || perm.code }}</span>
+                </label>
+              }
+            </div>
+          </div>
+        }
+      } @else {
+        <p class="perm-empty">Cargando permisos...</p>
+      }
+      @if (selectedPermissionIds().length === 0) {
+        <p class="role-required-hint">Selecciona al menos un permiso para el rol.</p>
+      }
+    </div>
+
+    <div class="modal-actions">
+      <app-btn variant="secondary" type="button" (click)="closeCreateModal()">Cancelar</app-btn>
+      <app-btn type="submit" [disabled]="createForm.invalid || selectedPermissionIds().length === 0 || creating()">
+        {{ creating() ? 'Creando...' : 'Crear rol' }}
+      </app-btn>
+    </div>
+  </form>
+</app-modal>

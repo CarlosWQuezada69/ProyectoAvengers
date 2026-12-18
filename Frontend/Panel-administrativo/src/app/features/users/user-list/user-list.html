@@ -37,10 +37,14 @@
             <td>{{ u.lastLoginAt ? (u.lastLoginAt | date:'short') : '—' }}</td>
             <td>
               <div class="actions">
-                <a [routerLink]="['/users', u.id]" class="icon-btn">✏️</a>
+                <a [routerLink]="['/users', u.id]" class="icon-btn" title="Editar usuario" aria-label="Editar usuario">
+                  <app-icon name="edit" />
+                </a>
                 <div *hasPermission="'users.delete'">
                   @if (u.id !== currentUserId()?.id) {
-                    <button class="icon-btn danger" (click)="deleteUser(u.id)" title="Eliminar usuario" aria-label="Eliminar usuario">🗑️</button>
+                    <button class="icon-btn danger" (click)="deleteUser(u.id)" title="Eliminar usuario" aria-label="Eliminar usuario">
+                      <app-icon name="trash" />
+                    </button>
                   }
                 </div>
               </div>

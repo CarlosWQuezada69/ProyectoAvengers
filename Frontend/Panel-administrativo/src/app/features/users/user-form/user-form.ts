@@ -24,7 +24,7 @@ export class UserFormComponent implements OnInit {
   protected userId: string | null = null;
   protected loading = false;
   protected roles = signal<Role[]>([]);
-  protected selectedRoleIds: string[] = [];
+  protected selectedRoleIds = signal<string[]>([]);
 
   protected form = new FormGroup({
     firstName: new FormControl('', [Validators.required]),
@@ -45,7 +45,7 @@ export class UserFormComponent implements OnInit {
       this.usersService.getById(this.userId).subscribe({
         next: u => {
           this.form.patchValue(u);
-          this.selectedRoleIds = [...(u.roleIds ?? [])];
+          this.selectedRoleIds.set([...(u.roleIds ?? [])]);
           this.loading = false;
         },
         error: () => this.loading = false,
@@ -54,30 +54,33 @@ export class UserFormComponent implements OnInit {
   }
 
   protected toggleRole(roleId: string): void {
-    const idx = this.selectedRoleIds.indexOf(roleId);
-    if (idx >= 0) this.selectedRoleIds.splice(idx, 1);
-    else this.selectedRoleIds.push(roleId);
+    const current = this.selectedRoleIds();
+    this.selectedRoleIds.set(
+      current.includes(roleId)
+        ? current.filter(id => id !== roleId)
+        : [...current, roleId]
+    );
   }
 
   protected onSubmit(): void {
-    if (this.form.invalid) return;
+    const roleIds = this.selectedRoleIds();
+    if (this.form.invalid || roleIds.length === 0) return;
 
     if (this.editMode && this.userId) {
-      this.usersService.update(this.userId, this.form.value as any).subscribe({
+      const userId = this.userId;
+      this.usersService.update(userId, this.form.value as any).subscribe({
         next: () => {
-          if (this.selectedRoleIds.length) {
-            this.usersService.updateRoles(this.userId!, this.selectedRoleIds).subscribe();
-          }
-          this.toast.show('Usuario actualizado', 'success');
-          this.router.navigate(['/users']);
+          this.usersService.updateRoles(userId, roleIds).subscribe({
+            next: () => {
+              this.toast.show('Usuario actualizado', 'success');
+              this.router.navigate(['/users']);
+            },
+          });
         },
       });
     } else {
-      this.usersService.create(this.form.value as any).subscribe({
-        next: (res) => {
-          if (this.selectedRoleIds.length) {
-            this.usersService.updateRoles(res.id, this.selectedRoleIds).subscribe();
-          }
+      this.usersService.create({ ...(this.form.value as any), roleIds }).subscribe({
+        next: () => {
           this.toast.show('Usuario creado', 'success');
           this.router.navigate(['/users']);
         },

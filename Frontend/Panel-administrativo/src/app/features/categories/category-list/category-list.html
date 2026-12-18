@@ -31,9 +31,13 @@
               </td>
               <td>
                 <div class="actions">
-                  <button class="icon-btn" (click)="openEditModal(cat)">✏️</button>
+                  <button class="icon-btn" (click)="openEditModal(cat)" title="Editar categoría" aria-label="Editar categoría">
+                    <app-icon name="edit" />
+                  </button>
                   <div *hasPermission="'categories.delete'">
-                    <button class="icon-btn danger" (click)="deleteCategory(cat.id)">🗑️</button>
+                    <button class="icon-btn danger" (click)="deleteCategory(cat.id)" title="Eliminar categoría" aria-label="Eliminar categoría">
+                      <app-icon name="trash" />
+                    </button>
                   </div>
                 </div>
               </td>

@@ -23,7 +23,7 @@
         <tr>
           <th class="sortable" (click)="onSort('name')">
             Producto
-            @if (sortBy === 'name') { <span class="sort-icon">{{ sortDir === 'asc' ? '▲' : '▼' }}</span> }
+            @if (sortBy === 'name') { <span class="sort-icon"><app-icon [name]="sortDir === 'asc' ? 'arrow-up' : 'arrow-down'" /></span> }
           </th>
           <th>SKU</th>
           <th>Precio</th>
@@ -31,7 +31,7 @@
           <th>Estado</th>
           <th class="sortable" (click)="onSort('createdAt')">
             Creado
-            @if (sortBy === 'createdAt') { <span class="sort-icon">{{ sortDir === 'asc' ? '▲' : '▼' }}</span> }
+            @if (sortBy === 'createdAt') { <span class="sort-icon"><app-icon [name]="sortDir === 'asc' ? 'arrow-up' : 'arrow-down'" /></span> }
           </th>
           <th>Acciones</th>
         </tr>
@@ -63,9 +63,13 @@
             <td>{{ product.createdAt | date:'short' }}</td>
             <td>
               <div class="actions">
-                <a [routerLink]="['/products', product.id]" class="action-btn">✏️</a>
+                <a [routerLink]="['/products', product.id]" class="action-btn" title="Editar producto" aria-label="Editar producto">
+                  <app-icon name="edit" />
+                </a>
                 <div *hasPermission="'products.delete'">
-                  <button class="action-btn danger" (click)="deleteProduct(product.id)">🗑️</button>
+                  <button class="action-btn danger" (click)="deleteProduct(product.id)" title="Eliminar producto" aria-label="Eliminar producto">
+                    <app-icon name="trash" />
+                  </button>
                 </div>
               </div>
             </td>
@@ -81,13 +85,17 @@
 
     @if (totalPages() > 1) {
       <div class="pagination">
-        <button class="page-btn" [disabled]="page <= 1" (click)="onPage(page - 1)">‹</button>
+        <button class="page-btn" [disabled]="page <= 1" (click)="onPage(page - 1)" aria-label="Página anterior">
+          <app-icon name="chevron-left" />
+        </button>
         @for (p of [].constructor(totalPages()); track $index) {
           <button class="page-btn" [class.active]="page === $index + 1" (click)="onPage($index + 1)">
             {{ $index + 1 }}
           </button>
         }
-        <button class="page-btn" [disabled]="page >= totalPages()" (click)="onPage(page + 1)">›</button>
+        <button class="page-btn" [disabled]="page >= totalPages()" (click)="onPage(page + 1)" aria-label="Página siguiente">
+          <app-icon name="chevron-right" />
+        </button>
       </div>
     }
   </div>

@@ -14,6 +14,9 @@ public class ProductDto
     public string? CategoryName { get; set; }
     public bool IsActive { get; set; }
     public bool IsFeatured { get; set; }
+    public bool ShowSecureShipping { get; set; } = true;
+    public bool ShowLimitedEdition { get; set; } = true;
+    public bool ShowNobleMaterials { get; set; } = true;
     public string? RowVersion { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
@@ -50,6 +53,9 @@ public class CreateProductRequest
     public Guid? CategoryId { get; set; }
     public bool IsActive { get; set; } = true;
     public bool IsFeatured { get; set; }
+    public bool ShowSecureShipping { get; set; } = true;
+    public bool ShowLimitedEdition { get; set; } = true;
+    public bool ShowNobleMaterials { get; set; } = true;
 }
 
 public class UpdateProductRequest
@@ -64,6 +70,9 @@ public class UpdateProductRequest
     public Guid? CategoryId { get; set; }
     public bool IsActive { get; set; }
     public bool IsFeatured { get; set; }
+    public bool ShowSecureShipping { get; set; } = true;
+    public bool ShowLimitedEdition { get; set; } = true;
+    public bool ShowNobleMaterials { get; set; } = true;
     public string? RowVersion { get; set; }
 }
 

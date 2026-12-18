@@ -48,20 +48,29 @@ public class RolesController : AdminBaseController
             .OrderBy(r => r.Name)
             .ToListAsync();
 
-        return Ok(roles.Select(r => new RoleDto
+        return Ok(roles.Select(r =>
         {
-            Id = r.Id,
-            Name = r.Name,
-            Description = r.Description,
-            HierarchyLevel = r.HierarchyLevel,
-            PermissionIds = r.RolePermissions.Select(rp => rp.PermissionId).ToList(),
-            UserCount = r.UserRoles.Count,
-            Users = r.UserRoles.Select(ur => new UserBriefDto
+            // Solo los usuarios activos (no eliminados lógicamente) cuentan como asignados.
+            var activeUsers = r.UserRoles
+                .Where(ur => ur.User is { DeletedAt: null })
+                .Select(ur => new UserBriefDto
+                {
+                    Id = ur.User.Id,
+                    Name = $"{ur.User.FirstName} {ur.User.LastName}".Trim(),
+                    Email = ur.User.Email
+                })
+                .ToList();
+
+            return new RoleDto
             {
-                Id = ur.User.Id,
-                Name = $"{ur.User.FirstName} {ur.User.LastName}".Trim(),
-                Email = ur.User.Email
-            }).ToList()
+                Id = r.Id,
+                Name = r.Name,
+                Description = r.Description,
+                HierarchyLevel = r.HierarchyLevel,
+                PermissionIds = r.RolePermissions.Select(rp => rp.PermissionId).ToList(),
+                UserCount = activeUsers.Count,
+                Users = activeUsers
+            };
         }).ToList());
     }
 
@@ -85,6 +94,20 @@ public class RolesController : AdminBaseController
         }).ToList());
     }
 
+    private async Task<string?> ValidatePermissionIdsAsync(List<Guid> permissionIds)
+    {
+        if (permissionIds.Count == 0)
+            return "Debe asignar al menos un permiso al rol.";
+
+        var existingCount = await _context.Permissions
+            .AsNoTracking()
+            .CountAsync(p => permissionIds.Contains(p.Id));
+
+        return existingCount == permissionIds.Count
+            ? null
+            : "Uno o más permisos seleccionados no existen.";
+    }
+
     [HttpPost("roles")]
     [RequirePermission("roles.create")]
     public async Task<ActionResult<RoleDto>> CreateRole([FromBody] CreateRoleRequest request)
@@ -97,10 +120,18 @@ public class RolesController : AdminBaseController
                 Detail = "Ya existe un rol con ese nombre."
             });
 
-        var role = new Role(request.Name, request.Description);
+        var permissionIds = request.PermissionIds?.Distinct().ToList() ?? new List<Guid>();
+        var permissionError = await ValidatePermissionIdsAsync(permissionIds);
+        if (permissionError != null)
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Solicitud inválida",
+                Status = 400,
+                Detail = permissionError
+            });
 
-        if (request.PermissionIds?.Count > 0)
-            role.AssignPermissions(request.PermissionIds);
+        var role = new Role(request.Name, request.Description);
+        role.AssignPermissions(permissionIds);
 
         _context.Roles.Add(role);
         await _context.SaveChangesAsync();
@@ -148,19 +179,28 @@ public class RolesController : AdminBaseController
     {
         var role = await _context.Roles
             .AsTracking()
-            .Include(r => r.UserRoles)
+            .IgnoreQueryFilters()
+            .Include(r => r.UserRoles).ThenInclude(ur => ur.User)
             .FirstOrDefaultAsync(r => r.Id == id);
 
         if (role == null)
             return NotFound();
 
-        if (role.HasUsersAssigned())
+        // Regla: solo los usuarios activos (no eliminados lógicamente) bloquean el borrado.
+        if (role.HasActiveUsersAssigned())
             return Conflict(new ProblemDetails
             {
                 Title = "Rol en uso",
                 Status = 409,
-                Detail = "No se puede eliminar el rol porque tiene usuarios asignados."
+                Detail = "No se puede eliminar el rol porque tiene usuarios activos asignados."
             });
+
+        // Regla: las asignaciones de usuarios eliminados lógicamente son huérfanas
+        // y se purgan automáticamente para que nunca bloqueen el borrado del rol.
+        var orphanAssignments = role.UserRoles
+            .Where(ur => ur.User is not { DeletedAt: null })
+            .ToList();
+        _context.UserRoles.RemoveRange(orphanAssignments);
 
         _context.Roles.Remove(role);
         await _context.SaveChangesAsync();
@@ -180,7 +220,17 @@ public class RolesController : AdminBaseController
         if (role == null)
             return NotFound();
 
-        role.AssignPermissions(request.PermissionIds);
+        var permissionIds = request.PermissionIds.Distinct().ToList();
+        var permissionError = await ValidatePermissionIdsAsync(permissionIds);
+        if (permissionError != null)
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Solicitud inválida",
+                Status = 400,
+                Detail = permissionError
+            });
+
+        role.AssignPermissions(permissionIds);
 
         await _context.SaveChangesAsync();
 

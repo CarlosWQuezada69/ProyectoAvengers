@@ -23,14 +23,16 @@ export class RolePermissionsComponent implements OnInit {
 
   protected role = signal<Role | null>(null);
   protected permissions = signal<Permission[]>([]);
-  protected selectedIds: string[] = [];
+  protected selectedIds = signal<string[]>([]);
   protected loading = true;
 
   private roleId = this.route.snapshot.paramMap.get('id') ?? '';
 
   ngOnInit(): void {
     this.rolesService.list().subscribe(roles => {
-      this.role.set(roles.find(r => r.id === this.roleId) ?? null);
+      const found = roles.find(r => r.id === this.roleId) ?? null;
+      this.role.set(found);
+      this.selectedIds.set([...(found?.permissionIds ?? [])]);
     });
     this.permissionsService.list().subscribe({
       next: data => { this.permissions.set(data); this.loading = false; },
@@ -48,13 +50,20 @@ export class RolePermissionsComponent implements OnInit {
   }
 
   protected toggle(permId: string): void {
-    const idx = this.selectedIds.indexOf(permId);
-    if (idx >= 0) this.selectedIds.splice(idx, 1);
-    else this.selectedIds.push(permId);
+    const current = this.selectedIds();
+    this.selectedIds.set(
+      current.includes(permId)
+        ? current.filter(id => id !== permId)
+        : [...current, permId]
+    );
   }
 
   protected save(): void {
-    this.rolesService.updatePermissions(this.roleId, this.selectedIds).subscribe(() => {
+    const ids = this.selectedIds();
+    if (ids.length === 0) return;
+
+    this.rolesService.updatePermissions(this.roleId, ids).subscribe(() => {
+      this.role.update(r => r ? { ...r, permissionIds: [...ids] } : r);
       this.toast.show('Permisos actualizados', 'success');
     });
   }

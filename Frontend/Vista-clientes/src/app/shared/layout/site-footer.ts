@@ -5,7 +5,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '../../../environments/environment';
 import { CatalogService } from '../../core/services/catalog.service';
 import { CategoryDto } from '../../core/models/category';
-import { AssetUrlPipe } from '../../core/pipes/asset-url.pipe';
 import { parseSocialLinks, SocialLink } from '../../core/utils/social';
 import { IconComponent, IconName } from '../icon/icon';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
@@ -13,7 +12,7 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
 @Component({
   selector: 'app-site-footer',
   standalone: true,
-  imports: [IconComponent, RouterLink, AssetUrlPipe, RevealDirective],
+  imports: [IconComponent, RouterLink, RevealDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './site-footer.html',
   styleUrls: ['./site-footer.scss']
@@ -24,7 +23,6 @@ export class SiteFooterComponent {
   readonly adminUrl = environment.adminUrl;
   readonly categories = signal<CategoryDto[]>([]);
 
-  readonly logoUrl = computed(() => this.catalog.settings()?.logo_url?.trim() || null);
   readonly businessName = computed(
     () => this.catalog.settings()?.business_name?.trim() || 'THE AVENGERS JOYERIA'
   );

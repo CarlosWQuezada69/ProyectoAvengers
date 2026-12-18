@@ -43,6 +43,9 @@ export interface ProductDto {
   categoryName: string | null;
   isActive: boolean;
   isFeatured: boolean;
+  showSecureShipping: boolean;
+  showLimitedEdition: boolean;
+  showNobleMaterials: boolean;
   createdAt: string;
   updatedAt: string | null;
   images: ProductImageDto[];

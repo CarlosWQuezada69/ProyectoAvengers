@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { environment } from '../../../../environments/environment';
 import { AboutService } from '../../../core/services/about.service';
 import { ButtonComponent } from '../../../shared/components/button/button';
+import { IconComponent } from '../../../shared/components/icon/icon';
 import { InputComponent } from '../../../shared/components/input/input';
 import { SelectComponent } from '../../../shared/components/select/select';
 import { TextareaComponent } from '../../../shared/components/textarea/textarea';
@@ -14,7 +15,7 @@ import type { AboutGallery } from '../../../core/models/about';
 
 @Component({
   selector: 'app-about-form',
-  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, SelectComponent, TextareaComponent, UploaderComponent],
+  imports: [ReactiveFormsModule, ButtonComponent, IconComponent, InputComponent, SelectComponent, TextareaComponent, UploaderComponent],
   templateUrl: './about-form.html',
   styleUrl: './about-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

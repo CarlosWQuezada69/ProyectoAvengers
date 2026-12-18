@@ -187,6 +187,9 @@ public class ProductsController : ControllerBase
             CategoryName = product.Category?.Name,
             IsActive = product.IsActive,
             IsFeatured = product.IsFeatured,
+            ShowSecureShipping = product.ShowSecureShipping,
+            ShowLimitedEdition = product.ShowLimitedEdition,
+            ShowNobleMaterials = product.ShowNobleMaterials,
             CreatedAt = product.CreatedAt,
             UpdatedAt = product.UpdatedAt,
             Images = product.ProductImages.Select(i => new ProductImageDto

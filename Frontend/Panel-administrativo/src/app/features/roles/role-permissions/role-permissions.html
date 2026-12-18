@@ -11,7 +11,7 @@
             <label class="perm-item">
               <input
                 type="checkbox"
-                [checked]="selectedIds.includes(perm.id)"
+                [checked]="selectedIds().includes(perm.id)"
                 (change)="toggle(perm.id)"
               />
               <div class="perm-info">
@@ -25,6 +25,9 @@
     }
 
     <div class="form-actions">
-      <app-btn (click)="save()">Guardar permisos</app-btn>
+      @if (selectedIds().length === 0) {
+        <span class="perm-required-hint">Selecciona al menos un permiso.</span>
+      }
+      <app-btn (click)="save()" [disabled]="selectedIds().length === 0">Guardar permisos</app-btn>
     </div>
 </div>

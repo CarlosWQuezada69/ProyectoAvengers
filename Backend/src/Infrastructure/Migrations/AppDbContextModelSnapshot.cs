@@ -435,6 +435,24 @@ namespace ProyectoAvengers.Infrastructure.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("row_version");
 
+                    b.Property<bool>("ShowLimitedEdition")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("show_limited_edition");
+
+                    b.Property<bool>("ShowNobleMaterials")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("show_noble_materials");
+
+                    b.Property<bool>("ShowSecureShipping")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("show_secure_shipping");
+
                     b.Property<string>("Sku")
                         .IsRequired()
                         .HasMaxLength(50)

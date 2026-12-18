@@ -10,6 +10,9 @@ export interface Product {
   categoryId?: string;
   isActive: boolean;
   isFeatured: boolean;
+  showSecureShipping: boolean;
+  showLimitedEdition: boolean;
+  showNobleMaterials: boolean;
   categoryName?: string;
   primaryImageUrl?: string;
   images: ProductImage[];

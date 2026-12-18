@@ -21,7 +21,7 @@
             [value]="search()"
             (input)="search.set(($any($event.target)).value)"
           />
-          <button class="filter__search-btn" type="submit">Buscar</button>
+          <button class="btn btn-soft btn-sm filter__search-btn" type="submit">Buscar</button>
         </div>
       </div>
 
@@ -70,7 +70,7 @@
       </div>
 
       @if (search() || categoryId() || onlyAvailable() || sort() !== 'newest') {
-        <button class="filter__reset" type="button" (click)="resetFilters()">
+        <button class="btn btn-outline btn-sm filter__reset" type="button" (click)="resetFilters()">
           <app-icon name="close" size="14"></app-icon>
           Limpiar
         </button>
@@ -103,6 +103,14 @@
             </div>
           </div>
         }
+      </div>
+    } @else if (loadError()) {
+      <div class="empty-state" reveal variant="fade">
+        <app-icon name="shield" size="44"></app-icon>
+        <p>No pudimos cargar el catálogo en este momento.</p>
+        <button class="btn btn-gold" type="button" (click)="retry()">
+          Reintentar
+        </button>
       </div>
     } @else if (result() && result()!.data.length > 0) {
       <div class="catalog__grid stagger" reveal variant="fade">

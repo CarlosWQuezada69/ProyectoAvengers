@@ -159,7 +159,7 @@
             </div>
 
             @if (whatsappHref(); as wa) {
-              <a class="detail__whatsapp" [href]="wa" target="_blank" rel="noopener">
+              <a class="btn btn-whatsapp detail__whatsapp" [href]="wa" target="_blank" rel="noopener">
                 <app-icon name="whatsapp" size="17"></app-icon>
                 Consultar esta pieza por WhatsApp
               </a>
@@ -188,35 +188,43 @@
               </div>
             }
 
-            <div class="detail__trust">
-              <div class="detail__trust-item">
-                <span class="detail__trust-icon">
-                  <app-icon name="truck" size="18"></app-icon>
-                </span>
-                <span class="detail__trust-copy">
-                  <strong>Envío asegurado</strong>
-                  <small>Cuidado en cada detalle</small>
-                </span>
+            @if (product.showSecureShipping || product.showLimitedEdition || product.showNobleMaterials) {
+              <div class="detail__trust">
+                @if (product.showSecureShipping) {
+                  <div class="detail__trust-item">
+                    <span class="detail__trust-icon">
+                      <app-icon name="truck" size="18"></app-icon>
+                    </span>
+                    <span class="detail__trust-copy">
+                      <strong>Envío asegurado</strong>
+                      <small>Cuidado en cada detalle</small>
+                    </span>
+                  </div>
+                }
+                @if (product.showLimitedEdition) {
+                  <div class="detail__trust-item">
+                    <span class="detail__trust-icon">
+                      <app-icon name="shield-check" size="18"></app-icon>
+                    </span>
+                    <span class="detail__trust-copy">
+                      <strong>Edición limitada</strong>
+                      <small>Pieza numerada</small>
+                    </span>
+                  </div>
+                }
+                @if (product.showNobleMaterials) {
+                  <div class="detail__trust-item">
+                    <span class="detail__trust-icon">
+                      <app-icon name="gem" size="18"></app-icon>
+                    </span>
+                    <span class="detail__trust-copy">
+                      <strong>Materiales nobles</strong>
+                      <small>Acabados premium</small>
+                    </span>
+                  </div>
+                }
               </div>
-              <div class="detail__trust-item">
-                <span class="detail__trust-icon">
-                  <app-icon name="shield-check" size="18"></app-icon>
-                </span>
-                <span class="detail__trust-copy">
-                  <strong>Edición limitada</strong>
-                  <small>Pieza numerada</small>
-                </span>
-              </div>
-              <div class="detail__trust-item">
-                <span class="detail__trust-icon">
-                  <app-icon name="gem" size="18"></app-icon>
-                </span>
-                <span class="detail__trust-copy">
-                  <strong>Materiales nobles</strong>
-                  <small>Acabados premium</small>
-                </span>
-              </div>
-            </div>
+            }
           </div>
         </section>
       </div>

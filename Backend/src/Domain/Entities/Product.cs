@@ -13,6 +13,9 @@ public class Product
     public Guid? CategoryId { get; private set; }
     public bool IsActive { get; private set; } = true;
     public bool IsFeatured { get; private set; }
+    public bool ShowSecureShipping { get; private set; } = true;
+    public bool ShowLimitedEdition { get; private set; } = true;
+    public bool ShowNobleMaterials { get; private set; } = true;
     public Guid? CreatedByUserId { get; private set; }
     public byte[]? RowVersion { get; private set; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
@@ -28,7 +31,8 @@ public class Product
     private Product() { }
 
     public Product(string sku, string name, string slug, string? description, decimal price,
-        decimal? compareAtPrice, int stock, Guid? categoryId, bool isActive, bool isFeatured, Guid? createdByUserId)
+        decimal? compareAtPrice, int stock, Guid? categoryId, bool isActive, bool isFeatured, Guid? createdByUserId,
+        bool showSecureShipping = true, bool showLimitedEdition = true, bool showNobleMaterials = true)
     {
         Id = Guid.NewGuid();
         Sku = sku;
@@ -41,13 +45,17 @@ public class Product
         CategoryId = categoryId;
         IsActive = isActive;
         IsFeatured = isFeatured;
+        ShowSecureShipping = showSecureShipping;
+        ShowLimitedEdition = showLimitedEdition;
+        ShowNobleMaterials = showNobleMaterials;
         CreatedByUserId = createdByUserId;
         RowVersion = Guid.NewGuid().ToByteArray();
         CreatedAt = DateTime.UtcNow;
     }
 
     public void UpdateDetails(string sku, string name, string slug, string? description, decimal price,
-        decimal? compareAtPrice, int stock, Guid? categoryId, bool isActive, bool isFeatured, byte[]? clientRowVersion)
+        decimal? compareAtPrice, int stock, Guid? categoryId, bool isActive, bool isFeatured, byte[]? clientRowVersion,
+        bool showSecureShipping = true, bool showLimitedEdition = true, bool showNobleMaterials = true)
     {
         if (clientRowVersion != null && RowVersion != null && !RowVersion.SequenceEqual(clientRowVersion))
             throw new InvalidOperationException("El producto fue modificado por otro usuario. Recarga los datos e intenta de nuevo.");
@@ -62,6 +70,9 @@ public class Product
         CategoryId = categoryId;
         IsActive = isActive;
         IsFeatured = isFeatured;
+        ShowSecureShipping = showSecureShipping;
+        ShowLimitedEdition = showLimitedEdition;
+        ShowNobleMaterials = showNobleMaterials;
         UpdatedAt = DateTime.UtcNow;
         RowVersion = Guid.NewGuid().ToByteArray();
     }

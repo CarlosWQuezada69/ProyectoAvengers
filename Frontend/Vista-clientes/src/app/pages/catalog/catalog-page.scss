@@ -1,5 +1,5 @@
 .catalog {
-  padding-bottom: 48px;
+  padding-bottom: 36px;
 }
 
 /* Toolbar de filtros */
@@ -7,8 +7,8 @@
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
-  gap: 14px;
-  padding: 18px 20px;
+  gap: 12px;
+  padding: 14px 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--grad-surface);
@@ -19,20 +19,20 @@
 .filter {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
 }
 
 .filter--search {
-  flex: 1 1 300px;
+  flex: 1 1 260px;
 }
 
 .filter--category {
-  flex: 0 1 170px;
+  flex: 0 1 150px;
 }
 
 .filter--sort {
-  flex: 0 1 195px;
+  flex: 0 1 170px;
 }
 
 .filter--switch {
@@ -42,9 +42,9 @@
 .filter__label {
   padding-left: 5px;
   color: var(--color-text-faint);
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 700;
-  letter-spacing: 1.8px;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
 }
 
@@ -52,9 +52,9 @@
 .filter__search {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 46px;
-  padding: 0 5px 0 15px;
+  gap: 8px;
+  height: 40px;
+  padding: 0 4px 0 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--color-bg-soft);
@@ -75,7 +75,7 @@
   outline: none;
   background: transparent;
   color: var(--color-text);
-  font-size: 13.5px;
+  font-size: 12px;
 }
 
 .filter__search input::placeholder {
@@ -83,40 +83,28 @@
 }
 
 .filter__search-btn {
-  height: 34px;
-  padding: 0 16px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: rgba(var(--color-gold-rgb), 0.1);
-  color: var(--color-gold);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: background var(--ease), color var(--ease);
-}
-
-.filter__search-btn:hover {
-  background: var(--grad-gold);
-  color: var(--color-text-on-gold);
+  height: 30px;
+  min-height: 0;
+  padding: 0 13px;
+  font-size: 9.5px;
+  letter-spacing: 1.2px;
 }
 
 /* Selects */
 .filter__select {
   appearance: none;
-  height: 46px;
-  padding: 0 40px 0 16px;
+  height: 40px;
+  padding: 0 34px 0 13px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   background:
-    linear-gradient(45deg, transparent 50%, var(--color-gold) 50%) calc(100% - 17px) 50% / 5px 5px
+    linear-gradient(45deg, transparent 50%, var(--color-gold) 50%) calc(100% - 14px) 50% / 5px 5px
       no-repeat,
-    linear-gradient(135deg, var(--color-gold) 50%, transparent 50%) calc(100% - 12px) 50% / 5px 5px
+    linear-gradient(135deg, var(--color-gold) 50%, transparent 50%) calc(100% - 10px) 50% / 5px 5px
       no-repeat,
     var(--color-bg-soft);
   color: var(--color-text);
-  font-size: 13px;
+  font-size: 11.5px;
   outline: none;
   cursor: pointer;
   transition: border-color var(--ease), box-shadow var(--ease);
@@ -132,14 +120,14 @@
 .filter__switch {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 46px;
-  padding: 0 16px;
+  gap: 8px;
+  height: 40px;
+  padding: 0 13px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--color-bg-soft);
   color: var(--color-text-muted);
-  font-size: 12.5px;
+  font-size: 11px;
   white-space: nowrap;
   cursor: pointer;
   transition: border-color var(--ease), color var(--ease), background var(--ease);
@@ -164,8 +152,8 @@
 
 .filter__switch-track {
   position: relative;
-  width: 38px;
-  height: 22px;
+  width: 34px;
+  height: 20px;
   flex-shrink: 0;
   border-radius: var(--radius-pill);
   background: #26262b;
@@ -177,8 +165,8 @@
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--color-text);
   transition: transform var(--ease), background var(--ease);
@@ -189,45 +177,30 @@
 }
 
 .filter__switch.is-on .filter__switch-track::after {
-  transform: translateX(16px);
+  transform: translateX(14px);
   background: var(--color-text-on-gold);
 }
 
 /* Limpiar */
 .filter__reset {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 46px;
-  padding: 0 17px;
-  border: 1px dashed rgba(var(--color-gold-rgb), 0.45);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-gold);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: background var(--ease), border-color var(--ease);
-}
-
-.filter__reset:hover {
-  border-color: var(--color-gold);
-  background: rgba(var(--color-gold-rgb), 0.08);
+  height: 40px;
+  min-height: 0;
+  padding: 0 14px;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 1.1px;
 }
 
 /* Meta */
 .catalog__meta {
-  min-height: 52px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 4px;
+  gap: 12px;
+  padding: 12px 4px;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: 12.5px;
 }
 
 .catalog__meta p {
@@ -245,8 +218,16 @@
 /* Grilla */
 .catalog__grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (min-width: 1280px) {
+  .catalog__grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 
 .card-skeleton {
@@ -257,7 +238,7 @@
 }
 
 .card-skeleton__media {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 5 / 6;
   background: linear-gradient(110deg, #121215 8%, #1c1c20 18%, #121215 33%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
@@ -266,12 +247,12 @@
 .card-skeleton__lines {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 18px;
+  gap: 7px;
+  padding: 12px;
 }
 
 .card-skeleton__line {
-  height: 14px;
+  height: 10px;
   border-radius: 4px;
   background: #1c1c20;
 }
@@ -285,20 +266,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 48px;
+  gap: 7px;
+  margin-top: 36px;
   flex-wrap: wrap;
 }
 
 .pagination__btn {
-  min-width: 44px;
-  height: 44px;
-  padding: 0 14px;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 11px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -307,7 +288,7 @@
 }
 
 .pagination__btn--icon {
-  min-width: 44px;
+  min-width: 38px;
   padding: 0;
 }
 
@@ -330,21 +311,17 @@
 }
 
 @media (max-width: 1024px) {
-  .catalog__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .card-skeleton__media {
+    aspect-ratio: 1 / 1;
   }
 }
 
 @media (max-width: 900px) {
-  .catalog__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .catalog-filters {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: end;
-    gap: 12px;
+    gap: 10px;
   }
 
   .filter--search,
@@ -360,17 +337,30 @@
 
 @media (max-width: 640px) {
   .catalog__grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .card-skeleton {
+    border-radius: var(--radius-sm);
+  }
+
+  .card-skeleton__media {
+    aspect-ratio: 1 / 1;
   }
 
   .card-skeleton__lines {
-    padding: 10px;
+    gap: 4px;
+    padding: 5px;
+  }
+
+  .card-skeleton__line {
+    height: 6px;
   }
 
   .catalog-filters {
     gap: 10px;
-    padding: 14px;
+    padding: 12px;
     border-radius: var(--radius-md);
   }
 
@@ -378,28 +368,28 @@
   .filter__select,
   .filter__switch,
   .filter__reset {
-    height: 44px;
+    height: 40px;
   }
 
   .filter__search {
-    padding-left: 13px;
+    padding-left: 11px;
   }
 
   .filter__search-btn {
-    height: 32px;
-    padding-inline: 13px;
-    font-size: 10px;
+    height: 28px;
+    padding-inline: 10px;
+    font-size: 9px;
   }
 
   .filter__select {
-    padding-left: 14px;
-    padding-right: 34px;
-    font-size: 12.5px;
+    padding-left: 12px;
+    padding-right: 30px;
+    font-size: 11px;
   }
 
   .filter__switch {
     justify-content: flex-start;
-    padding-inline: 14px;
+    padding-inline: 12px;
   }
 
   .filter__reset {
@@ -411,7 +401,7 @@
     align-items: flex-start;
     gap: 4px;
     min-height: 0;
-    padding-block: 14px 10px;
-    font-size: 13px;
+    padding-block: 11px 8px;
+    font-size: 12px;
   }
 }

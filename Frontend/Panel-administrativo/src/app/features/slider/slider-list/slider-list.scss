@@ -52,14 +52,6 @@ tbody tr:hover .thumb {
   }
 }
 
-.actions { display: flex; gap: 4px; }
-
-.icon-btn {
-  background: none; border: none; cursor: pointer; padding: 4px; font-size: 14px; border-radius: 4px;
-  &:hover { background: #242424; }
-  &.danger:hover { background: rgba(231, 76, 60, 0.15); }
-}
-
 .empty { text-align: center; padding: 48px; color: #B3B3B3; }
 
 .slider-form {

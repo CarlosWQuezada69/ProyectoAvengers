@@ -69,12 +69,12 @@
           {{ contactPhone() }}
         </a>
         @if (whatsappHref(); as wa) {
-          <a class="btn btn-gold about__contact-link" [href]="wa" target="_blank" rel="noopener">
+          <a class="btn btn-whatsapp about__contact-link" [href]="wa" target="_blank" rel="noopener">
             <app-icon name="whatsapp" size="18"></app-icon>
             WhatsApp
           </a>
         }
-        <a class="btn btn-outline" routerLink="/productos">Ver colecciones</a>
+        <a class="btn btn-gold" routerLink="/productos">Ver colecciones</a>
       </div>
     </section>
   }

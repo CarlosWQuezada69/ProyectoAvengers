@@ -7,5 +7,6 @@
 .perm-info { display: flex; flex-direction: column; gap: 2px; }
 .perm-code { font-size: 13px; font-weight: 600; color: #FFFFFF; }
 .perm-desc { font-size: 11px; color: #B3B3B3; }
-.form-actions { display: flex; justify-content: flex-end; }
+.form-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+.perm-required-hint { font-size: 12px; color: var(--warning); }
 @keyframes spin { to { transform: rotate(360deg); } }

@@ -119,7 +119,7 @@
                   <label class="checkbox check-card">
                     <input
                       type="checkbox"
-                      [checked]="selectedRoleIds.includes(role.id)"
+                      [checked]="selectedRoleIds().includes(role.id)"
                       (change)="toggleRole(role.id)"
                     />
                     <span>
@@ -131,8 +131,11 @@
                   </label>
                 }
               </div>
+              @if (selectedRoleIds().length === 0) {
+                <p class="role-required-hint">Selecciona al menos un rol para este usuario.</p>
+              }
             } @else {
-              <p class="form-hint">Aún no hay roles creados. Puedes guardar el usuario y asignarlos después.</p>
+              <p class="form-hint">Aún no hay roles creados. Crea un rol con permisos antes de registrar usuarios.</p>
             }
           </div>
         </section>
@@ -142,7 +145,7 @@
     <footer class="form-actions-bar">
       <span class="form-actions-bar__hint">Los campos con <strong>*</strong> son obligatorios.</span>
       <app-btn variant="secondary" type="button" routerLink="/users">Cancelar</app-btn>
-      <app-btn type="submit" [disabled]="form.invalid">
+      <app-btn type="submit" [disabled]="form.invalid || selectedRoleIds().length === 0">
         {{ editMode ? 'Guardar cambios' : 'Crear usuario' }}
       </app-btn>
     </footer>

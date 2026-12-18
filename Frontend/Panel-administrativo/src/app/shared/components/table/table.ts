@@ -1,4 +1,5 @@
 import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { IconComponent } from '../icon/icon';
 
 export interface ColumnDef<T> {
   key: string;
@@ -10,7 +11,7 @@ export interface ColumnDef<T> {
 
 @Component({
   selector: 'app-table',
-  imports: [],
+  imports: [IconComponent],
   templateUrl: './table.html',
   styleUrl: './table.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

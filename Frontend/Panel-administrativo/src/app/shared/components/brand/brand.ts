@@ -16,7 +16,7 @@ import { BrandingService } from '../../../core/services/branding.service';
       </svg>
     }
     @if (showText()) {
-      <span class="brand-name">{{ businessName() }}</span>
+      <span class="brand-name"><span>{{ businessName() }}</span></span>
     }
   `,
   styles: [`
@@ -40,6 +40,19 @@ import { BrandingService } from '../../../core/services/branding.service';
       font-weight: 700;
       color: var(--text-primary);
       white-space: nowrap;
+      filter:
+        drop-shadow(0 0 3px rgba(var(--accent-rgb), 0.25))
+        drop-shadow(0 2px 8px rgba(var(--accent-rgb), 0.2));
+    }
+    .brand-name > span {
+      display: inline;
+      background: var(--accent-text-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
     }
   `],
   changeDetection: ChangeDetectionStrategy.OnPush,

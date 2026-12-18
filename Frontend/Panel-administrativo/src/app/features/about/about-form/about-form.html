@@ -114,9 +114,15 @@
                   <div class="image-card">
                     <img [src]="toAbsolute(img.url)" [alt]="img.altText || 'Imagen de la galería'" />
                     <div class="image-overlay">
-                      <button type="button" class="img-action" (click)="move(i, -1)" title="Mover arriba" aria-label="Mover arriba">↑</button>
-                      <button type="button" class="img-action" (click)="move(i, 1)" title="Mover abajo" aria-label="Mover abajo">↓</button>
-                      <button type="button" class="img-action danger" (click)="deleteImage(img.id)" title="Eliminar" aria-label="Eliminar">✕</button>
+                      <button type="button" class="img-action" (click)="move(i, -1)" title="Mover arriba" aria-label="Mover arriba">
+                        <app-icon name="arrow-up" />
+                      </button>
+                      <button type="button" class="img-action" (click)="move(i, 1)" title="Mover abajo" aria-label="Mover abajo">
+                        <app-icon name="arrow-down" />
+                      </button>
+                      <button type="button" class="img-action danger" (click)="deleteImage(img.id)" title="Eliminar" aria-label="Eliminar">
+                        <app-icon name="x" />
+                      </button>
                     </div>
                     <span class="image-index">{{ i + 1 }}</span>
                   </div>

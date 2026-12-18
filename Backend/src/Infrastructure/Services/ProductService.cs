@@ -94,7 +94,10 @@ public class ProductService : IProductService
             request.CategoryId,
             request.IsActive,
             request.IsFeatured,
-            _currentUser.GetUserId()
+            _currentUser.GetUserId(),
+            request.ShowSecureShipping,
+            request.ShowLimitedEdition,
+            request.ShowNobleMaterials
         );
 
         _context.Products.Add(product);
@@ -129,7 +132,10 @@ public class ProductService : IProductService
             request.CategoryId,
             request.IsActive,
             request.IsFeatured,
-            clientVersion
+            clientVersion,
+            request.ShowSecureShipping,
+            request.ShowLimitedEdition,
+            request.ShowNobleMaterials
         );
 
         await _context.SaveChangesAsync();

@@ -28,7 +28,8 @@ public class Role
 
     public void SetHierarchyLevel(int hierarchyLevel) => HierarchyLevel = hierarchyLevel;
 
-    public bool HasUsersAssigned() => UserRoles.Count > 0;
+    public bool HasActiveUsersAssigned() =>
+        UserRoles.Any(ur => ur.User is { DeletedAt: null });
 
     public void AssignPermissions(ICollection<Guid> permissionIds)
     {

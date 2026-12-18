@@ -3,27 +3,6 @@
 
   <div class="container">
     <div class="site-footer__grid stagger" reveal variant="fade">
-      <div class="site-footer__brand">
-        <a class="site-footer__logo" routerLink="/">
-          @if (logoUrl(); as url) {
-            <span class="site-footer__logo-mark site-footer__logo-image">
-              <img [src]="url | assetUrl" [alt]="businessName()" />
-            </span>
-          } @else {
-            <span class="site-footer__logo-mark">
-              <app-icon name="shield" size="18"></app-icon>
-            </span>
-          }
-          <span class="site-footer__logo-text">
-            <strong>{{ businessName() }}</strong>
-          </span>
-        </a>
-        <p class="site-footer__tagline">
-          Joyería de edición limitada inspirada en los héroes. Piezas numeradas, acabados
-          premium y envíos cuidados.
-        </p>
-      </div>
-
       <nav class="site-footer__col" aria-label="Explorar">
         <h3>Explorar</h3>
         <a routerLink="/">Inicio</a>

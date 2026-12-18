@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ProductsService } from '../../../core/services/products.service';
 import { ButtonComponent } from '../../../shared/components/button/button';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
+import { IconComponent } from '../../../shared/components/icon/icon';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -14,7 +15,7 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
 @Component({
   selector: 'app-product-list',
-  imports: [DatePipe, CurrencyPipe, RouterLink, FormsModule, ButtonComponent, BadgeComponent, HasPermissionDirective, AssetUrlPipe, RevealDirective],
+  imports: [DatePipe, CurrencyPipe, RouterLink, FormsModule, ButtonComponent, BadgeComponent, IconComponent, HasPermissionDirective, AssetUrlPipe, RevealDirective],
   templateUrl: './product-list.html',
   styleUrl: './product-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

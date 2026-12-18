@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { AuditService } from '../../../core/services/audit.service';
 import { ButtonComponent } from '../../../shared/components/button/button';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
+import { IconComponent } from '../../../shared/components/icon/icon';
 import { ToastService } from '../../../shared/services/toast.service';
 import type { AuditLog } from '../../../core/models/index';
 
 @Component({
   selector: 'app-audit-log',
-  imports: [DatePipe, JsonPipe, FormsModule, ButtonComponent, BadgeComponent],
+  imports: [DatePipe, JsonPipe, FormsModule, ButtonComponent, BadgeComponent, IconComponent],
   templateUrl: './audit-log.html',
   styleUrl: './audit-log.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

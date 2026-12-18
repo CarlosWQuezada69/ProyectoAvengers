@@ -44,16 +44,13 @@
   color: var(--accent);
   flex-shrink: 0;
   filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.3));
-  animation: panel-brand-gold-logo 2.6s ease-in-out infinite;
 
   img, svg { width: 100%; height: 100%; object-fit: contain; }
 }
 
 .sidebar-brand:hover .brand-mark {
   transform: scale(1.04);
-  animation:
-    panel-brand-gold-logo 2.6s ease-in-out infinite,
-    panel-logo-bounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+  animation: panel-logo-bounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
 }
 
 .brand-text {
@@ -63,19 +60,23 @@
   text-transform: uppercase;
   letter-spacing: 2px;
   line-height: 1.15;
-  background: var(--accent-gradient);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  filter:
+    drop-shadow(0 0 3px rgba(var(--accent-rgb), 0.25))
+    drop-shadow(0 2px 8px rgba(var(--accent-rgb), 0.2));
+}
+
+.brand-text > span {
+  display: inline;
+  background: var(--accent-text-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter:
-    drop-shadow(1px 1px 0 rgba(255, 255, 255, 0.95))
-    drop-shadow(2px 2px 0 rgba(240, 238, 232, 0.85))
-    drop-shadow(3px 3px 5px rgba(0, 0, 0, 0.35));
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  animation: panel-brand-gold-text 2.6s ease-in-out 0.35s infinite;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .brand-dot {

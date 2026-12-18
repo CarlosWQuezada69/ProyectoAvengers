@@ -8,6 +8,7 @@ import { InputComponent } from '../../../shared/components/input/input';
 import { SelectComponent } from '../../../shared/components/select/select';
 import { TextareaComponent } from '../../../shared/components/textarea/textarea';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
+import { IconComponent } from '../../../shared/components/icon/icon';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { UploaderComponent } from '../../../shared/components/uploader/uploader';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -18,7 +19,7 @@ import type { Category } from '../../../core/models/category';
 
 @Component({
   selector: 'app-product-form',
-  imports: [ReactiveFormsModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextareaComponent, BadgeComponent, ModalComponent, UploaderComponent, HasPermissionDirective, AssetUrlPipe],
+  imports: [ReactiveFormsModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextareaComponent, BadgeComponent, IconComponent, ModalComponent, UploaderComponent, HasPermissionDirective, AssetUrlPipe],
   templateUrl: './product-form.html',
   styleUrl: './product-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +52,9 @@ export class ProductFormComponent implements OnInit {
     stock: new FormControl(0, [Validators.min(0)]),
     isFeatured: new FormControl(false),
     isActive: new FormControl(true),
+    showSecureShipping: new FormControl(true),
+    showLimitedEdition: new FormControl(true),
+    showNobleMaterials: new FormControl(true),
   });
 
   protected restrictionForm = new FormGroup({

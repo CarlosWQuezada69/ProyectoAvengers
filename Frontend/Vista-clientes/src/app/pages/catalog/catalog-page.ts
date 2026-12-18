@@ -10,7 +10,7 @@ import { ProductListDto } from '../../core/models/product';
 import { IconComponent } from '../../shared/icon/icon';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card';
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 16;
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Más recientes' },
   { value: 'price_asc', label: 'Precio: menor a mayor' },
@@ -57,6 +57,7 @@ export class CatalogPageComponent {
 
   readonly result = signal<PagedResult<ProductListDto> | null>(null);
   readonly loading = signal(true);
+  readonly loadError = signal(false);
 
   readonly totalPages = computed(() => this.result()?.totalPages ?? 1);
   readonly totalCount = computed(() => this.result()?.totalCount ?? 0);
@@ -120,6 +121,10 @@ export class CatalogPageComponent {
     this.router.navigate(['/productos'], { queryParams: {} });
   }
 
+  protected retry(): void {
+    this.load();
+  }
+
   private applyQuery(patch: Record<string, string | number | undefined>): void {
     const base = {
       q: this.search() || undefined,
@@ -138,6 +143,7 @@ export class CatalogPageComponent {
   private load(): void {
     const reqId = ++this.requestedPageRequest;
     this.loading.set(true);
+    this.loadError.set(false);
 
     this.catalog
       .getProducts({
@@ -157,6 +163,7 @@ export class CatalogPageComponent {
         error: () => {
           if (reqId !== this.requestedPageRequest) return;
           this.result.set(null);
+          this.loadError.set(true);
           this.loading.set(false);
         }
       });

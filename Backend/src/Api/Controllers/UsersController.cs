@@ -81,8 +81,20 @@ public class UsersController : AdminBaseController
     [RequirePermission("users.manage-roles")]
     public async Task<ActionResult> AssignRoles(Guid id, [FromBody] AssignRolesRequest request)
     {
-        var assigned = await _userService.AssignRolesAsync(id, request);
-        if (!assigned) return NotFound();
-        return NoContent();
+        try
+        {
+            var assigned = await _userService.AssignRolesAsync(id, request);
+            if (!assigned) return NotFound();
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Solicitud inválida",
+                Status = 400,
+                Detail = ex.Message
+            });
+        }
     }
 }

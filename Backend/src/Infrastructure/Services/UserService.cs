@@ -98,15 +98,23 @@ public class UserService : IUserService
     {
         var currentLevel = await GetCurrentUserLevelAsync();
 
-        if (request.RoleIds?.Count > 0)
-        {
-            var hasHigherRole = await _context.Roles
-                .AsNoTracking()
-                .AnyAsync(r => request.RoleIds.Contains(r.Id) && r.HierarchyLevel > currentLevel);
+        var roleIds = request.RoleIds?.Distinct().ToList() ?? new List<Guid>();
+        if (roleIds.Count == 0)
+            throw new InvalidOperationException("Debe asignar al menos un rol al usuario.");
 
-            if (hasHigherRole)
-                throw new InvalidOperationException("No tienes permiso para asignar roles superiores al tuyo.");
-        }
+        var existingRoleCount = await _context.Roles
+            .AsNoTracking()
+            .CountAsync(r => roleIds.Contains(r.Id));
+
+        if (existingRoleCount != roleIds.Count)
+            throw new InvalidOperationException("Uno o más roles seleccionados no existen.");
+
+        var hasHigherRole = await _context.Roles
+            .AsNoTracking()
+            .AnyAsync(r => roleIds.Contains(r.Id) && r.HierarchyLevel > currentLevel);
+
+        if (hasHigherRole)
+            throw new InvalidOperationException("No tienes permiso para asignar roles superiores al tuyo.");
 
         if (await _context.Users.AnyAsync(u => u.Email == request.Email))
             throw new InvalidOperationException("El correo electrónico ya está registrado.");
@@ -114,8 +122,7 @@ public class UserService : IUserService
         var user = new User(request.FirstName, request.LastName, request.Email,
             BCrypt.Net.BCrypt.HashPassword(request.Password), request.Phone);
 
-        if (request.RoleIds?.Count > 0)
-            user.AssignRoles(request.RoleIds);
+        user.AssignRoles(roleIds);
 
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
@@ -176,17 +183,25 @@ public class UserService : IUserService
         if (user == null) return false;
         if (!CanAccessUser(currentLevel, GetHighestRoleLevel(user))) return false;
 
-        if (request.RoleIds.Count > 0)
-        {
-            var hasHigherRole = await _context.Roles
-                .AsNoTracking()
-                .AnyAsync(r => request.RoleIds.Contains(r.Id) && r.HierarchyLevel > currentLevel);
+        var roleIds = request.RoleIds.Distinct().ToList();
+        if (roleIds.Count == 0)
+            throw new InvalidOperationException("Debe asignar al menos un rol al usuario.");
 
-            if (hasHigherRole)
-                return false;
-        }
+        var existingRoleCount = await _context.Roles
+            .AsNoTracking()
+            .CountAsync(r => roleIds.Contains(r.Id));
 
-        user.AssignRoles(request.RoleIds);
+        if (existingRoleCount != roleIds.Count)
+            throw new InvalidOperationException("Uno o más roles seleccionados no existen.");
+
+        var hasHigherRole = await _context.Roles
+            .AsNoTracking()
+            .AnyAsync(r => roleIds.Contains(r.Id) && r.HierarchyLevel > currentLevel);
+
+        if (hasHigherRole)
+            throw new InvalidOperationException("No tienes permiso para asignar roles superiores al tuyo.");
+
+        user.AssignRoles(roleIds);
 
         await _context.SaveChangesAsync();
         return true;
