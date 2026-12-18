@@ -60,50 +60,54 @@
       </div>
     </div>
 
-    <div class="section-card" reveal>
-      <h3>Más vistos</h3>
-      <div class="bar-chart">
-        @for (item of topViewed(); track item.productId) {
-          <div class="bar-row">
-            <span class="bar-label">{{ item.productName }}</span>
-            <div class="bar-track">
-              <div class="bar-fill accent-gold" [style.width.%]="(item.count / maxCount(topViewed())) * 100"></div>
+    <div class="lists-grid">
+      <div class="section-card" reveal>
+        <h3>Más vistos</h3>
+        <div class="bar-chart">
+          @for (item of topViewed(); track item.productId) {
+            <div class="bar-row">
+              <span class="bar-label" [title]="item.productName">{{ item.productName }}</span>
+              <div class="bar-track">
+                <div class="bar-fill accent-gold" [style.width.%]="(item.count / maxCount(topViewed())) * 100"></div>
+              </div>
+              <span class="bar-value">{{ item.count }}</span>
             </div>
-            <span class="bar-value">{{ item.count }}</span>
-          </div>
-        }
-        @if (topViewed().length === 0) {
-          <p class="empty">Sin datos</p>
-        }
-      </div>
-    </div>
-
-    <div class="section-card" reveal>
-      <h3>Stock bajo</h3>
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Producto</th>
-            <th>Stock</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (item of lowStock(); track item.productId) {
-            <tr>
-              <td>{{ item.productName }}</td>
-              <td>
-                <app-badge [variant]="item.count === 0 ? 'danger' : 'warning'">
-                  {{ item.count }}
-                </app-badge>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="2" class="empty">Sin productos con stock bajo</td>
-            </tr>
           }
-        </tbody>
-      </table>
+          @if (topViewed().length === 0) {
+            <p class="empty">Sin datos</p>
+          }
+        </div>
+      </div>
+
+      <div class="section-card" reveal>
+        <h3>Stock bajo</h3>
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of lowStock(); track item.productId) {
+                <tr>
+                  <td>{{ item.productName }}</td>
+                  <td>
+                    <app-badge [variant]="item.count === 0 ? 'danger' : 'warning'">
+                      {{ item.count }}
+                    </app-badge>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="2" class="empty">Sin productos con stock bajo</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   }
 </div>

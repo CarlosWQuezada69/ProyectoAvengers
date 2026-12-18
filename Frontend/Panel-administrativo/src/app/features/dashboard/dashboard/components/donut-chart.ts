@@ -17,8 +17,8 @@ const DONUT_PALETTE = ['#E3C47C', '#C9A24B', '#9A7B2F', '#7C6238', '#6E7480', '#
 })
 export class DonutChartComponent {
   readonly data = input<DonutSlice[]>([]);
-  readonly size = input(180);
-  readonly thickness = input(22);
+  readonly size = input(144);
+  readonly thickness = input(18);
 
   protected readonly palette = DONUT_PALETTE;
 
