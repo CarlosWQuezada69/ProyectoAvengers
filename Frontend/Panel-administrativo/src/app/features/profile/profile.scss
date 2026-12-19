@@ -1,16 +1,121 @@
-.profile-page { display: flex; flex-direction: column; gap: 20px; }
-.section-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.profile-card { background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 24px; }
-.profile-info { display: flex; flex-direction: column; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid #2A2A2A; }
-.profile-email, .profile-roles { display: flex; flex-direction: column; gap: 6px; }
-.info-label { font-size: 13px; font-weight: 600; color: #B3B3B3; }
-.info-value { color: #FFFFFF; font-size: 15px; }
-.roles-badges { display: flex; flex-wrap: wrap; gap: 8px; }
-.profile-form { display: flex; flex-direction: column; gap: 20px; max-width: 560px; }
-.section-title { margin: 0; font-size: 15px; color: #FFFFFF; }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.form-actions { display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid #2A2A2A; }
-.form-error { color: var(--danger); font-size: 13px; margin: -8px 0 0; }
-.hint { color: #B3B3B3; font-size: 13px; margin: 0; }
-.confirm-hint { color: var(--warning); font-size: 13px; margin: 0; word-break: break-all; a { color: var(--warning); } }
-@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+.profile-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.profile-card--info {
+  padding: 14px 16px;
+}
+
+.profile-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+
+.profile-email,
+.profile-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.info-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.info-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.info-value {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.roles-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.profile-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+  letter-spacing: 0.6px;
+  color: var(--text-primary);
+}
+
+.profile-form .form-actions {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.form-error {
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.45;
+  margin: -6px 0 0;
+}
+
+.hint {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.confirm-hint {
+  color: var(--warning);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+  word-break: break-all;
+
+  a {
+    color: var(--warning);
+  }
+}
+
+@media (max-width: 1000px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}

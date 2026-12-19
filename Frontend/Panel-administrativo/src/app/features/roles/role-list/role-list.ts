@@ -6,6 +6,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ButtonComponent } from '../../../shared/components/button/button';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu';
 import { InputComponent } from '../../../shared/components/input/input';
 import { TextareaComponent } from '../../../shared/components/textarea/textarea';
 import { ModalComponent } from '../../../shared/components/modal/modal';
@@ -17,7 +18,7 @@ import type { Permission } from '../../../core/models/permission';
 
 @Component({
   selector: 'app-role-list',
-  imports: [RouterLink, ReactiveFormsModule, ButtonComponent, BadgeComponent, IconComponent, InputComponent, TextareaComponent, ModalComponent, HasPermissionDirective],
+  imports: [RouterLink, ReactiveFormsModule, ButtonComponent, BadgeComponent, IconComponent, RowMenuComponent, InputComponent, TextareaComponent, ModalComponent, HasPermissionDirective],
   templateUrl: './role-list.html',
   styleUrl: './role-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -112,7 +113,10 @@ export class RoleListComponent implements OnInit {
         this.toast.show('Rol creado', 'success');
         this.loadRoles();
       },
-      error: () => this.creating.set(false),
+      error: () => {
+        this.creating.set(false);
+        this.toast.error('No se pudo crear el rol');
+      },
     });
   }
 
@@ -124,6 +128,7 @@ export class RoleListComponent implements OnInit {
         this.toast.show('Rol eliminado', 'success');
         this.roles.update(r => r.filter(role => role.id !== id));
       },
+      error: () => this.toast.error('No se pudo eliminar el rol'),
     });
   }
 }

@@ -30,7 +30,9 @@ export type IconName =
   | 'eye'
   | 'printer'
   | 'download'
-  | 'link';
+  | 'link'
+  | 'accessibility'
+  | 'type';
 
 const FILLED: ReadonlySet<IconName> = new Set(['facebook', 'instagram', 'youtube', 'whatsapp']);
 
@@ -157,6 +159,17 @@ const FILLED: ReadonlySet<IconName> = new Set(['facebook', 'instagram', 'youtube
       @case ('link') {
         <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+      }
+      @case ('accessibility') {
+        <circle cx="12" cy="4" r="2" />
+        <path d="M5 8h14" />
+        <path d="M12 8v5" />
+        <path d="m8 21 4-8 4 8" />
+      }
+      @case ('type') {
+        <path d="M4 7V4h16v3" />
+        <path d="M9 20h6" />
+        <path d="M12 4v16" />
       }
       @case ('facebook') {
         <path

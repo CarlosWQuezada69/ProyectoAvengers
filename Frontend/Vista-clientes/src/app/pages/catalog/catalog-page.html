@@ -7,7 +7,7 @@
 
 <section class="catalog">
   <div class="container">
-    <!-- Filtros -->
+    <!-- Filtros principales -->
     <form class="catalog-filters" reveal (submit)="onSearch($event)">
       <div class="filter filter--search">
         <label class="filter__label" for="catalog-search">Buscar</label>
@@ -25,7 +25,7 @@
         </div>
       </div>
 
-      <div class="filter filter--category">
+      <div class="filter filter--category filter--desktop">
         <label class="filter__label" for="cat-select">Categoría</label>
         <select
           id="cat-select"
@@ -41,7 +41,22 @@
         </select>
       </div>
 
-      <div class="filter filter--sort">
+      <div class="filter filter--price filter--desktop">
+        <label class="filter__label" for="price-select">Precio</label>
+        <select
+          id="price-select"
+          class="filter__select"
+          aria-label="Filtrar por rango de precio"
+          [value]="priceRangeValue()"
+          (change)="onPriceChange(($any($event.target)).value)"
+        >
+          @for (range of priceRanges; track range.value) {
+            <option [value]="range.value">{{ range.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter filter--sort filter--desktop">
         <label class="filter__label" for="sort-select">Ordenar</label>
         <select
           id="sort-select"
@@ -56,30 +71,44 @@
         </select>
       </div>
 
-      <div class="filter filter--switch">
-        <span class="filter__label">Disponibilidad</span>
-        <label class="filter__switch" [class.is-on]="onlyAvailable()">
-          <input
-            type="checkbox"
-            [checked]="onlyAvailable()"
-            (change)="onAvailabilityChange(($any($event.target)).checked)"
-          />
-          <span class="filter__switch-track" aria-hidden="true"></span>
-          Solo disponibles
-        </label>
-      </div>
+      <button
+        class="btn btn-ghost btn-sm filter__more filter--desktop"
+        type="button"
+        (click)="openFilters()"
+      >
+        Más filtros
+        @if (activeFilterCount() > 0) {
+          <span class="filter__count">{{ activeFilterCount() }}</span>
+        }
+      </button>
 
-      @if (search() || categoryId() || onlyAvailable() || sort() !== 'newest') {
-        <button class="btn btn-outline btn-sm filter__reset" type="button" (click)="resetFilters()">
+      @if (hasActiveFilters()) {
+        <button
+          class="btn btn-outline btn-sm filter__reset filter--desktop"
+          type="button"
+          (click)="resetFilters()"
+        >
           <app-icon name="close" size="14"></app-icon>
           Limpiar
         </button>
       }
+
+      <button
+        class="btn btn-outline filter__sheet-trigger filter--mobile"
+        type="button"
+        (click)="openFilters()"
+      >
+        <app-icon name="sparkles" size="16"></app-icon>
+        Filtros
+        @if (activeFilterCount() > 0) {
+          <span class="filter__count">{{ activeFilterCount() }}</span>
+        }
+      </button>
     </form>
 
     <!-- Meta de resultados -->
     <div class="catalog__meta" reveal variant="fade">
-      @if (!loading() && result()) {
+      @if (result()) {
         <p>
           Mostrando <strong>{{ rangeStart() }}–{{ rangeEnd() }}</strong> de
           <strong>{{ totalCount() }}</strong> producto{{ totalCount() === 1 ? '' : 's' }}
@@ -90,12 +119,18 @@
           Resultados para <strong>“{{ search() }}”</strong>
         </p>
       }
+      @if (loading() && result()) {
+        <p class="catalog__updating" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          Actualizando…
+        </p>
+      }
     </div>
 
-    @if (loading()) {
-      <div class="catalog__grid stagger" reveal variant="fade">
+    @if (loading() && !result()) {
+      <div class="catalog__grid" aria-hidden="true">
         @for (_ of [1, 2, 3, 4, 5, 6, 7, 8]; track $index) {
-          <div class="card-skeleton" aria-hidden="true">
+          <div class="card-skeleton">
             <div class="card-skeleton__media"></div>
             <div class="card-skeleton__lines">
               <div class="card-skeleton__line"></div>
@@ -113,11 +148,29 @@
         </button>
       </div>
     } @else if (result() && result()!.data.length > 0) {
-      <div class="catalog__grid stagger" reveal variant="fade">
-        @for (product of result()!.data; track product.id) {
-          <app-product-card [product]="product" (addRequested)="addToCart($event)" />
+      <div class="catalog__grid" [class.is-loading]="loading()" [attr.aria-busy]="loading()">
+        @for (product of result()!.data; track product.id; let i = $index) {
+          <app-product-card
+            [product]="product"
+            [style.--card-index]="i"
+            (addRequested)="addToCart($event)"
+          />
         }
       </div>
+
+      @if (loading()) {
+        <div class="catalog__grid catalog__grid--skeleton" aria-hidden="true">
+          @for (_ of [1, 2, 3, 4]; track $index) {
+            <div class="card-skeleton">
+              <div class="card-skeleton__media"></div>
+              <div class="card-skeleton__lines">
+                <div class="card-skeleton__line"></div>
+                <div class="card-skeleton__line short"></div>
+              </div>
+            </div>
+          }
+        </div>
+      }
 
       @if (totalPages() > 1) {
         <nav class="pagination" reveal variant="fade" aria-label="Paginación">
@@ -136,6 +189,7 @@
               class="pagination__btn"
               [class.is-active]="p === page()"
               type="button"
+              [attr.aria-current]="p === page() ? 'page' : null"
               (click)="goToPage(p)"
             >
               {{ p }}
@@ -164,3 +218,78 @@
     }
   </div>
 </section>
+
+<!-- Hoja de filtros: bottom sheet en móvil, modal centrado en escritorio -->
+@if (filtersOpen()) {
+  <div class="filter-sheet__backdrop" (click)="closeFilters()" aria-hidden="true"></div>
+  <section
+    class="filter-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="filter-sheet-title"
+  >
+    <header class="filter-sheet__head">
+      <h2 id="filter-sheet-title">Más filtros</h2>
+      <button class="filter-sheet__close" type="button" aria-label="Cerrar filtros" (click)="closeFilters()">
+        <app-icon name="close" size="20"></app-icon>
+      </button>
+    </header>
+
+    <div class="filter-sheet__body">
+      <label class="filter-field filter-field--mobile">
+        <span>Categoría</span>
+        <select
+          [value]="sheetCategory()"
+          (change)="sheetCategory.set(($any($event.target)).value)"
+        >
+          <option value="">Todas</option>
+          @for (category of flatCategories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="filter-field filter-field--mobile">
+        <span>Rango de precio</span>
+        <select
+          [value]="sheetPrice()"
+          (change)="sheetPrice.set(($any($event.target)).value)"
+        >
+          @for (range of priceRanges; track range.value) {
+            <option [value]="range.value">{{ range.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="filter-field filter-field--mobile">
+        <span>Ordenar</span>
+        <select
+          [value]="sheetSort()"
+          (change)="sheetSort.set(($any($event.target)).value)"
+        >
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="filter-switch" [class.is-on]="sheetAvailable()">
+        <input
+          type="checkbox"
+          [checked]="sheetAvailable()"
+          (change)="sheetAvailable.set(($any($event.target)).checked)"
+        />
+        <span class="filter-switch__track" aria-hidden="true"></span>
+        <span class="filter-switch__copy">
+          <strong>Solo productos disponibles</strong>
+          <small>Oculta las piezas agotadas</small>
+        </span>
+      </label>
+    </div>
+
+    <footer class="filter-sheet__actions">
+      <button class="btn btn-ghost" type="button" (click)="clearSheet()">Limpiar</button>
+      <button class="btn btn-gold" type="button" (click)="applyFilters()">Aplicar</button>
+    </footer>
+  </section>
+}

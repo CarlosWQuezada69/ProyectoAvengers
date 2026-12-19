@@ -527,11 +527,6 @@
 
 .content-inner {
   width: 100%;
-  max-width: 1200px;
-}
-
-// El dashboard aprovecha mejor pantallas anchas con su grilla de 4 columnas.
-.content-inner:has(app-dashboard) {
   max-width: 1440px;
 }
 

@@ -1,66 +1,7 @@
-.about-page {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+.about-form > .form-section {
+  margin-top: 14px;
 }
 
 .gallery-section .form-section__body {
-  gap: 16px;
-}
-
-.image-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 10px;
-}
-
-.image-card {
-  position: relative;
-  border-radius: 10px;
-  overflow: hidden;
-  aspect-ratio: 1;
-  background: var(--bg-primary);
-  border: 1px solid var(--border);
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  &:hover .image-overlay,
-  &:focus-within .image-overlay {
-    opacity: 1;
-  }
-}
-
-.image-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 4px;
-  padding: 6px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.1) 55%, transparent);
-  opacity: 0;
-  transition: opacity var(--transition-fast);
-}
-
-.image-index {
-  position: absolute;
-  bottom: 6px;
-  left: 6px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(10, 10, 10, 0.75);
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--text-secondary);
+  gap: 12px;
 }

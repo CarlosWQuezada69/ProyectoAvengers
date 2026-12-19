@@ -16,9 +16,10 @@ export interface DailyBar {
 export class BarChartComponent {
   readonly data = input<DailyBar[]>([]);
 
-  protected readonly max = computed(() =>
-    Math.max(...this.data().map((d) => d.productViews + d.pageViews), 1),
-  );
+  protected readonly max = computed(() => {
+    const values = this.data().flatMap((d) => [d.productViews, d.pageViews]);
+    return Math.max(...values, 1);
+  });
 
   protected readonly hasData = computed(() => this.data().some((d) => d.productViews > 0 || d.pageViews > 0));
 }

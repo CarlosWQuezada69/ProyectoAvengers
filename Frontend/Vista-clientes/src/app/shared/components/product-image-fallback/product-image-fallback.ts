@@ -96,15 +96,21 @@ let uid = 0;
       height: 100%;
       object-fit: var(--pf-object-fit, cover);
       opacity: 0;
-      transition: opacity 0.45s ease;
+      transform: scale(1.03);
+      transition:
+        opacity var(--motion-slow) var(--easing),
+        transform 520ms var(--easing-out);
     }
     img.is-loaded {
       opacity: 1;
+      transform: none;
     }
     .placeholder {
       display: block;
       width: 100%;
       height: 100%;
+      padding: 15%;
+      box-sizing: border-box;
     }
   `
 })

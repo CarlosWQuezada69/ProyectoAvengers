@@ -1,11 +1,12 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
-import { DatePipe, CurrencyPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ProductsService } from '../../../core/services/products.service';
 import { ButtonComponent } from '../../../shared/components/button/button';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -15,7 +16,7 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
 @Component({
   selector: 'app-product-list',
-  imports: [DatePipe, CurrencyPipe, RouterLink, FormsModule, ButtonComponent, BadgeComponent, IconComponent, HasPermissionDirective, AssetUrlPipe, RevealDirective],
+  imports: [CurrencyPipe, RouterLink, FormsModule, ButtonComponent, BadgeComponent, IconComponent, RowMenuComponent, HasPermissionDirective, AssetUrlPipe, RevealDirective],
   templateUrl: './product-list.html',
   styleUrl: './product-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,7 +27,7 @@ export class ProductListComponent implements OnInit {
   private toast = inject(ToastService);
 
   protected products = signal<Product[]>([]);
-  protected loading = true;
+  protected loading = signal(true);
   protected search = '';
   protected page = 1;
   protected pageSize = 20;
@@ -40,7 +41,7 @@ export class ProductListComponent implements OnInit {
   }
 
   protected loadProducts(): void {
-    this.loading = true;
+    this.loading.set(true);
     this.productsService.list({
       search: this.search || undefined,
       page: this.page,
@@ -52,14 +53,14 @@ export class ProductListComponent implements OnInit {
           this.products.set(res.data);
           this.totalCount = res.totalCount;
           this.totalPages.set(res.totalPages);
-          this.loading = false;
+          this.loading.set(false);
           if (res.data.length === 0) {
             this.toast.info(this.search
               ? 'No se encontraron productos para tu búsqueda'
               : 'Aún no hay productos registrados');
           }
         },
-        error: () => this.loading = false,
+        error: () => this.loading.set(false),
       });
   }
 
@@ -76,9 +77,15 @@ export class ProductListComponent implements OnInit {
   }
 
   protected async deleteProduct(id: string): Promise<void> {
-    const confirmed = await this.confirmDialog.confirm('¿Eliminar este producto?');
+    const confirmed = await this.confirmDialog.confirm('¿Eliminar este producto? Esta acción no se puede deshacer.');
     if (!confirmed) return;
-    this.productsService.delete(id).subscribe(() => this.loadProducts());
+    this.productsService.delete(id).subscribe({
+      next: () => {
+        this.toast.success('Producto eliminado');
+        this.loadProducts();
+      },
+      error: () => this.toast.error('No se pudo eliminar el producto'),
+    });
   }
 
   protected onSort(field: string): void {

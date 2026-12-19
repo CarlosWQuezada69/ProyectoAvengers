@@ -13,14 +13,18 @@
                 class="bar-chart__bar bar-chart__bar--gold"
                 [style.height.%]="(day.pageViews / max()) * 100"
                 [attr.title]="'Visitas a la página: ' + day.pageViews"
-              ></div>
+              >
+                <span class="bar-chart__value">{{ day.pageViews }}</span>
+              </div>
             </div>
             <div class="bar-chart__col">
               <div
                 class="bar-chart__bar bar-chart__bar--steel"
                 [style.height.%]="(day.productViews / max()) * 100"
                 [attr.title]="'Vistas de producto: ' + day.productViews"
-              ></div>
+              >
+                <span class="bar-chart__value">{{ day.productViews }}</span>
+              </div>
             </div>
           </div>
           <span class="bar-chart__label">{{ day.label }}</span>

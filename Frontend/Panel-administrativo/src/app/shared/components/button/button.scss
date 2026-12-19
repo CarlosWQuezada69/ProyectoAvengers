@@ -5,10 +5,10 @@
 }
 
 .btn {
-  --btn-height: 44px;
-  --btn-pad-x: 22px;
-  --btn-font-size: 12px;
-  --btn-letter-spacing: 1.2px;
+  --btn-height: 40px;
+  --btn-pad-x: 18px;
+  --btn-font-size: 11px;
+  --btn-letter-spacing: 1.1px;
 
   position: relative;
   display: inline-flex;
@@ -101,10 +101,10 @@
 }
 
 .btn-sm {
-  --btn-height: 36px;
-  --btn-pad-x: 16px;
-  --btn-font-size: 11px;
-  --btn-letter-spacing: 1px;
+  --btn-height: 32px;
+  --btn-pad-x: 14px;
+  --btn-font-size: 10px;
+  --btn-letter-spacing: 0.9px;
   gap: 7px;
 }
 
@@ -131,5 +131,11 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .btn:not(.btn-sm) {
+    --btn-height: 44px;
   }
 }

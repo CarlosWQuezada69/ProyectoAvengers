@@ -25,6 +25,7 @@ export class RolePermissionsComponent implements OnInit {
   protected permissions = signal<Permission[]>([]);
   protected selectedIds = signal<string[]>([]);
   protected loading = true;
+  protected saving = signal(false);
 
   private roleId = this.route.snapshot.paramMap.get('id') ?? '';
 
@@ -60,11 +61,19 @@ export class RolePermissionsComponent implements OnInit {
 
   protected save(): void {
     const ids = this.selectedIds();
-    if (ids.length === 0) return;
+    if (ids.length === 0 || this.saving()) return;
 
-    this.rolesService.updatePermissions(this.roleId, ids).subscribe(() => {
-      this.role.update(r => r ? { ...r, permissionIds: [...ids] } : r);
-      this.toast.show('Permisos actualizados', 'success');
+    this.saving.set(true);
+    this.rolesService.updatePermissions(this.roleId, ids).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.role.update(r => r ? { ...r, permissionIds: [...ids] } : r);
+        this.toast.show('Permisos actualizados', 'success');
+      },
+      error: () => {
+        this.saving.set(false);
+        this.toast.error('No se pudieron actualizar los permisos');
+      },
     });
   }
 }

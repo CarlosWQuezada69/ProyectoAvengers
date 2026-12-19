@@ -1,11 +1,11 @@
-<div class="audit-page">
+<div class="audit-page page-stack">
   <header class="section-header">
     <h2>Auditoría</h2>
     <div class="filters">
       <input class="filter-input" [(ngModel)]="entityName" placeholder="Entidad..." />
       <input class="filter-input" [(ngModel)]="from" type="date" placeholder="Desde" />
       <input class="filter-input" [(ngModel)]="to" type="date" placeholder="Hasta" />
-      <app-btn size="sm" (click)="onFilter()">Filtrar</app-btn>
+      <app-btn (click)="onFilter()">Filtrar</app-btn>
     </div>
   </header>
 

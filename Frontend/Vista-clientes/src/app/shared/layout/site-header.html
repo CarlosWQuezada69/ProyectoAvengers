@@ -1,17 +1,26 @@
-<header class="site-header" [class.is-scrolled]="scrolled()">
+<header class="site-header" [class.is-scrolled]="scrolled()" [class.is-menu-open]="menuOpen()">
   <div class="container site-header__inner">
-    <a class="site-header__logo" routerLink="/" [attr.aria-label]="businessName() + ' — Inicio'">
+    <a
+      class="site-header__logo"
+      routerLink="/"
+      [class.is-bouncing]="logoBounce()"
+      [attr.aria-label]="businessName() + ' — Inicio'"
+      (click)="onLogoClick()"
+    >
       @if (logoUrl(); as url) {
         <span class="site-header__logo-mark site-header__logo-image">
           <img [src]="url | assetUrl" [alt]="businessName()" />
         </span>
       } @else {
-        <span class="site-header__logo-mark">
-          <app-icon name="shield" size="20"></app-icon>
+        <span class="site-header__logo-mark" aria-hidden="true">
+          <app-icon name="shield" size="18"></app-icon>
         </span>
       }
-      <span class="site-header__logo-text">
-        <span>{{ businessName() }}</span>
+      <span class="site-header__logo-text" aria-hidden="true">
+        <span class="site-header__logo-line site-header__logo-line--top">{{ brandLines().top }}</span>
+        @if (brandLines().bottom) {
+          <span class="site-header__logo-line site-header__logo-line--bottom">{{ brandLines().bottom }}</span>
+        }
       </span>
     </a>
 
@@ -30,38 +39,55 @@
         @if (categories().length) {
           <div
             class="site-header__collections"
-            (mouseenter)="onCollectionsEnter()"
-            (mouseleave)="onCollectionsLeave()"
-            (focusin)="onCollectionsEnter()"
             (focusout)="onCollectionsFocusOut($event)"
           >
             <button
               class="site-header__nav-link site-header__collections-btn"
               type="button"
+              aria-haspopup="true"
+              aria-controls="collections-menu"
               [class.is-active]="currentUrl().startsWith('/productos') || collectionsOpen()"
               [class.is-open]="collectionsOpen()"
               [attr.aria-expanded]="collectionsOpen()"
-              (click)="toggleCollections()"
+              (click)="toggleCollections($event)"
             >
               Productos
-              <app-icon name="chevron-down" size="14"></app-icon>
+              <app-icon class="site-header__chevron" name="chevron-down" size="13"></app-icon>
             </button>
 
             @if (collectionsOpen()) {
-              <div class="site-header__dropdown">
-                <p class="site-header__dropdown-title">
-                  Explora por colección
-                  <span>{{ categories().length }} líneas</span>
-                </p>
+              <div
+                id="collections-menu"
+                class="site-header__dropdown"
+                role="menu"
+                aria-label="Colecciones"
+                [style.--dropdown-origin-x]="dropdownOrigin().x"
+                [style.--dropdown-origin-y]="dropdownOrigin().y"
+              >
+                <div class="site-header__dropdown-head">
+                  <span class="site-header__dropdown-kicker">Explora por colección</span>
+                  <a
+                    class="site-header__dropdown-all"
+                    routerLink="/productos"
+                    role="menuitem"
+                    (click)="collectionsOpen.set(false)"
+                  >
+                    Ver todo
+                    <app-icon name="arrow-right" size="13"></app-icon>
+                  </a>
+                </div>
+
                 <div class="site-header__dropdown-grid">
-                  @for (category of categories(); track category.id) {
+                  @for (category of categories(); track category.id; let i = $index) {
                     <button
                       class="site-header__dropdown-item"
                       type="button"
+                      role="menuitem"
+                      [style.--item-index]="i"
                       (click)="goToCategory(category)"
                     >
-                      <span class="site-header__dropdown-thumb">
-                        <app-icon name="gem" size="18"></app-icon>
+                      <span class="site-header__dropdown-thumb" aria-hidden="true">
+                        <app-icon name="gem" size="15"></app-icon>
                       </span>
                       <span class="site-header__dropdown-label">
                         <strong>{{ category.name }}</strong>
@@ -69,13 +95,10 @@
                           <small>{{ category.description }}</small>
                         }
                       </span>
+                      <app-icon class="site-header__dropdown-arrow" name="arrow-right" size="14"></app-icon>
                     </button>
                   }
                 </div>
-                <a class="site-header__dropdown-all" routerLink="/productos">
-                  Ver todo el catálogo
-                  <app-icon name="arrow-right" size="15"></app-icon>
-                </a>
               </div>
             }
           </div>
@@ -93,64 +116,157 @@
     </nav>
 
     <div class="site-header__actions">
-      <button class="site-header__action" type="button" aria-label="Carrito" (click)="openCart()">
-        <app-icon name="cart" size="21"></app-icon>
+      <button
+        class="site-header__action site-header__action--a11y"
+        type="button"
+        aria-label="Opciones de accesibilidad"
+        title="Accesibilidad"
+        (click)="openAccessibility($event)"
+      >
+        <app-icon name="accessibility" size="20"></app-icon>
+      </button>
+
+      <button
+        class="site-header__action site-header__cart"
+        type="button"
+        [attr.aria-label]="cartCount() > 0 ? 'Carrito, ' + cartCount() + ' artículos' : 'Carrito'"
+        (click)="openCart()"
+      >
+        <app-icon name="cart" size="20"></app-icon>
         @if (cartCount() > 0) {
-          <span class="site-header__badge">{{ cartCount() }}</span>
+          <span class="site-header__badge" [class.is-pulsing]="badgePulse()">{{ cartCount() }}</span>
         }
       </button>
 
-      <button class="site-header__menu-btn" type="button" aria-label="Abrir menú" (click)="toggleMenu()">
-        <app-icon name="menu" size="22"></app-icon>
+      <button
+        class="site-header__menu-btn"
+        type="button"
+        aria-controls="mobile-menu"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'"
+        (click)="toggleMenu($event)"
+      >
+        <app-icon [name]="menuOpen() ? 'close' : 'menu'" size="21"></app-icon>
       </button>
     </div>
   </div>
 </header>
 
-<!-- Menú móvil -->
+<!-- Menú móvil: emerge desde el botón que lo abrió -->
 @if (menuOpen()) {
-  <div class="mobile-overlay" (click)="toggleMenu()" aria-hidden="true"></div>
-  <div class="mobile-menu" role="dialog" aria-label="Menú móvil">
-    <div class="mobile-menu__head">
-      <button class="mobile-menu__close" type="button" aria-label="Cerrar menú" (click)="toggleMenu()">
-        <app-icon name="close" size="22"></app-icon>
-      </button>
-    </div>
-
-    <nav class="mobile-menu__nav" aria-label="Menú móvil">
-      <a class="mobile-menu__link" routerLink="/" (click)="menuOpen.set(false)">Inicio</a>
-
-      @if (categories().length) {
-        <button
-          class="mobile-menu__link mobile-menu__accordion"
-          type="button"
-          [class.is-open]="mobileCollectionsOpen()"
-          [attr.aria-expanded]="mobileCollectionsOpen()"
-          (click)="toggleMobileCollections()"
-        >
-          Productos
-          <app-icon name="chevron-down" size="16"></app-icon>
+  <div class="mobile-overlay" (click)="closeMenu(true)" aria-hidden="true"></div>
+  <div
+    id="mobile-menu"
+    class="mobile-menu"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menú de navegación"
+    [style.--menu-origin-x]="menuOrigin().x"
+    [style.--menu-origin-y]="menuOrigin().y"
+    (keydown)="onMenuKeydown($event)"
+  >
+    <div class="mobile-menu__inner">
+      <header class="mobile-menu__head">
+        <div class="mobile-menu__heading">
+          <span class="mobile-menu__eyebrow">Menú</span>
+          <span class="mobile-menu__brand">{{ businessName() }}</span>
+        </div>
+        <button class="mobile-menu__close" type="button" (click)="closeMenu(true)">
+          Cerrar
+          <app-icon name="close" size="15"></app-icon>
         </button>
-        @if (mobileCollectionsOpen()) {
-          <div class="mobile-menu__sub">
-            @for (category of categories(); track category.id) {
-              <button class="mobile-menu__sub-link" type="button" (click)="goToCategory(category)">
-                {{ category.name }}
-              </button>
-            }
-            <a class="mobile-menu__sub-link" routerLink="/productos" (click)="menuOpen.set(false)">
-              Ver todo el catálogo
-            </a>
-          </div>
-        }
-      } @else {
-        <a class="mobile-menu__link" routerLink="/productos" (click)="menuOpen.set(false)">Productos</a>
-      }
+      </header>
 
-      <a class="mobile-menu__link" routerLink="/acerca" (click)="menuOpen.set(false)">Acerca de</a>
-      <a class="mobile-menu__link" routerLink="/" fragment="contacto" (click)="menuOpen.set(false)">
-        Contacto
-      </a>
-    </nav>
+      <nav class="mobile-menu__nav" aria-label="Menú móvil">
+        <a
+          class="mobile-menu__link"
+          routerLink="/"
+          [style.--item-index]="0"
+          (click)="closeMenu(false)"
+        >
+          <span>Inicio</span>
+          <app-icon name="arrow-right" size="17"></app-icon>
+        </a>
+
+        @if (categories().length) {
+          <button
+            class="mobile-menu__link mobile-menu__accordion"
+            type="button"
+            aria-controls="mobile-collections"
+            [class.is-open]="mobileCollectionsOpen()"
+            [attr.aria-expanded]="mobileCollectionsOpen()"
+            [style.--item-index]="1"
+            (click)="toggleMobileCollections()"
+          >
+            <span>Productos</span>
+            <app-icon class="mobile-menu__chevron" name="chevron-down" size="17"></app-icon>
+          </button>
+
+          <div
+            id="mobile-collections"
+            class="mobile-menu__sub-wrap"
+            [class.is-open]="mobileCollectionsOpen()"
+            [attr.inert]="mobileCollectionsOpen() ? null : ''"
+            [attr.aria-hidden]="!mobileCollectionsOpen()"
+          >
+            <div class="mobile-menu__sub">
+              @for (category of categories(); track category.id) {
+                <button class="mobile-menu__sub-link" type="button" (click)="goToCategory(category)">
+                  {{ category.name }}
+                  <app-icon name="arrow-right" size="13"></app-icon>
+                </button>
+              }
+              <a class="mobile-menu__sub-link" routerLink="/productos" (click)="closeMenu(false)">
+                Ver todo el catálogo
+                <app-icon name="arrow-right" size="13"></app-icon>
+              </a>
+            </div>
+          </div>
+        } @else {
+          <a
+            class="mobile-menu__link"
+            routerLink="/productos"
+            [style.--item-index]="1"
+            (click)="closeMenu(false)"
+          >
+            <span>Productos</span>
+            <app-icon name="arrow-right" size="17"></app-icon>
+          </a>
+        }
+
+        <a
+          class="mobile-menu__link"
+          routerLink="/acerca"
+          [style.--item-index]="2"
+          (click)="closeMenu(false)"
+        >
+          <span>Acerca de</span>
+          <app-icon name="arrow-right" size="17"></app-icon>
+        </a>
+        <a
+          class="mobile-menu__link"
+          routerLink="/"
+          fragment="contacto"
+          [style.--item-index]="3"
+          (click)="closeMenu(false)"
+        >
+          <span>Contacto</span>
+          <app-icon name="arrow-right" size="17"></app-icon>
+        </a>
+      </nav>
+
+      <footer class="mobile-menu__foot">
+        <button class="mobile-menu__a11y" type="button" (click)="openAccessibilityFromMenu()">
+          <span class="mobile-menu__a11y-icon" aria-hidden="true">
+            <app-icon name="accessibility" size="20"></app-icon>
+          </span>
+          <span class="mobile-menu__a11y-copy">
+            <strong>Accesibilidad</strong>
+            <small>Ajusta el tamaño del texto, el contraste y las animaciones.</small>
+          </span>
+          <app-icon name="arrow-right" size="16"></app-icon>
+        </button>
+      </footer>
+    </div>
   </div>
 }

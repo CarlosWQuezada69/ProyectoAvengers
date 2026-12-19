@@ -16,6 +16,22 @@
   <meta name="twitter:title" content="The Avengers Joyero | Ediciones limitadas">
   <meta name="twitter:description" content="Joyería de edición limitada inspirada en los héroes más poderosos de la Tierra.">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    (function () {
+      try {
+        var prefs = JSON.parse(localStorage.getItem('avengers-joyeria-a11y') || '{}');
+        var root = document.documentElement;
+        if (prefs.textScale === 'large' || prefs.textScale === 'xlarge') {
+          root.dataset.textScale = prefs.textScale;
+        }
+        if (prefs.highContrast === true) root.dataset.a11yContrast = 'true';
+        if (prefs.reduceMotion === true) root.dataset.a11yMotion = 'reduce';
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          root.dataset.a11yMotion = 'reduce';
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">

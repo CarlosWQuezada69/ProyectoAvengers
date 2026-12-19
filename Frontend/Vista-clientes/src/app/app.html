@@ -1,8 +1,15 @@
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 <app-site-header />
-<main class="app-main">
+<main
+  id="contenido-principal"
+  class="app-main"
+  tabindex="-1"
+  [class.route-enter]="routeEntering()"
+>
   <router-outlet />
 </main>
 <app-site-footer />
 <app-cart-drawer />
 <app-quote-dialog />
 <app-whatsapp-float />
+<app-accessibility-panel />

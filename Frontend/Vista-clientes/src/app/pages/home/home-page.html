@@ -58,7 +58,7 @@
                 [attr.rel]="isExternal(slide.linkUrl) ? 'noopener noreferrer' : null"
                 (click)="onNavigate($event, slide)"
               >
-                Descubrir la colección
+                Ver colección
                 <app-icon name="arrow-right" size="16"></app-icon>
               </a>
             </div>
@@ -118,9 +118,9 @@
     </div>
 
     @if (loading()) {
-      <div class="collections__grid stagger" reveal variant="fade">
+      <div class="collections__grid" aria-hidden="true">
         @for (_ of [1, 2, 3, 4, 5, 6, 7, 8]; track $index) {
-          <div class="card-skeleton" aria-hidden="true">
+          <div class="card-skeleton">
             <div class="card-skeleton__media"></div>
             <div class="card-skeleton__lines">
               <div class="card-skeleton__line"></div>

@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 
 import { CatalogService } from '../../core/services/catalog.service';
 import { CartService } from '../../core/services/cart.service';
+import { AccessibilityService } from '../../core/services/accessibility.service';
 import { ProductListDto } from '../../core/models/product';
 import { SliderItemDto } from '../../core/models/slider';
 import { IconComponent } from '../../shared/icon/icon';
@@ -140,6 +141,7 @@ export class HomePageComponent {
   private readonly catalog = inject(CatalogService);
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
+  private readonly a11y = inject(AccessibilityService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly slides = signal<HeroSlide[]>(FALLBACK_SLIDES);
@@ -151,14 +153,14 @@ export class HomePageComponent {
 
   readonly currentSlide = computed(() => this.slides()[this.current()] ?? this.slides()[0]);
 
-  private readonly reduceMotion =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private get reduceMotion(): boolean {
+    return this.a11y.reduceMotion();
+  }
 
   private timerHandle: number | null = null;
   private remaining = AUTOPLAY_MS;
   private startedAt = 0;
+  private motionInitialized = false;
 
   constructor() {
     this.destroyRef.onDestroy(() => this.clearTimer());
@@ -166,6 +168,21 @@ export class HomePageComponent {
     if (!this.reduceMotion) {
       this.scheduleAdvance(AUTOPLAY_MS);
     }
+
+    // Respeta el cambio de preferencia de movimiento sin recargar la página.
+    effect(() => {
+      const reduce = this.reduceMotion;
+      if (!this.motionInitialized) {
+        this.motionInitialized = true;
+        return;
+      }
+      if (reduce) {
+        this.clearTimer();
+        this.paused.set(false);
+      } else {
+        this.scheduleAdvance(AUTOPLAY_MS);
+      }
+    });
 
     this.catalog.getSlider().subscribe((items) => {
       if (items.length > 0) {

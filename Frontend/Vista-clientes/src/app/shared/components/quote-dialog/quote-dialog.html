@@ -18,8 +18,8 @@
           completan automáticamente; lo demás es opcional.
         </p>
       </div>
-      <button class="quote-dialog__close" type="button" aria-label="Cerrar" (click)="close()">
-        <app-icon name="close" size="20" />
+      <button class="quote-dialog__close" type="button" aria-label="Cerrar cotización" (click)="close()">
+        <app-icon name="close" size="22" />
       </button>
     </header>
 
@@ -336,13 +336,48 @@
         @if (error()) {
           <p class="quote-dialog__error" role="alert">{{ error() }}</p>
         }
-        <div class="quote-dialog__buttons">
-          <button type="button" class="btn btn-ghost" (click)="close()">Cancelar</button>
-          <button type="submit" class="btn btn-gold" [disabled]="!canDownload()">
-            <app-icon name="download" size="18" />
-            {{ submitting() ? 'Generando PDF...' : 'Descargar PDF' }}
-          </button>
-        </div>
+
+        @if (success()) {
+          <div class="quote-dialog__success" role="status" aria-live="polite">
+            <span class="quote-dialog__success-icon" aria-hidden="true">
+              <app-icon name="check" size="20" />
+            </span>
+            <div>
+              <strong>Cotización generada ✓</strong>
+              <p>El PDF se descargó correctamente.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" (click)="close()">Entendido</button>
+          </div>
+        } @else {
+          <div class="quote-dialog__buttons">
+            <button type="button" class="btn btn-ghost" [disabled]="submitting()" (click)="close()">
+              Cancelar
+            </button>
+
+            @if (whatsappHref(); as wa) {
+              <a
+                class="btn btn-outline quote-dialog__whatsapp"
+                [href]="wa"
+                target="_blank"
+                rel="noopener"
+                [attr.aria-disabled]="submitting() ? 'true' : null"
+              >
+                <app-icon name="whatsapp" size="17" />
+                Enviar por WhatsApp
+              </a>
+            }
+
+            <button type="submit" class="btn btn-gold quote-dialog__submit" [disabled]="!canDownload()">
+              @if (submitting()) {
+                <span class="spinner" aria-hidden="true"></span>
+                Generando cotización…
+              } @else {
+                <app-icon name="download" size="18" />
+                Descargar PDF
+              }
+            </button>
+          </div>
+        }
       </footer>
     </form>
   </section>

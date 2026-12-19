@@ -1,32 +1,11 @@
-.user-form-page {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-
 .role-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .role-required-hint {
-  margin: 10px 0 0;
-  font-size: 12px;
+  margin: 8px 0 0;
+  font-size: 11.5px;
   color: var(--warning);
-}
-
-@media (max-width: 640px) {
-  .header-actions {
-    width: 100%;
-  }
-
-  .header-actions app-btn {
-    width: 100%;
-  }
 }

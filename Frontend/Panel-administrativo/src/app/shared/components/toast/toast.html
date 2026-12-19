@@ -1,4 +1,4 @@
-<div class="toast-container">
+<div class="toast-container" role="status" aria-live="polite" aria-atomic="false">
   @for (toast of toasts(); track toast.id) {
     <div class="toast toast-{{ toast.type }}">
       <span class="toast-icon" aria-hidden="true">
@@ -33,7 +33,9 @@
         }
       </span>
       <span class="toast-message">{{ toast.message }}</span>
-      <button class="toast-close" (click)="toastService.dismiss(toast.id)" aria-label="Cerrar notificación">&times;</button>
+      <button class="toast-close" type="button" (click)="toastService.dismiss(toast.id)" aria-label="Cerrar notificación">
+        <span aria-hidden="true">&times;</span>
+      </button>
     </div>
   }
 </div>

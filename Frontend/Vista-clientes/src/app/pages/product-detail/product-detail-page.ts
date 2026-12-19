@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -26,12 +26,15 @@ export class ProductDetailPageComponent {
   private readonly catalog = inject(CatalogService);
   private readonly cart = inject(CartService);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly product = signal<ProductDto | null>(null);
   readonly loading = signal(true);
 
   readonly selectedImageIndex = signal(0);
   readonly quantity = signal(1);
+  readonly added = signal(false);
 
   readonly price = computed(() => (this.product() ? formatPrice(this.product()!.price) : ''));
   readonly compareAt = computed(() =>
@@ -49,12 +52,21 @@ export class ProductDetailPageComponent {
   readonly lowStock = computed(() => (this.product()?.stock ?? 0) > 0 && this.product()!.stock <= 5);
   readonly stockLabel = computed(() => {
     const stock = this.product()?.stock ?? 0;
-    if (stock <= 0) return 'Agotado por ahora';
-    if (stock === 1) return 'Última unidad disponible';
-    if (stock <= 5) return `Últimas ${stock} unidades`;
-    return 'Disponible ahora';
+    if (stock <= 0) return 'Agotado';
+    if (stock <= 5) return 'Pocas unidades';
+    return 'En stock';
+  });
+  readonly stockLevel = computed<'in' | 'low' | 'out'>(() => {
+    const stock = this.product()?.stock ?? 0;
+    if (stock <= 0) return 'out';
+    if (stock <= 5) return 'low';
+    return 'in';
   });
   readonly maxQuantity = computed(() => Math.max(this.product()?.stock ?? 1, 1));
+  readonly transitionName = computed(() => {
+    const slug = this.product()?.slug ?? '';
+    return `product-img-${slug.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+  });
 
   /** Enlace a WhatsApp con el producto, su precio y SKU ya escritos en el mensaje. */
   readonly whatsappHref = computed(() => {
@@ -81,6 +93,10 @@ export class ProductDetailPageComponent {
   }));
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.feedbackTimer) clearTimeout(this.feedbackTimer);
+    });
+
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const slug = params.get('slug');
       if (slug) this.load(slug);
@@ -88,6 +104,7 @@ export class ProductDetailPageComponent {
   }
 
   private load(slug: string): void {
+    this.added.set(false);
     this.loading.set(true);
     this.product.set(null);
     this.quantity.set(1);
@@ -127,6 +144,12 @@ export class ProductDetailPageComponent {
       } satisfies ProductListDto,
       this.quantity()
     );
+    this.added.set(true);
+    if (this.feedbackTimer) clearTimeout(this.feedbackTimer);
+    this.feedbackTimer = setTimeout(() => {
+      this.added.set(false);
+      this.feedbackTimer = null;
+    }, 1400);
   }
 
   protected changeQuantity(delta: number): void {

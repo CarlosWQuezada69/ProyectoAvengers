@@ -6,7 +6,8 @@ export interface DonutSlice {
   value: number;
 }
 
-const DONUT_PALETTE = ['#E3C47C', '#C9A24B', '#9A7B2F', '#7C6238', '#6E7480', '#8A9BA8', '#4A4A55', '#2E2E36'];
+// Paleta con contraste suficiente sobre el fondo oscuro y matices distinguibles entre sí.
+const DONUT_PALETTE = ['#E8C873', '#5CC8F5', '#7EE0A8', '#F59AB3', '#B79CF5', '#F5A65B', '#8FD3D8', '#E4E4E9'];
 
 @Component({
   selector: 'app-donut-chart',

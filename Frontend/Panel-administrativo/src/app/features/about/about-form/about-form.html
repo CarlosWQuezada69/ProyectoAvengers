@@ -44,41 +44,6 @@
             />
           </div>
         </section>
-
-        <section class="form-section">
-          <header class="form-section__head">
-            <span class="form-section__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <circle cx="12" cy="12" r="6"/>
-                <circle cx="12" cy="12" r="2"/>
-              </svg>
-            </span>
-            <div class="form-section__heading">
-              <h3 class="form-section__title">Misión y visión</h3>
-              <p class="form-section__desc">Opcional. Se muestran junto a la historia.</p>
-            </div>
-          </header>
-
-          <div class="form-section__body">
-            <div class="form-grid">
-              <app-textarea
-                formControlName="mission"
-                label="Misión"
-                placeholder="¿Qué hace la empresa cada día y para quién?"
-                [rows]="5"
-                [optional]="true"
-              />
-              <app-textarea
-                formControlName="vision"
-                label="Visión"
-                placeholder="¿Hacia dónde quiere llegar la empresa?"
-                [rows]="5"
-                [optional]="true"
-              />
-            </div>
-          </div>
-        </section>
       </div>
 
       <div class="form-layout__side">
@@ -135,6 +100,41 @@
         </section>
       </div>
     </div>
+
+    <section class="form-section">
+      <header class="form-section__head">
+        <span class="form-section__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="6"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+        </span>
+        <div class="form-section__heading">
+          <h3 class="form-section__title">Misión y visión</h3>
+          <p class="form-section__desc">Opcional. Se muestran junto a la historia.</p>
+        </div>
+      </header>
+
+      <div class="form-section__body">
+        <div class="form-grid">
+          <app-textarea
+            formControlName="mission"
+            label="Misión"
+            placeholder="¿Qué hace la empresa cada día y para quién?"
+            [rows]="5"
+            [optional]="true"
+          />
+          <app-textarea
+            formControlName="vision"
+            label="Visión"
+            placeholder="¿Hacia dónde quiere llegar la empresa?"
+            [rows]="5"
+            [optional]="true"
+          />
+        </div>
+      </div>
+    </section>
 
     <footer class="form-actions-bar">
       <span class="form-actions-bar__hint">Las imágenes se guardan al subirlas; el texto se guarda con este botón.</span>

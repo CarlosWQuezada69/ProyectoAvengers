@@ -23,6 +23,7 @@ export class UserFormComponent implements OnInit {
   protected editMode = false;
   protected userId: string | null = null;
   protected loading = false;
+  protected saving = signal(false);
   protected roles = signal<Role[]>([]);
   protected selectedRoleIds = signal<string[]>([]);
 
@@ -64,7 +65,9 @@ export class UserFormComponent implements OnInit {
 
   protected onSubmit(): void {
     const roleIds = this.selectedRoleIds();
-    if (this.form.invalid || roleIds.length === 0) return;
+    if (this.form.invalid || roleIds.length === 0 || this.saving()) return;
+
+    this.saving.set(true);
 
     if (this.editMode && this.userId) {
       const userId = this.userId;
@@ -72,17 +75,31 @@ export class UserFormComponent implements OnInit {
         next: () => {
           this.usersService.updateRoles(userId, roleIds).subscribe({
             next: () => {
+              this.saving.set(false);
               this.toast.show('Usuario actualizado', 'success');
               this.router.navigate(['/users']);
             },
+            error: () => {
+              this.saving.set(false);
+              this.toast.error('No se pudieron actualizar los roles');
+            },
           });
+        },
+        error: () => {
+          this.saving.set(false);
+          this.toast.error('No se pudo actualizar el usuario');
         },
       });
     } else {
       this.usersService.create({ ...(this.form.value as any), roleIds }).subscribe({
         next: () => {
+          this.saving.set(false);
           this.toast.show('Usuario creado', 'success');
           this.router.navigate(['/users']);
+        },
+        error: () => {
+          this.saving.set(false);
+          this.toast.error('No se pudo crear el usuario');
         },
       });
     }

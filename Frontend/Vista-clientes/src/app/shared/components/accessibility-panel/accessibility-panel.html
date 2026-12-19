@@ -1,0 +1,126 @@
+@if (a11y.panelOpen()) {
+  <div class="a11y-backdrop" (click)="close()" aria-hidden="true"></div>
+
+  <aside
+    #dialog
+    class="a11y-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="a11y-title"
+    aria-describedby="a11y-lead"
+    tabindex="-1"
+    (keydown)="onKeydown($event)"
+  >
+    <header class="a11y-head">
+      <span class="a11y-head__icon" aria-hidden="true">
+        <app-icon name="accessibility" size="21"></app-icon>
+      </span>
+      <div class="a11y-head__copy">
+        <span class="a11y-eyebrow">Preferencias</span>
+        <h2 id="a11y-title">Accesibilidad</h2>
+      </div>
+      <button class="a11y-close" type="button" aria-label="Cerrar accesibilidad" (click)="close()">
+        Cerrar
+        <app-icon name="close" size="15"></app-icon>
+      </button>
+    </header>
+
+    <div class="a11y-body">
+      <p class="a11y-lead" id="a11y-lead">
+        Ajusta la tienda a tu forma de leer y navegar. Los cambios se aplican al instante y se
+        recuerdan en este dispositivo.
+      </p>
+
+      <section class="a11y-group" aria-labelledby="a11y-scale-title">
+        <div class="a11y-group__head">
+          <span class="a11y-group__icon" aria-hidden="true">
+            <app-icon name="type" size="18"></app-icon>
+          </span>
+          <div>
+            <h3 id="a11y-scale-title">Tamaño del texto</h3>
+            <p>Amplía toda la interfaz para leer con mayor comodidad.</p>
+          </div>
+        </div>
+
+        <div class="a11y-segmented" role="group" aria-label="Tamaño del texto">
+          @for (option of scales; track option.value) {
+            <button
+              class="a11y-segmented__btn"
+              type="button"
+              [class.is-active]="a11y.textScale() === option.value"
+              [attr.aria-pressed]="a11y.textScale() === option.value"
+              (click)="setScale(option)"
+            >
+              <span>{{ option.label }}</span>
+              <small>{{ option.preview }}</small>
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="a11y-group" aria-labelledby="a11y-display-title">
+        <h3 class="sr-only" id="a11y-display-title">Visualización y movimiento</h3>
+
+        <label class="a11y-option" [class.is-on]="a11y.highContrast()">
+          <span class="a11y-option__icon" aria-hidden="true">
+            <app-icon name="eye" size="18"></app-icon>
+          </span>
+          <span class="a11y-option__copy">
+            <strong>Alto contraste</strong>
+            <small>Refuerza textos, bordes y fondos para facilitar la lectura.</small>
+          </span>
+          <input
+            class="sr-only"
+            type="checkbox"
+            [checked]="a11y.highContrast()"
+            (change)="setContrast($any($event.target).checked)"
+          />
+          <span class="a11y-switch" aria-hidden="true"></span>
+        </label>
+
+        <label
+          class="a11y-option"
+          [class.is-on]="a11y.reduceMotion()"
+          [class.is-locked]="a11y.motionLockedBySystem()"
+        >
+          <span class="a11y-option__icon" aria-hidden="true">
+            <app-icon name="sparkles" size="18"></app-icon>
+          </span>
+          <span class="a11y-option__copy">
+            <strong>Reducir animaciones</strong>
+            <small>
+              @if (a11y.motionLockedBySystem()) {
+                Tu sistema ya tiene activada la reducción de movimiento.
+              } @else {
+                Desactiva transiciones y movimiento para una navegación más tranquila.
+              }
+            </small>
+          </span>
+          <input
+            class="sr-only"
+            type="checkbox"
+            [checked]="a11y.reduceMotion()"
+            [disabled]="a11y.motionLockedBySystem()"
+            (change)="setMotion($any($event.target).checked)"
+          />
+          <span class="a11y-switch" aria-hidden="true"></span>
+        </label>
+      </section>
+
+      <p class="a11y-note">
+        <app-icon name="shield-check" size="15"></app-icon>
+        También puedes navegar con teclado: Tab avanza, Shift + Tab retrocede y Escape cierra
+        paneles y ventanas.
+      </p>
+    </div>
+
+    <footer class="a11y-foot">
+      <button class="btn btn-ghost a11y-foot__reset" type="button" [disabled]="!hasCustom()" (click)="reset()">
+        Restablecer
+      </button>
+      <button class="btn btn-gold a11y-foot__done" type="button" (click)="close()">Listo</button>
+    </footer>
+
+    <p class="sr-only" aria-live="polite">{{ status() }}</p>
+  </aside>
+}

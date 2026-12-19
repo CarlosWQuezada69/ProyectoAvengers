@@ -6,6 +6,7 @@ import { InputComponent } from '../../../shared/components/input/input';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -14,7 +15,7 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
 @Component({
   selector: 'app-category-list',
-  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, ModalComponent, BadgeComponent, IconComponent, HasPermissionDirective, RevealDirective],
+  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, ModalComponent, BadgeComponent, IconComponent, RowMenuComponent, HasPermissionDirective, RevealDirective],
   templateUrl: './category-list.html',
   styleUrl: './category-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,7 +26,8 @@ export class CategoryListComponent implements OnInit {
   private confirmDialog = inject(ConfirmDialogService);
 
   protected categories = signal<Category[]>([]);
-  protected loading = true;
+  protected loading = signal(true);
+  protected saving = signal(false);
   protected modalOpen = false;
   protected editingCategory: Category | null = null;
 
@@ -43,19 +45,20 @@ export class CategoryListComponent implements OnInit {
   }
 
   private loadCategories(): void {
+    this.loading.set(true);
     this.categoriesService.list(true).subscribe({
       next: res => {
         this.categories.set(Array.isArray(res) ? res : (res as any).data ?? []);
-        this.loading = false;
+        this.loading.set(false);
         if (this.categories().length === 0) this.toast.info('Aún no hay categorías registradas');
       },
-      error: () => this.loading = false,
+      error: () => this.loading.set(false),
     });
   }
 
   protected openCreateModal(): void {
     this.editingCategory = null;
-    this.form.reset({ isActive: true, displayOrder: 0 });
+    this.form.reset({ parentCategoryId: '', isActive: true, displayOrder: 0 });
     this.modalOpen = true;
   }
 
@@ -66,24 +69,35 @@ export class CategoryListComponent implements OnInit {
   }
 
   protected save(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.saving()) return;
     const data = this.form.value as any;
     if (data.parentCategoryId === '') data.parentCategoryId = null;
+    this.saving.set(true);
 
     if (this.editingCategory) {
       this.categoriesService.update(this.editingCategory.id, data).subscribe({
         next: () => {
+          this.saving.set(false);
           this.toast.show('Categoría actualizada', 'success');
           this.modalOpen = false;
           this.loadCategories();
+        },
+        error: () => {
+          this.saving.set(false);
+          this.toast.error('No se pudo actualizar la categoría');
         },
       });
     } else {
       this.categoriesService.create(data).subscribe({
         next: () => {
+          this.saving.set(false);
           this.toast.show('Categoría creada', 'success');
           this.modalOpen = false;
           this.loadCategories();
+        },
+        error: () => {
+          this.saving.set(false);
+          this.toast.error('No se pudo crear la categoría');
         },
       });
     }

@@ -1,0 +1,31 @@
+<button
+  type="button"
+  class="icon-btn row-menu__trigger"
+  [attr.aria-label]="label()"
+  [attr.aria-expanded]="open()"
+  aria-haspopup="menu"
+  (click)="toggle($event)"
+>
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    stroke="none"
+    aria-hidden="true"
+  >
+    <circle cx="5" cy="12" r="1.7" />
+    <circle cx="12" cy="12" r="1.7" />
+    <circle cx="19" cy="12" r="1.7" />
+  </svg>
+</button>
+
+@if (open()) {
+  <div
+    class="row-menu__panel"
+    role="menu"
+    [style.top.px]="position().top"
+    [style.left.px]="position().left"
+    (click)="close()"
+  >
+    <ng-content />
+  </div>
+}

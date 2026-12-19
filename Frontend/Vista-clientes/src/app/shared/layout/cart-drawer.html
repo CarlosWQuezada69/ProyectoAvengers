@@ -1,10 +1,18 @@
 @if (isOpen()) {
   <div class="cart-backdrop" (click)="close()" aria-hidden="true"></div>
-  <aside class="cart-drawer" role="dialog" aria-label="Carrito de compras">
+  <aside
+    class="cart-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Carrito de compras"
+    tabindex="-1"
+    (keydown)="onDrawerKeydown($event)"
+  >
     <header class="cart-drawer__header">
       <h2>Tu carrito</h2>
-      <button class="cart-drawer__close" type="button" aria-label="Cerrar carrito" (click)="close()">
-        <app-icon name="close" size="20"></app-icon>
+      <button class="cart-drawer__continue" type="button" (click)="close()">
+        Seguir viendo
+        <app-icon name="close" size="16"></app-icon>
       </button>
     </header>
 
@@ -77,10 +85,10 @@
         </div>
         <button class="btn btn-gold cart-drawer__checkout" type="button" (click)="openQuote()">
           <app-icon name="download" size="18"></app-icon>
-          Descargar cotización en PDF
+          Descargar PDF
         </button>
         @if (whatsappAvailable()) {
-          <button class="btn btn-whatsapp cart-drawer__whatsapp" type="button" (click)="requestQuote()">
+          <button class="btn btn-outline cart-drawer__whatsapp" type="button" (click)="requestQuote()">
             <app-icon name="whatsapp" size="18"></app-icon>
             Enviar por WhatsApp
           </button>

@@ -35,6 +35,7 @@ export class ProductFormComponent implements OnInit {
   protected productId: string | null = null;
   protected loading = false;
   protected saving = false;
+  protected savingRestriction = false;
   protected categories: Category[] = [];
   protected images: ProductImage[] = [];
   protected restrictions: ProductRestriction[] = [];
@@ -159,7 +160,7 @@ export class ProductFormComponent implements OnInit {
   }
 
   protected saveRestriction(): void {
-    if (!this.productId || this.restrictionForm.invalid) return;
+    if (!this.productId || this.restrictionForm.invalid || this.savingRestriction) return;
     let parsedConfig: Record<string, unknown> = {};
     try {
       parsedConfig = JSON.parse(this.restrictionForm.value.config || '{}');
@@ -167,21 +168,32 @@ export class ProductFormComponent implements OnInit {
       parsedConfig = {};
     }
     const data = { ...this.restrictionForm.value, config: parsedConfig };
+    this.savingRestriction = true;
 
     if (this.editingRestriction) {
       this.productsService.updateRestriction(this.productId, this.editingRestriction.id, data as any).subscribe({
         next: (r) => {
+          this.savingRestriction = false;
           this.restrictions = this.restrictions.map(rest => rest.id === r.id ? r : rest);
           this.restrictionModalOpen = false;
           this.toast.show('Restricción actualizada', 'success');
+        },
+        error: () => {
+          this.savingRestriction = false;
+          this.toast.error('No se pudo actualizar la restricción');
         },
       });
     } else {
       this.productsService.addRestriction(this.productId, data as any).subscribe({
         next: (r) => {
+          this.savingRestriction = false;
           this.restrictions = [...this.restrictions, r];
           this.restrictionModalOpen = false;
           this.toast.show('Restricción agregada', 'success');
+        },
+        error: () => {
+          this.savingRestriction = false;
+          this.toast.error('No se pudo agregar la restricción');
         },
       });
     }

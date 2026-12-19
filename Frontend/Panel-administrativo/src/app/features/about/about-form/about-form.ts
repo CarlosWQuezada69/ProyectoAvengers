@@ -94,6 +94,7 @@ export class AboutFormComponent implements OnInit {
         error: () => {
           this.saving = false;
           this.cdr.detectChanges();
+          this.toast.error('No se pudo guardar el contenido');
         },
       });
   }
@@ -120,6 +121,7 @@ export class AboutFormComponent implements OnInit {
         this.cdr.markForCheck();
         this.toast.show('Imagen eliminada', 'success');
       },
+      error: () => this.toast.show('Error al eliminar la imagen', 'error'),
     });
   }
 

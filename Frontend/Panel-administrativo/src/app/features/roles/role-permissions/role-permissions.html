@@ -1,4 +1,4 @@
-<div class="permissions-page">
+<div class="permissions-page page-stack">
   <header class="section-header">
     <h2>Permisos: {{ role()?.name }}</h2>
   </header>
@@ -28,6 +28,6 @@
       @if (selectedIds().length === 0) {
         <span class="perm-required-hint">Selecciona al menos un permiso.</span>
       }
-      <app-btn (click)="save()" [disabled]="selectedIds().length === 0">Guardar permisos</app-btn>
+      <app-btn (click)="save()" [loading]="saving()" [disabled]="selectedIds().length === 0 || saving()">Guardar permisos</app-btn>
     </div>
 </div>

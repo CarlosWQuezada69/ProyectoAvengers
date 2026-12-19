@@ -1,7 +1,16 @@
-<app-modal [open]="service.isOpen()" title="Confirmar acción" (close)="service.cancel()">
-  <p class="confirm-message">{{ service.message() }}</p>
-  <div class="confirm-actions">
-    <app-btn variant="secondary" (click)="service.cancel()">Cancelar</app-btn>
-    <app-btn variant="danger" (click)="service.accept()">Confirmar</app-btn>
+<app-modal [open]="service.isOpen()" title="Confirmar acción" size="sm" (close)="service.cancel()">
+  <div class="confirm">
+    <span class="confirm-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        <path d="M12 9v4" />
+        <path d="M12 17h.01" />
+      </svg>
+    </span>
+    <p class="confirm-message">{{ service.message() }}</p>
+  </div>
+  <div class="modal-actions confirm-actions">
+    <app-btn variant="secondary" size="lg" type="button" (click)="service.cancel()">Cancelar</app-btn>
+    <app-btn variant="danger" size="lg" type="button" (click)="service.accept()">Confirmar</app-btn>
   </div>
 </app-modal>

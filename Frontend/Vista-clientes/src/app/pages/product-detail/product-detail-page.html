@@ -32,7 +32,7 @@
 
       <div class="detail__grid">
         <section class="gallery" reveal variant="left" aria-label="Imágenes de la pieza">
-          <div class="gallery__stage">
+          <div class="gallery__stage" [style.view-transition-name]="transitionName()">
             <app-product-image-fallback
               class="gallery__image"
               [product]="product"
@@ -41,11 +41,9 @@
             />
 
             <div class="gallery__badges">
+              <span [class]="'stock-badge stock-badge--' + stockLevel()">{{ stockLabel() }}</span>
               @if (hasDiscount()) {
-                <span class="gallery__badge">-{{ discountPercent() }}%</span>
-              }
-              @if (!inStock()) {
-                <span class="gallery__badge gallery__badge--out">Agotado</span>
+                <span class="gallery__discount">-{{ discountPercent() }}%</span>
               }
             </div>
 
@@ -91,15 +89,7 @@
                   {{ product.categoryName }}
                 </a>
               }
-
-              <span
-                class="detail__stock"
-                [class.is-low]="lowStock()"
-                [class.is-out]="!inStock()"
-              >
-                <span class="detail__stock-dot" aria-hidden="true"></span>
-                {{ stockLabel() }}
-              </span>
+              <span class="detail__sku">SKU {{ product.sku }}</span>
             </div>
 
             <h1 class="detail__title">{{ product.name }}</h1>
@@ -121,7 +111,13 @@
               </div>
             }
 
-            <div class="detail__buy">
+            @if (!inStock()) {
+              <p class="detail__out-reason" role="status">
+                Esta pieza está agotada por ahora. Escríbenos por WhatsApp para consultar disponibilidad.
+              </p>
+            }
+
+            <div class="detail__purchase">
               <div class="qty-field">
                 <span class="qty-field__label">Cantidad</span>
                 <div class="qty">
@@ -132,7 +128,7 @@
                     [disabled]="quantity() <= 1"
                     (click)="changeQuantity(-1)"
                   >
-                    <app-icon name="minus" size="15"></app-icon>
+                    <app-icon name="minus" size="16"></app-icon>
                   </button>
                   <span class="qty__value" aria-live="polite">{{ quantity() }}</span>
                   <button
@@ -142,36 +138,51 @@
                     [disabled]="quantity() >= maxQuantity()"
                     (click)="changeQuantity(1)"
                   >
-                    <app-icon name="plus" size="15"></app-icon>
+                    <app-icon name="plus" size="16"></app-icon>
                   </button>
                 </div>
               </div>
 
-              <button
-                class="btn btn-gold detail__cta"
-                type="button"
-                [disabled]="!inStock()"
-                (click)="addToCart()"
-              >
-                <app-icon name="cart" size="17"></app-icon>
-                {{ inStock() ? 'Añadir al carrito' : 'Agotado por ahora' }}
-              </button>
+              <div class="detail__actions detail__actions--desktop">
+                <button
+                  class="btn btn-gold detail__cta"
+                  [class.is-added]="added()"
+                  type="button"
+                  [disabled]="!inStock()"
+                  (click)="addToCart()"
+                >
+                  <app-icon [name]="added() ? 'check' : 'cart'" size="17"></app-icon>
+                  {{ added() ? 'Agregado ✓' : inStock() ? 'Agregar a cotización' : 'Agotado por ahora' }}
+                </button>
+
+                @if (whatsappHref(); as wa) {
+                  <a class="btn btn-outline detail__whatsapp" [href]="wa" target="_blank" rel="noopener">
+                    <app-icon name="whatsapp" size="17"></app-icon>
+                    Cotizar por WhatsApp
+                  </a>
+                }
+              </div>
             </div>
 
-            @if (whatsappHref(); as wa) {
-              <a class="btn btn-whatsapp detail__whatsapp" [href]="wa" target="_blank" rel="noopener">
-                <app-icon name="whatsapp" size="17"></app-icon>
-                Consultar esta pieza por WhatsApp
-              </a>
-            }
-
             <dl class="detail__facts">
+              <div class="detail__fact">
+                <dt>Referencia</dt>
+                <dd>{{ product.sku }}</dd>
+              </div>
               @if (product.categoryName) {
                 <div class="detail__fact">
                   <dt>Colección</dt>
                   <dd>{{ product.categoryName }}</dd>
                 </div>
               }
+              <div class="detail__fact">
+                <dt>Impuestos</dt>
+                <dd>ITBIS incluido</dd>
+              </div>
+              <div class="detail__fact">
+                <dt>Disponibilidad</dt>
+                <dd>{{ stockLabel() }}</dd>
+              </div>
             </dl>
 
             @if (product.restrictions.length > 0) {
@@ -227,6 +238,29 @@
             }
           </div>
         </section>
+      </div>
+    </div>
+
+    <!-- Barra de acciones fija en móvil/tablet -->
+    <div class="detail__mobile-bar">
+      <div class="detail__mobile-bar-inner">
+        <button
+          class="btn btn-gold detail__cta"
+          [class.is-added]="added()"
+          type="button"
+          [disabled]="!inStock()"
+          (click)="addToCart()"
+        >
+          <app-icon [name]="added() ? 'check' : 'cart'" size="17"></app-icon>
+          {{ added() ? 'Agregado ✓' : inStock() ? 'Agregar a cotización' : 'Agotado por ahora' }}
+        </button>
+
+        @if (whatsappHref(); as wa) {
+          <a class="btn btn-outline detail__whatsapp" [href]="wa" target="_blank" rel="noopener">
+            <app-icon name="whatsapp" size="17"></app-icon>
+            Cotizar por WhatsApp
+          </a>
+        }
       </div>
     </div>
   </div>

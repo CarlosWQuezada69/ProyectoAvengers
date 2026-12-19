@@ -26,6 +26,7 @@ export class ProfileComponent {
   protected roles: string[] = [];
   protected saving = false;
   protected sendingEmailChange = false;
+  protected changingPassword = false;
   protected confirmationUrl = '';
 
   protected form = new FormGroup({
@@ -79,7 +80,10 @@ export class ProfileComponent {
         this.toast.success('Perfil actualizado correctamente');
         this.authService.loadUser();
       },
-      error: () => this.saving = false,
+      error: () => {
+        this.saving = false;
+        this.toast.error('No se pudo actualizar el perfil');
+      },
     });
   }
 
@@ -97,21 +101,30 @@ export class ProfileComponent {
         }
         this.emailForm.reset();
       },
-      error: () => this.sendingEmailChange = false,
+      error: () => {
+        this.sendingEmailChange = false;
+        this.toast.error('No se pudo enviar la confirmación');
+      },
     });
   }
 
   protected onChangePassword(): void {
-    if (this.passwordForm.invalid) return;
+    if (this.passwordForm.invalid || this.changingPassword) return;
 
+    this.changingPassword = true;
     this.accountService.changePassword(
       this.passwordForm.value.currentPassword ?? '',
       this.passwordForm.value.newPassword ?? '',
     ).subscribe({
       next: () => {
+        this.changingPassword = false;
         this.toast.success('Contraseña actualizada. Vuelve a iniciar sesión.');
         this.authService.clearTokens();
         this.router.navigate(['/auth/login']);
+      },
+      error: () => {
+        this.changingPassword = false;
+        this.toast.error('No se pudo cambiar la contraseña');
       },
     });
   }

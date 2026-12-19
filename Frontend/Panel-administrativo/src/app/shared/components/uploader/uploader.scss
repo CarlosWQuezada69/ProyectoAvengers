@@ -1,10 +1,10 @@
 .uploader {
-  border: 2px dashed #2A2A2A;
-  border-radius: 10px;
-  padding: 32px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px 16px;
   text-align: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
   position: relative;
 
   &:hover,
@@ -14,15 +14,15 @@
   }
 
   &.uploader--compact {
-    padding: 18px 20px;
+    padding: 14px 16px;
     border-width: 1px;
 
     .upload-icon {
-      font-size: 22px;
+      font-size: 20px;
     }
 
     p {
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .upload-hint {
@@ -39,27 +39,27 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .upload-icon {
-  font-size: 32px;
+  font-size: 26px;
   color: var(--accent);
 }
 
 p {
-  color: #FFFFFF;
-  font-size: 14px;
+  color: var(--text-primary);
+  font-size: 13px;
   margin: 0;
 }
 
 .upload-hint {
-  color: #B3B3B3;
-  font-size: 12px;
+  color: var(--text-secondary);
+  font-size: 11.5px;
 }
 
 .upload-error {
-  color: #E74C3C;
+  color: var(--danger);
   font-size: 12px;
   margin-top: 6px;
   display: block;

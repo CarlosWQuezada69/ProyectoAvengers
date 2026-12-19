@@ -1,21 +1,22 @@
 <article class="product-card">
-  <a class="product-card__media" [routerLink]="['/productos', product().slug]" aria-label="Ver {{ product().name }}">
+  <a
+    class="product-card__media"
+    [routerLink]="['/productos', product().slug]"
+    [style.view-transition-name]="transitionName()"
+    [attr.aria-label]="'Ver ' + product().name"
+  >
     <app-product-image-fallback
       [product]="product()"
       [imageUrl]="product().primaryImageUrl"
       [alt]="product().name"
     />
-    <span class="product-card__sheen" aria-hidden="true"></span>
-    <span class="product-card__view" aria-hidden="true">
-      Ver pieza
-      <app-icon name="arrow-right" size="14"></app-icon>
+
+    <span class="product-card__stock" [class]="'stock-badge stock-badge--' + stockLevel()">
+      {{ stockLabel() }}
     </span>
 
     @if (hasDiscount()) {
-      <span class="product-card__badge">-{{ discountPercent() }}%</span>
-    }
-    @if (outOfStock()) {
-      <span class="product-card__badge product-card__badge--soldout">Agotado</span>
+      <span class="product-card__discount">-{{ discountPercent() }}%</span>
     }
   </a>
 
@@ -27,23 +28,27 @@
     <a class="product-card__name" [routerLink]="['/productos', product().slug]">{{ product().name }}</a>
 
     <div class="product-card__price">
-      <span class="product-card__price--current">{{ displayPrice() }}</span>
+      <span class="product-card__price-current">{{ displayPrice() }}</span>
       @if (displayCompareAt(); as compare) {
-        <span class="product-card__price--compare">{{ compare }}</span>
+        <span class="product-card__price-compare">{{ compare }}</span>
       }
     </div>
     <p class="product-card__tax">ITBIS incluido</p>
 
     <button
       class="btn btn-gold product-card__cta"
+      [class.is-added]="added()"
       type="button"
       [disabled]="outOfStock()"
       (click)="onAdd()"
-      aria-label="Añadir al carrito"
+      [attr.aria-label]="ctaAriaLabel()"
     >
-      <app-icon name="cart" size="16"></app-icon>
-      <span class="product-card__cta-label">Añadir al carrito</span>
-      <span class="product-card__cta-label--short" aria-hidden="true">Añadir</span>
+      <app-icon [name]="added() ? 'check' : 'cart'" size="16"></app-icon>
+      <span class="product-card__cta-label">{{ ctaLabel() }}</span>
     </button>
+
+    @if (outOfStock()) {
+      <p class="product-card__unavailable">Agotado por ahora · consúltanos por WhatsApp</p>
+    }
   </div>
 </article>

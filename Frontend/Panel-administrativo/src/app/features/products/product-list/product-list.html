@@ -1,4 +1,4 @@
-<div class="product-list">
+<div class="product-list page-stack">
   <header class="section-header" reveal variant="fade">
     <h2>Productos</h2>
     <div class="header-actions">
@@ -17,6 +17,11 @@
   </header>
 
   <div class="table-card" reveal variant="fade">
+    @if (loading()) {
+      <div class="table-loading" role="status" aria-label="Cargando productos">
+        <div class="spinner"></div>
+      </div>
+    }
     <div class="table-scroll">
     <table class="table">
       <thead>
@@ -29,10 +34,6 @@
           <th>Precio</th>
           <th>Stock</th>
           <th>Estado</th>
-          <th class="sortable" (click)="onSort('createdAt')">
-            Creado
-            @if (sortBy === 'createdAt') { <span class="sort-icon"><app-icon [name]="sortDir === 'asc' ? 'arrow-up' : 'arrow-down'" /></span> }
-          </th>
           <th>Acciones</th>
         </tr>
       </thead>
@@ -60,23 +61,29 @@
                 {{ product.isActive ? 'Activo' : 'Inactivo' }}
               </app-badge>
             </td>
-            <td>{{ product.createdAt | date:'short' }}</td>
             <td>
-              <div class="actions">
-                <a [routerLink]="['/products', product.id]" class="action-btn" title="Editar producto" aria-label="Editar producto">
+              <app-row-menu [label]="'Acciones para ' + product.name">
+                <a [routerLink]="['/products', product.id]" class="row-menu__item" role="menuitem">
                   <app-icon name="edit" />
+                  Editar
                 </a>
                 <div *hasPermission="'products.delete'">
-                  <button class="action-btn danger" (click)="deleteProduct(product.id)" title="Eliminar producto" aria-label="Eliminar producto">
+                  <button
+                    class="row-menu__item danger"
+                    type="button"
+                    role="menuitem"
+                    (click)="deleteProduct(product.id)"
+                  >
                     <app-icon name="trash" />
+                    Eliminar
                   </button>
                 </div>
-              </div>
+              </app-row-menu>
             </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="7" class="empty">Sin productos</td>
+            <td colspan="6" class="empty">Sin productos</td>
           </tr>
         }
       </tbody>

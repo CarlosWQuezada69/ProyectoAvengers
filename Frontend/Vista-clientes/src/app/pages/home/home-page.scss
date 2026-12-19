@@ -3,7 +3,7 @@
    ========================================================= */
 
 .hero {
-  --hero-control: 38px;
+  --hero-control: 44px;
   position: relative;
   min-height: clamp(430px, 60vh, 600px);
   display: flex;
@@ -291,8 +291,8 @@
 .hero__desc {
   margin: 16px 0 0;
   max-width: 44ch;
-  color: rgba(255, 255, 255, 0.68);
-  font-size: 13px;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 14px;
   line-height: 1.6;
   opacity: 0;
   will-change: opacity, transform;
@@ -319,7 +319,9 @@
 .hero__cta {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
+  min-height: 48px;
   padding: 14px 24px;
   border-radius: var(--radius-pill);
   background: var(--grad-gold);
@@ -331,7 +333,7 @@
   box-shadow:
     0 12px 34px rgba(var(--color-gold-rgb), 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  transition: transform var(--ease), box-shadow var(--ease);
+  transition: transform var(--motion-base-ease), box-shadow var(--motion-base-ease);
 }
 
 .hero__cta:hover {
@@ -368,27 +370,45 @@
 .hero__dot {
   position: relative;
   width: 36px;
-  height: 3px;
+  height: var(--hero-control);
   padding: 0;
   border: 0;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.16);
-  overflow: hidden;
-  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s var(--ease);
+  background: transparent;
+  transition: width 0.4s var(--easing-out);
 }
 
-.hero__dot:hover {
-  background: rgba(255, 255, 255, 0.28);
+.hero__dot::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.24);
+  transition: background var(--motion-base-ease);
+}
+
+.hero__dot:hover::before {
+  background: rgba(255, 255, 255, 0.45);
 }
 
 .hero__dot.is-active {
   width: 60px;
-  background: rgba(var(--color-gold-rgb), 0.22);
+}
+
+.hero__dot.is-active::before {
+  background: rgba(var(--color-gold-rgb), 0.26);
 }
 
 .hero__dot-fill {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
   border-radius: inherit;
   background: var(--grad-gold);
   transform: scaleX(0);
@@ -541,29 +561,31 @@
   padding: 48px 0 22px;
 }
 
+/* En escritorio las tarjetas se mantienen compactas en 4 columnas */
+.collections .container {
+  max-width: 1160px;
+}
+
+/* Grilla uniforme: 4 por fila en escritorio, 2 en móvil */
 .collections__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
-@media (min-width: 1280px) {
-  .collections__grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 12px;
-  }
-}
-
-/* Skeletons */
+/* Skeletons con la misma proporción 4:5 que las tarjetas reales */
 .card-skeleton {
-  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--color-bg-soft);
   border: 1px solid var(--color-border);
 }
 
 .card-skeleton__media {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 5;
   background: linear-gradient(110deg, #121215 8%, #1c1c20 18%, #121215 33%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
@@ -572,12 +594,12 @@
 .card-skeleton__lines {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 12px;
+  gap: 6px;
+  padding: 10px;
 }
 
 .card-skeleton__line {
-  height: 10px;
+  height: 8px;
   border-radius: 4px;
   background: #1c1c20;
 }
@@ -595,12 +617,15 @@
     transform: scale(0.92);
     transform-origin: 72% 50%;
   }
+
+  .collections__grid {
+    gap: 10px;
+  }
 }
 
 @media (max-width: 768px) {
   .hero {
-    --hero-control: 36px;
-    min-height: clamp(420px, 70svh, 540px);
+    min-height: clamp(460px, 78svh, 580px);
   }
 
   .hero__scene {
@@ -652,8 +677,8 @@
 
   .hero__kicker {
     margin-bottom: 12px;
-    padding: 5px 10px;
-    font-size: 9px;
+    padding: 6px 12px;
+    font-size: 10px;
     letter-spacing: 0.16em;
   }
 
@@ -668,18 +693,20 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     margin-top: 12px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.55;
   }
 
   .hero__actions {
-    margin-top: 16px;
+    margin-top: 18px;
     gap: 12px;
   }
 
   .hero__cta {
+    width: 100%;
+    min-height: 48px;
     padding: 12px 20px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .hero__bar {
@@ -709,8 +736,8 @@
 
 @media (max-width: 640px) {
   .collections__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .card-skeleton {
@@ -718,12 +745,12 @@
   }
 
   .card-skeleton__lines {
-    gap: 4px;
-    padding: 5px;
+    gap: 5px;
+    padding: 8px;
   }
 
   .card-skeleton__line {
-    height: 6px;
+    height: 7px;
   }
 }
 

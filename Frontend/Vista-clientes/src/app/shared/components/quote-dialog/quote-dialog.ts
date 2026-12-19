@@ -21,6 +21,7 @@ import { QuotePdfService } from '../../../core/services/quote-pdf.service';
 import { QuoteService } from '../../../core/services/quote.service';
 import { DEFAULT_TAX_RATE, computeQuoteTotals } from '../../../core/utils/quote-calc';
 import { amountInWords, formatMoney } from '../../../core/utils/quote-format';
+import { buildWhatsAppLink, resolveWhatsAppNumber } from '../../../core/utils/whatsapp';
 import { IconComponent } from '../../icon/icon';
 
 const DEFAULT_VALIDITY = '15 días a partir de la fecha de emisión';
@@ -65,6 +66,7 @@ export class QuoteDialogComponent {
 
   readonly isOpen = this.quote.isOpen;
   readonly submitting = signal(false);
+  readonly success = signal(false);
   readonly error = signal<string | null>(null);
   readonly cartLines = signal<CartLine[]>([]);
   readonly lineSettings = signal<QuoteLineSetting[]>([]);
@@ -151,9 +153,30 @@ export class QuoteDialogComponent {
 
   readonly canDownload = computed(() => {
     const value = this.formValue();
-    if (this.submitting() || this.cartLines().length === 0) return false;
+    if (this.submitting() || this.success() || this.cartLines().length === 0) return false;
     if (value.currency === 'USD') return Number(value.exchangeRate) > 0;
     return true;
+  });
+
+  readonly whatsappHref = computed(() => {
+    const phone = resolveWhatsAppNumber(this.catalog.settings());
+    const lines = this.cartLines();
+    if (!phone || lines.length === 0) return null;
+
+    const currency = this.formValue().currency;
+    const parts = lines.map(
+      (line) =>
+        `• ${line.product.name} x${line.quantity} — ${formatMoney(line.product.price * line.quantity, currency)}`
+    );
+    const message = [
+      'Hola, me gustaría una cotización de los siguientes artículos:',
+      '',
+      ...parts,
+      '',
+      `Total: ${formatMoney(this.totals().total, currency)}`
+    ].join('\n');
+
+    return buildWhatsAppLink(phone, message) || null;
   });
 
   readonly customerTypeHint = computed(() => {
@@ -188,6 +211,7 @@ export class QuoteDialogComponent {
         lines.map(() => ({ discountPercent: 0, taxRate: DEFAULT_TAX_RATE }))
       );
       this.error.set(null);
+      this.success.set(false);
       this.showClientExtras.set(false);
 
       this.form.reset({
@@ -255,6 +279,7 @@ export class QuoteDialogComponent {
   }
 
   protected close(): void {
+    if (this.submitting() && !this.success()) return;
     this.quote.close();
   }
 
@@ -315,12 +340,15 @@ export class QuoteDialogComponent {
         bankInfo: value.bankInfo,
         notes: value.notes
       });
+      this.success.set(true);
+      await new Promise((resolve) => setTimeout(resolve, 700));
       this.quote.close();
     } catch (error) {
       console.error('[quote] No se pudo generar el PDF', error);
       this.error.set('No se pudo generar el PDF. Verifica tu conexión e intenta nuevamente.');
     } finally {
       this.submitting.set(false);
+      this.success.set(false);
     }
   }
 }

@@ -1,11 +1,35 @@
+.confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.confirm-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--danger-bg);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
 .confirm-message {
-  margin: 0 0 1.5rem;
-  color: var(--text-secondary, #666);
-  line-height: 1.5;
+  margin: 4px 0 0;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  line-height: 1.55;
 }
 
 .confirm-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
+  gap: 10px;
+
+  app-btn,
+  .btn {
+    min-width: 132px;
+  }
 }

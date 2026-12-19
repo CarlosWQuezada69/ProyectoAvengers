@@ -207,7 +207,10 @@
   }
 
   .site-footer__col a {
-    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-size: 12px;
     line-height: 1.35;
   }
 
@@ -243,8 +246,8 @@
   }
 
   .site-footer__socials a {
-    width: 30px;
-    height: 30px;
+    width: var(--touch-target);
+    height: var(--touch-target);
   }
 
   .site-footer__bottom {
@@ -266,11 +269,19 @@
   }
 
   .site-footer__legal a {
-    font-size: 10.5px;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-size: 11.5px;
   }
 
   .site-footer__admin {
-    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
     margin-left: 0;
   }
 }

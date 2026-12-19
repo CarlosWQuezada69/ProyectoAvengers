@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 
+import { AccessibilityService } from './core/services/accessibility.service';
 import { CatalogService } from './core/services/catalog.service';
 import { SeoService } from './core/services/seo.service';
 import { SiteHeaderComponent } from './shared/layout/site-header';
@@ -10,6 +11,7 @@ import { SiteFooterComponent } from './shared/layout/site-footer';
 import { CartDrawerComponent } from './shared/layout/cart-drawer';
 import { QuoteDialogComponent } from './shared/components/quote-dialog/quote-dialog';
 import { WhatsAppFloatComponent } from './shared/components/whatsapp-float/whatsapp-float';
+import { AccessibilityPanelComponent } from './shared/components/accessibility-panel/accessibility-panel';
 
 @Component({
   selector: 'app-root',
@@ -19,7 +21,8 @@ import { WhatsAppFloatComponent } from './shared/components/whatsapp-float/whats
     SiteFooterComponent,
     CartDrawerComponent,
     QuoteDialogComponent,
-    WhatsAppFloatComponent
+    WhatsAppFloatComponent,
+    AccessibilityPanelComponent
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.scss']
@@ -28,8 +31,26 @@ export class App {
   private readonly catalog = inject(CatalogService);
   private readonly seo = inject(SeoService);
   private readonly router = inject(Router);
+  private readonly a11y = inject(AccessibilityService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** Fallback de transición de página cuando el navegador no soporta View Transitions. */
+  readonly routeEntering = signal(false);
+
+  private routeTimer: number | null = null;
+  private readonly pressTimers = new WeakMap<HTMLElement, number>();
+  private edgeAnimations: Animation[] = [];
+  private wasAtTop = true;
+  private wasAtBottom = false;
+  private suppressEdgeBounceUntil = 0;
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.routeTimer !== null) window.clearTimeout(this.routeTimer);
+    });
+
+    this.resetScrollBaseline();
+
     // Precarga la configuración pública del sitio (branding, contacto, copyright) y aplica SEO
     this.refreshSettings();
 
@@ -42,7 +63,118 @@ export class App {
       .subscribe((event) => {
         this.refreshSettings();
         this.sendPageView(event.url);
+        // La navegación restaura el scroll arriba; no debe disparar el rebote de borde.
+        this.suppressEdgeBounceUntil = performance.now() + 320;
+        window.setTimeout(() => this.resetScrollBaseline(), 0);
+        this.playRouteTransition();
       });
+  }
+
+  private resetScrollBaseline(): void {
+    if (typeof window === 'undefined') return;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const y = window.scrollY;
+    this.wasAtTop = y <= 1;
+    this.wasAtBottom = maxScroll > 8 && y >= maxScroll - 2;
+  }
+
+  /** Rebote sutil de cualquier botón o control pulsado. */
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent): void {
+    if (this.a11y.reduceMotion()) return;
+
+    const origin = event.target as Element | null;
+    const control = origin?.closest<HTMLElement>(
+      'button:not(:disabled), a.btn, .btn, .site-header__action, .site-header__menu-btn, .site-header__nav-link, .qty__btn, .gallery__thumb'
+    );
+    if (!control || control.classList.contains('no-press-bounce')) return;
+    if (control.closest('.site-header__logo')) return;
+
+    const previous = this.pressTimers.get(control);
+    if (previous !== undefined) window.clearTimeout(previous);
+
+    control.classList.remove('is-press-bouncing');
+    void control.offsetWidth;
+    control.classList.add('is-press-bouncing');
+
+    const timer = window.setTimeout(() => {
+      control.classList.remove('is-press-bouncing');
+      this.pressTimers.delete(control);
+    }, 460);
+    this.pressTimers.set(control, timer);
+  }
+
+  /** Rebote al llegar al final de la página o al volver al inicio. */
+  @HostListener('window:scroll')
+  protected onWindowScroll(): void {
+    const doc = document.documentElement;
+    const maxScroll = doc.scrollHeight - window.innerHeight;
+    if (maxScroll <= 8) return;
+
+    const y = window.scrollY;
+    const atTop = y <= 1;
+    const atBottom = y >= maxScroll - 2;
+
+    if (performance.now() < this.suppressEdgeBounceUntil) {
+      this.wasAtTop = atTop;
+      this.wasAtBottom = atBottom;
+      return;
+    }
+
+    if (atTop && !this.wasAtTop) {
+      this.playEdgeBounce('top');
+    } else if (atBottom && !this.wasAtBottom) {
+      this.playEdgeBounce('bottom');
+    }
+
+    this.wasAtTop = atTop;
+    this.wasAtBottom = atBottom;
+  }
+
+  private playEdgeBounce(edge: 'top' | 'bottom'): void {
+    if (this.a11y.reduceMotion()) return;
+
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const main = document.querySelector<HTMLElement>('.app-main');
+    const footer = document.querySelector<HTMLElement>('.site-footer');
+    if (!main) return;
+
+    this.edgeAnimations.forEach((animation) => animation.cancel());
+    this.edgeAnimations = [];
+
+    const framesFor = (distance: number): Keyframe[] => [
+      { transform: 'translateY(0)', offset: 0 },
+      { transform: `translateY(${distance}px)`, offset: 0.28 },
+      { transform: `translateY(${-distance * 0.35}px)`, offset: 0.6 },
+      { transform: `translateY(${distance * 0.14}px)`, offset: 0.82 },
+      { transform: 'translateY(0)', offset: 1 },
+    ];
+    const timing: KeyframeAnimationOptions = {
+      duration: 620,
+      easing: 'ease-out',
+    };
+
+    if (edge === 'top') {
+      if (header) this.edgeAnimations.push(header.animate(framesFor(7), timing));
+      this.edgeAnimations.push(main.animate(framesFor(5), timing));
+    } else {
+      this.edgeAnimations.push(main.animate(framesFor(-5), timing));
+      if (footer) this.edgeAnimations.push(footer.animate(framesFor(-9), timing));
+    }
+  }
+
+  private playRouteTransition(): void {
+    if (typeof document === 'undefined' || 'startViewTransition' in document) return;
+
+    this.routeEntering.set(false);
+    window.requestAnimationFrame(() => {
+      this.routeEntering.set(true);
+      if (this.routeTimer !== null) window.clearTimeout(this.routeTimer);
+      this.routeTimer = window.setTimeout(() => {
+        this.routeEntering.set(false);
+        this.routeTimer = null;
+      }, 480);
+    });
   }
 
   private refreshSettings(): void {

@@ -1,12 +1,17 @@
-<div class="slider-page">
+<div class="slider-page page-stack">
   <header class="section-header" reveal variant="fade">
     <h2>Slider / Carrusel</h2>
-    <div *hasPermission="'slider.create'">
+    <div class="header-actions" *hasPermission="'slider.create'">
       <app-btn (click)="openCreateModal()">Nuevo ítem</app-btn>
     </div>
   </header>
 
   <div class="table-card" reveal variant="fade">
+      @if (loading()) {
+        <div class="table-loading" role="status" aria-label="Cargando slider">
+          <div class="spinner"></div>
+        </div>
+      }
       <div class="table-scroll">
       <table class="table">
         <thead>
@@ -38,16 +43,18 @@
               <td>{{ item.subtitle }}</td>
               <td><app-badge [variant]="item.isActive ? 'success' : 'neutral'">{{ item.isActive ? 'Activo' : 'Inactivo' }}</app-badge></td>
               <td>
-                <div class="actions">
-                  <button class="icon-btn" (click)="openEditModal(item)" title="Editar ítem" aria-label="Editar ítem">
+                <app-row-menu [label]="'Acciones para ' + (item.title || 'este ítem')">
+                  <button class="row-menu__item" type="button" role="menuitem" (click)="openEditModal(item)">
                     <app-icon name="edit" />
+                    Editar
                   </button>
                   <div *hasPermission="'slider.delete'">
-                    <button class="icon-btn danger" (click)="deleteItem(item.id)" title="Eliminar ítem" aria-label="Eliminar ítem">
+                    <button class="row-menu__item danger" type="button" role="menuitem" (click)="deleteItem(item.id)">
                       <app-icon name="trash" />
+                      Eliminar
                     </button>
                   </div>
-                </div>
+                </app-row-menu>
               </td>
             </tr>
           } @empty {
@@ -59,7 +66,7 @@
   </div>
 </div>
 
-<app-modal [open]="modalOpen" [title]="editingItem ? 'Editar slider' : 'Nuevo slider'" (close)="modalOpen = false">
+<app-modal [open]="modalOpen" [title]="editingItem ? 'Editar slider' : 'Nuevo slider'" (close)="closeModal()">
   <form [formGroup]="form" (ngSubmit)="save()" class="slider-form">
     <app-input formControlName="title" label="Título" placeholder="Título del slide" />
     <app-input formControlName="subtitle" label="Subtítulo" placeholder="Subtítulo" />
@@ -82,8 +89,8 @@
     }
     <app-uploader (filesChange)="onImageSelected($event)" />
     <div class="modal-actions">
-      <app-btn variant="secondary" type="button" (click)="modalOpen = false">Cancelar</app-btn>
-      <app-btn type="submit">{{ editingItem ? 'Guardar' : 'Crear' }}</app-btn>
+      <app-btn variant="secondary" type="button" [disabled]="saving()" (click)="closeModal()">Cancelar</app-btn>
+      <app-btn type="submit" [loading]="saving()" [disabled]="saving()">{{ editingItem ? 'Guardar' : 'Crear' }}</app-btn>
     </div>
   </form>
 </app-modal>
