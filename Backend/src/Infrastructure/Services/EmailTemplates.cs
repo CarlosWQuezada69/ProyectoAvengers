@@ -15,7 +15,8 @@ public static class EmailTemplates
     private const string Muted = "#a7a29a";
     private const string Border = "#2a2a2a";
 
-    public static string PasswordReset(string? firstName, string resetUrl, string businessName)
+    public static string PasswordReset(
+        string? firstName, string resetUrl, string businessName, string? logoUrl = null)
     {
         var greeting = string.IsNullOrWhiteSpace(firstName)
             ? "Hola:"
@@ -58,11 +59,12 @@ public static class EmailTemplates
             preheader: "Restablece tu contraseña. El enlace vence en 1 hora.",
             businessName: brand,
             title: "Recupera tu contraseña",
-            body: body);
+            body: body,
+            logoUrl: logoUrl);
     }
 
     public static string PasswordChanged(
-        string? firstName, DateTime changedAtUtc, string businessName, string? loginUrl)
+        string? firstName, DateTime changedAtUtc, string businessName, string? loginUrl, string? logoUrl = null)
     {
         var greeting = string.IsNullOrWhiteSpace(firstName)
             ? "Hola:"
@@ -111,11 +113,77 @@ public static class EmailTemplates
             preheader: "Tu contraseña fue actualizada correctamente.",
             businessName: brand,
             title: "Tu contraseña fue actualizada",
-            body: body);
+            body: body,
+            logoUrl: logoUrl);
     }
 
-    private static string Shell(string preheader, string businessName, string title, string body)
+    public static string EmailChangeConfirmation(
+        string? firstName, string confirmationUrl, string businessName, string? logoUrl = null)
     {
+        var greeting = string.IsNullOrWhiteSpace(firstName)
+            ? "Hola:"
+            : $"Hola, {WebUtility.HtmlEncode(firstName)}:";
+        var url = WebUtility.HtmlEncode(confirmationUrl);
+        var brand = WebUtility.HtmlEncode(businessName);
+
+        var body = $"""
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:{Cream};">{greeting}</p>
+            <p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:{Muted};">
+              Recibimos una solicitud para cambiar el correo electrónico de tu cuenta en
+              <strong style="color:{Gold};">{brand}</strong>. Pulsa el botón para confirmar la nueva dirección.
+            </p>
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 24px;">
+              <tr>
+                <td align="center" style="border-radius:999px;background:{Gold};background-image:linear-gradient(135deg,{Gold},{GoldDark});">
+                  <a href="{url}" style="display:inline-block;padding:15px 34px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;line-height:1;color:#1a1206;text-decoration:none;border-radius:999px;">
+                    Confirmar nuevo correo
+                  </a>
+                </td>
+              </tr>
+            </table>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+              <tr>
+                <td style="padding:14px 18px;background:#181818;border:1px solid {Border};border-radius:10px;font-size:13px;line-height:1.6;color:{Muted};">
+                  <strong style="color:{Cream};">El enlace vence en 24 horas.</strong>
+                  Si no solicitaste este cambio, ignora este correo: tu dirección actual seguirá igual.
+                </td>
+              </tr>
+            </table>
+            <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:#8f8a82;">
+              Si el botón no funciona, copia y pega este enlace en tu navegador:
+            </p>
+            <p style="margin:0;font-size:12px;line-height:1.5;word-break:break-all;">
+              <a href="{url}" style="color:{Gold};text-decoration:none;">{url}</a>
+            </p>
+            """;
+
+        return Shell(
+            preheader: "Confirma tu nuevo correo electrónico. El enlace vence en 24 horas.",
+            businessName: brand,
+            title: "Confirma tu nuevo correo",
+            body: body,
+            logoUrl: logoUrl);
+    }
+
+    private static string Shell(
+        string preheader, string businessName, string title, string body, string? logoUrl = null)
+    {
+        var brandPlain = WebUtility.HtmlDecode(businessName).Trim();
+        var initial = string.IsNullOrEmpty(brandPlain)
+            ? "J"
+            : brandPlain[..1].ToUpper(CultureInfo.GetCultureInfo("es-DO"));
+        var encodedInitial = WebUtility.HtmlEncode(initial);
+        var logo = string.IsNullOrWhiteSpace(logoUrl) ? null : WebUtility.HtmlEncode(logoUrl);
+        var brandMark = logo is null
+            ? $"""
+              <td style="width:38px;height:38px;border:1px solid {Gold};border-radius:10px;text-align:center;vertical-align:middle;color:{Gold};font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:bold;">{encodedInitial}</td>
+              """
+            : $"""
+              <td style="width:48px;height:48px;text-align:center;vertical-align:middle;">
+                <img src="{logo}" alt="{businessName}" width="48" height="48" style="display:block;width:48px;height:48px;border:0;outline:none;text-decoration:none;object-fit:contain;" />
+              </td>
+              """;
+
         return $"""
             <!DOCTYPE html>
             <html lang="es" xmlns="http://www.w3.org/1999/xhtml">
@@ -138,7 +206,7 @@ public static class EmailTemplates
                         <td style="padding:28px 36px 0;">
                           <table role="presentation" cellpadding="0" cellspacing="0">
                             <tr>
-                              <td style="width:38px;height:38px;border:1px solid {Gold};border-radius:10px;text-align:center;vertical-align:middle;color:{Gold};font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:bold;">A</td>
+                              {brandMark}
                               <td style="padding-left:12px;font-size:12px;font-weight:bold;letter-spacing:2.5px;text-transform:uppercase;color:{Gold};">{businessName}</td>
                             </tr>
                           </table>

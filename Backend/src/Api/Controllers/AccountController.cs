@@ -59,8 +59,9 @@ public class AccountController : ControllerBase
     [EnableRateLimiting("Auth")]
     public async Task<ActionResult> ChangeEmailRequest([FromBody] ChangeEmailRequest request)
     {
+        var apiBaseUrl = $"{Request.Scheme}://{Request.Host}";
         var (success, message, confirmationUrl) =
-            await _accountService.ChangeEmailRequestAsync(_currentUser.GetUserId(), request);
+            await _accountService.ChangeEmailRequestAsync(_currentUser.GetUserId(), request, apiBaseUrl);
 
         if (!success)
             return Conflict(new ProblemDetails

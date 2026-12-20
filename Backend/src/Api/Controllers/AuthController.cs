@@ -68,7 +68,8 @@ public class AuthController : ControllerBase
     [EnableRateLimiting("Auth")]
     public async Task<ActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
     {
-        var (_, _, resetUrl) = await _authService.ForgotPasswordAsync(request.Email, null);
+        var apiBaseUrl = $"{Request.Scheme}://{Request.Host}";
+        var (_, _, resetUrl) = await _authService.ForgotPasswordAsync(request.Email, null, apiBaseUrl);
 
         var message = "Si el correo existe, recibirás instrucciones para recuperar tu contraseña.";
         return resetUrl == null
@@ -80,8 +81,9 @@ public class AuthController : ControllerBase
     [EnableRateLimiting("Auth")]
     public async Task<ActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
     {
+        var apiBaseUrl = $"{Request.Scheme}://{Request.Host}";
         var (success, message, statusCode) =
-            await _authService.ResetPasswordAsync(request.Token, request.NewPassword);
+            await _authService.ResetPasswordAsync(request.Token, request.NewPassword, apiBaseUrl);
 
         if (!success)
             return BadRequest(new ProblemDetails

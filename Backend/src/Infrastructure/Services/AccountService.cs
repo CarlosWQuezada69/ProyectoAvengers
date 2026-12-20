@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using ProyectoAvengers.Application.Interfaces;
 using ProyectoAvengers.Infrastructure.Persistence;
@@ -11,11 +12,13 @@ public class AccountService : IAccountService
 {
     private readonly AppDbContext _context;
     private readonly IEmailSender _emailSender;
+    private readonly IConfiguration _configuration;
 
-    public AccountService(AppDbContext context, IEmailSender emailSender)
+    public AccountService(AppDbContext context, IEmailSender emailSender, IConfiguration configuration)
     {
         _context = context;
         _emailSender = emailSender;
+        _configuration = configuration;
     }
 
     public async Task<ProfileResponse?> GetProfileAsync(Guid? userId, CancellationToken ct = default)
@@ -76,7 +79,7 @@ public class AccountService : IAccountService
     }
 
     public async Task<(bool success, string? message, string? confirmationUrl)> ChangeEmailRequestAsync(
-        Guid? userId, ChangeEmailRequest request, CancellationToken ct = default)
+        Guid? userId, ChangeEmailRequest request, string? apiBaseUrl = null, CancellationToken ct = default)
     {
         if (userId == null) return (false, null, null);
 
@@ -96,8 +99,15 @@ public class AccountService : IAccountService
 
         await _context.SaveChangesAsync(ct);
 
-        await _emailSender.SendAsync(request.NewEmail, "Confirmación de cambio de correo",
-            $"Usa este enlace para confirmar tu nuevo correo: /api/v1/account/change-email/confirm?token={token}");
+        var (businessName, logoUrl) = await SiteBranding.LoadAsync(_context, ct);
+        var publicLogoUrl = SiteBranding.ResolvePublicUrl(logoUrl, apiBaseUrl, _configuration["App:ApiUrl"]);
+        var frontend = (_configuration["App:FrontendUrl"] ?? "http://localhost:4200").TrimEnd('/');
+        var emailConfirmationUrl = $"{frontend}/auth/confirm-email?token={token}";
+
+        await _emailSender.SendAsync(
+            request.NewEmail,
+            $"Confirma tu nuevo correo · {businessName}",
+            EmailTemplates.EmailChangeConfirmation(user.FirstName, emailConfirmationUrl, businessName, publicLogoUrl));
 
         return (true, null, $"/api/v1/account/change-email/confirm?token={token}");
     }

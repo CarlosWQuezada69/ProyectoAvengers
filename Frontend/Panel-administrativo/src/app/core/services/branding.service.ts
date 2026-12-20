@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -6,9 +7,10 @@ import { take } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class BrandingService {
   private http = inject(HttpClient);
+  private document = inject(DOCUMENT);
 
   readonly logoUrl = signal('');
-  readonly businessName = signal('The Avengers Joyeria');
+  readonly businessName = signal('');
 
   constructor() {
     this.refresh();
@@ -19,10 +21,12 @@ export class BrandingService {
       `${environment.apiUrl}/settings/public?t=${Date.now()}`
     ).pipe(take(1)).subscribe({
       next: settings => {
-        this.logoUrl.set(settings['logo_url'] ? this.toAbsolute(settings['logo_url']) : '');
-        if (settings['business_name']?.trim()) {
-          this.businessName.set(settings['business_name'].trim());
-        }
+        const logo = settings['logo_url'] ? this.toAbsolute(settings['logo_url']) : '';
+        const name = settings['business_name']?.trim() ?? '';
+
+        this.logoUrl.set(logo);
+        this.businessName.set(name);
+        this.applyDocumentBranding(logo, name);
       },
       error: () => {
         // Si el API aún no está listo (arranque en frío), reintenta sin dejar
@@ -32,6 +36,27 @@ export class BrandingService {
         }
       },
     });
+  }
+
+  private applyDocumentBranding(logoUrl: string, businessName: string): void {
+    this.document.title = businessName
+      ? `${businessName} · Panel administrativo`
+      : 'Panel administrativo';
+
+    let icon = this.document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
+    if (!icon) {
+      icon = this.document.createElement('link');
+      icon.rel = 'icon';
+      this.document.head.appendChild(icon);
+    }
+
+    if (logoUrl) {
+      icon.setAttribute('href', logoUrl);
+      icon.removeAttribute('type');
+    } else {
+      icon.setAttribute('href', '/favicon.ico');
+      icon.setAttribute('type', 'image/x-icon');
+    }
   }
 
   private toAbsolute(url: string): string {

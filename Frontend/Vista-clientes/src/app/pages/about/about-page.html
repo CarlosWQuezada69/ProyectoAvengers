@@ -68,7 +68,7 @@
             <figure class="about__gallery-item" [class.is-offset]="i % 2 === 1">
               <img
                 [src]="image.url | assetUrl"
-                [alt]="image.altText ?? 'Acerca de The Avengers Joyero'"
+                [alt]="image.altText || (businessName() ? 'Acerca de ' + businessName() : 'Galería')"
                 loading="lazy"
                 decoding="async"
               />
@@ -96,24 +96,28 @@
         </div>
 
         <address class="about__contact-details">
-          <a class="about__contact-link" [href]="'mailto:' + contactEmail()">
-            <span class="about__contact-icon" aria-hidden="true">
-              <app-icon name="mail" size="18"></app-icon>
-            </span>
-            <span class="about__contact-link-copy">
-              <small>Correo</small>
-              <strong>{{ contactEmail() }}</strong>
-            </span>
-          </a>
-          <a class="about__contact-link" [href]="'tel:' + contactPhone()">
-            <span class="about__contact-icon" aria-hidden="true">
-              <app-icon name="phone" size="18"></app-icon>
-            </span>
-            <span class="about__contact-link-copy">
-              <small>Teléfono</small>
-              <strong>{{ contactPhone() }}</strong>
-            </span>
-          </a>
+          @if (contactEmail()) {
+            <a class="about__contact-link" [href]="'mailto:' + contactEmail()">
+              <span class="about__contact-icon" aria-hidden="true">
+                <app-icon name="mail" size="18"></app-icon>
+              </span>
+              <span class="about__contact-link-copy">
+                <small>Correo</small>
+                <strong>{{ contactEmail() }}</strong>
+              </span>
+            </a>
+          }
+          @if (contactPhone()) {
+            <a class="about__contact-link" [href]="'tel:' + contactPhone()">
+              <span class="about__contact-icon" aria-hidden="true">
+                <app-icon name="phone" size="18"></app-icon>
+              </span>
+              <span class="about__contact-link-copy">
+                <small>Teléfono</small>
+                <strong>{{ contactPhone() }}</strong>
+              </span>
+            </a>
+          }
         </address>
       </section>
     }

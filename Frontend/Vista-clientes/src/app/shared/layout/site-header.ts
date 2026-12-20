@@ -52,11 +52,12 @@ export class SiteHeaderComponent {
 
   readonly logoUrl = computed(() => this.catalog.settings()?.logo_url?.trim() || null);
   readonly businessName = computed(
-    () => this.catalog.settings()?.business_name?.trim() || 'THE AVENGERS JOYERIA'
+    () => this.catalog.settings()?.business_name?.trim() || ''
   );
   readonly brandLines = computed(() => {
-    const words = this.businessName().toUpperCase().split(/\s+/).filter(Boolean);
-    if (words.length === 0) return { top: 'THE AVENGERS', bottom: 'JOYERIA' };
+    const name = this.businessName();
+    if (!name) return { top: '', bottom: '' };
+    const words = name.toUpperCase().split(/\s+/).filter(Boolean);
     if (words.length === 1) return { top: words[0], bottom: '' };
     return {
       top: words.slice(0, -1).join(' '),

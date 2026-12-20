@@ -83,6 +83,7 @@ export class SettingsFormComponent implements OnInit {
   protected saving = false;
   protected uploadingLogo = false;
   protected logoUrl = '';
+  private loadedBusinessName = '';
 
   protected form = new FormGroup({
     business_name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -126,7 +127,8 @@ export class SettingsFormComponent implements OnInit {
           this.form.get(key)?.setValue(values.get(key) ?? '');
         }
 
-        this.logoUrl = values.get('logo_url') ?? '';
+        this.logoUrl = this.toAbsolute(values.get('logo_url') ?? '');
+        this.loadedBusinessName = (values.get('business_name') ?? '').trim();
 
         const socials = this.parseSocialLinks(values.get('social_links') ?? '');
         for (const [name, urlKey, quoteKey] of KNOWN_SOCIALS) {
@@ -172,6 +174,23 @@ export class SettingsFormComponent implements OnInit {
 
     const emails = this.collectContacts(this.emails);
     const phones = this.collectContacts(this.phones);
+    const businessName = String(this.form.controls.business_name.value ?? '').trim();
+
+    // Mantiene sincronizado el copyright cuando cambia el nombre del negocio.
+    if (
+      businessName &&
+      this.loadedBusinessName &&
+      businessName !== this.loadedBusinessName &&
+      this.loadedBusinessName.length > 1
+    ) {
+      this.form.controls.copyright_text.setValue(
+        this.replaceBusinessName(
+          this.form.controls.copyright_text.value,
+          this.loadedBusinessName,
+          businessName
+        )
+      );
+    }
 
     const updates = SETTING_KEYS.map(key =>
       this.settingsService.update(key, String(this.form.controls[key].value ?? '').trim())
@@ -190,6 +209,7 @@ export class SettingsFormComponent implements OnInit {
 
     forkJoin(updates).subscribe({
       next: () => {
+        this.loadedBusinessName = businessName;
         this.branding.refresh();
         this.toast.show('Configuración guardada', 'success');
         this.saving = false;
@@ -383,6 +403,11 @@ export class SettingsFormComponent implements OnInit {
       .filter(Boolean)
       .map(part => part.charAt(0).toUpperCase() + part.slice(1))
       .join(' ');
+  }
+
+  private replaceBusinessName(text: string, previous: string, next: string): string {
+    const escaped = previous.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return text.replace(new RegExp(escaped, 'gi'), () => next);
   }
 
   private toAbsolute(url: string): string {

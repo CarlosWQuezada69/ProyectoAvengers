@@ -24,15 +24,21 @@ export class SiteFooterComponent {
   readonly categories = signal<CategoryDto[]>([]);
 
   readonly businessName = computed(
-    () => this.catalog.settings()?.business_name?.trim() || 'THE AVENGERS JOYERIA'
+    () => this.catalog.settings()?.business_name?.trim() || ''
   );
-  readonly contactEmail = computed(() => this.catalog.settings()?.contact_email ?? 'hola@avengersjoyero.com');
-  readonly contactPhone = computed(() => this.catalog.settings()?.contact_phone ?? '+1 809 000 0000');
-  readonly copyright = computed(
-    () =>
-      this.catalog.settings()?.copyright_text?.trim() ||
-      '© 2026 THE AVENGERS JOYERIA. Todos los derechos reservados.'
-  );
+  readonly contactEmail = computed(() => this.catalog.settings()?.contact_email?.trim() || '');
+  readonly contactPhone = computed(() => this.catalog.settings()?.contact_phone?.trim() || '');
+  readonly copyright = computed(() => {
+    const settings = this.catalog.settings();
+    const custom = settings?.copyright_text?.trim();
+    if (custom) return custom;
+
+    const name = this.businessName();
+    const year = new Date().getFullYear();
+    return name
+      ? `© ${year} ${name}. Todos los derechos reservados.`
+      : `© ${year}. Todos los derechos reservados.`;
+  });
   readonly socials = computed<SocialLink[]>(() =>
     parseSocialLinks(this.catalog.settings()?.social_links ?? null)
   );

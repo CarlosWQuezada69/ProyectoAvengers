@@ -73,7 +73,7 @@ export class QuoteDialogComponent {
   readonly showClientExtras = signal(false);
 
   readonly businessName = computed(
-    () => this.catalog.settings()?.business_name?.trim() || 'THE AVENGERS JOYERIA'
+    () => this.catalog.settings()?.business_name?.trim() || ''
   );
 
   readonly issuerDetails = computed(() => {

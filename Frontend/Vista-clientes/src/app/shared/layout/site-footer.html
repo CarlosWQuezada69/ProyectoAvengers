@@ -20,8 +20,12 @@
 
       <div class="site-footer__col">
         <h3>Contacto</h3>
-        <a [href]="'mailto:' + contactEmail()">{{ contactEmail() }}</a>
-        <a [href]="'tel:' + contactPhone()">{{ contactPhone() }}</a>
+        @if (contactEmail()) {
+          <a [href]="'mailto:' + contactEmail()">{{ contactEmail() }}</a>
+        }
+        @if (contactPhone()) {
+          <a [href]="'tel:' + contactPhone()">{{ contactPhone() }}</a>
+        }
 
         @if (socials().length > 0) {
           <div class="site-footer__socials">

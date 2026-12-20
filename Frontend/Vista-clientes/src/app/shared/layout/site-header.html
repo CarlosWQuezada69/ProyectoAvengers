@@ -4,24 +4,26 @@
       class="site-header__logo"
       routerLink="/"
       [class.is-bouncing]="logoBounce()"
-      [attr.aria-label]="businessName() + ' — Inicio'"
+      [attr.aria-label]="(businessName() || 'Inicio') + ' — Inicio'"
       (click)="onLogoClick()"
     >
       @if (logoUrl(); as url) {
         <span class="site-header__logo-mark site-header__logo-image">
-          <img [src]="url | assetUrl" [alt]="businessName()" />
+          <img [src]="url | assetUrl" [alt]="businessName() || 'Logo'" />
         </span>
       } @else {
         <span class="site-header__logo-mark" aria-hidden="true">
           <app-icon name="shield" size="18"></app-icon>
         </span>
       }
-      <span class="site-header__logo-text" aria-hidden="true">
-        <span class="site-header__logo-line site-header__logo-line--top">{{ brandLines().top }}</span>
-        @if (brandLines().bottom) {
-          <span class="site-header__logo-line site-header__logo-line--bottom">{{ brandLines().bottom }}</span>
-        }
-      </span>
+      @if (brandLines().top) {
+        <span class="site-header__logo-text" aria-hidden="true">
+          <span class="site-header__logo-line site-header__logo-line--top">{{ brandLines().top }}</span>
+          @if (brandLines().bottom) {
+            <span class="site-header__logo-line site-header__logo-line--bottom">{{ brandLines().bottom }}</span>
+          }
+        </span>
+      }
     </a>
 
     <!-- Navegación de escritorio -->

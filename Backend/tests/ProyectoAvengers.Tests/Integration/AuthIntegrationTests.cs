@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +37,24 @@ public class AuthIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         {
             throw new Xunit.Sdk.XunitException($"Seeding user failed: {ex.GetType().Name}: {ex.Message}");
         }
+    }
+
+    private async Task SeedSettingAsync(string key, string value)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var existing = await context.SiteSettings.FirstOrDefaultAsync(s => s.Key == key);
+        if (existing == null)
+        {
+            context.SiteSettings.Add(new ProyectoAvengers.Domain.Entities.SiteSetting(key, value, null));
+        }
+        else
+        {
+            existing.UpdateValue(value, null);
+        }
+
+        await context.SaveChangesAsync();
     }
 
     [Fact]
@@ -138,6 +156,8 @@ public class AuthIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         const string oldPassword = "OldPassword123!";
         const string newPassword = "NewPassword123!";
         await SeedUserAsync(email, oldPassword);
+        await SeedSettingAsync("business_name", "Joyeria Prueba");
+        await SeedSettingAsync("logo_url", "/uploads/logo/test.png");
 
         var emails = _factory.Services.GetRequiredService<TestEmailStore>();
 
@@ -150,7 +170,8 @@ public class AuthIntegrationTests : IClassFixture<CustomWebApplicationFactory>
             m.To == email &&
             m.Subject.Contains("Recupera") &&
             m.Body.Contains("<!DOCTYPE html>") &&
-            m.Body.Contains("The Avengers") &&
+            m.Body.Contains("Joyeria Prueba") &&
+            m.Body.Contains("src=\"http://localhost/uploads/logo/test.png\"") &&
             m.Body.Contains(token));
 
         var reset = await _client.PostAsJsonAsync("/api/v1/auth/reset-password", new
@@ -164,7 +185,8 @@ public class AuthIntegrationTests : IClassFixture<CustomWebApplicationFactory>
             m.To == email &&
             m.Subject.Contains("actualizada") &&
             m.Body.Contains("<!DOCTYPE html>") &&
-            m.Body.Contains("The Avengers"));
+            m.Body.Contains("Joyeria Prueba") &&
+            m.Body.Contains("src=\"http://localhost/uploads/logo/test.png\""));
 
         var oldLogin = await _client.PostAsJsonAsync("/api/v1/auth/login", new { email, password = oldPassword });
         Assert.Equal(HttpStatusCode.Unauthorized, oldLogin.StatusCode);

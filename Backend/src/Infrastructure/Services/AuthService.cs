@@ -142,7 +142,7 @@ public class AuthService : IAuthService
     }
 
     public async Task<(bool success, string? message, string? resetUrl)> ForgotPasswordAsync(
-        string email, string? frontendUrl, CancellationToken ct = default)
+        string email, string? frontendUrl, string? apiBaseUrl = null, CancellationToken ct = default)
     {
         var normalizedEmail = email.ToLowerInvariant().Trim();
 
@@ -171,18 +171,19 @@ public class AuthService : IAuthService
 
         var frontend = (frontendUrl ?? _configuration["App:FrontendUrl"] ?? "http://localhost:4200").TrimEnd('/');
         var resetUrl = $"{frontend}/auth/reset-password?token={token}";
-        var businessName = await GetBusinessNameAsync(ct);
+        var (businessName, logoUrl) = await SiteBranding.LoadAsync(_context, ct);
+        var publicLogoUrl = SiteBranding.ResolvePublicUrl(logoUrl, apiBaseUrl, _configuration["App:ApiUrl"]);
 
         await _emailSender.SendAsync(
             user.Email,
             $"Recupera tu contraseña · {businessName}",
-            EmailTemplates.PasswordReset(user.FirstName, resetUrl, businessName));
+            EmailTemplates.PasswordReset(user.FirstName, resetUrl, businessName, publicLogoUrl));
 
         return (true, null, _environment.IsDevelopment() ? resetUrl : null);
     }
 
     public async Task<(bool success, string? message, int? statusCode)> ResetPasswordAsync(
-        string token, string newPassword, CancellationToken ct = default)
+        string token, string newPassword, string? apiBaseUrl = null, CancellationToken ct = default)
     {
         var resetToken = await _context.PasswordResetTokens
             .AsTracking()
@@ -196,7 +197,8 @@ public class AuthService : IAuthService
         resetToken.User.ChangePassword(BCrypt.Net.BCrypt.HashPassword(newPassword));
         await _context.SaveChangesAsync(ct);
 
-        var businessName = await GetBusinessNameAsync(ct);
+        var (businessName, logoUrl) = await SiteBranding.LoadAsync(_context, ct);
+        var publicLogoUrl = SiteBranding.ResolvePublicUrl(logoUrl, apiBaseUrl, _configuration["App:ApiUrl"]);
         var frontend = (_configuration["App:FrontendUrl"] ?? "http://localhost:4200").TrimEnd('/');
 
         await _emailSender.SendAsync(
@@ -206,19 +208,10 @@ public class AuthService : IAuthService
                 resetToken.User.FirstName,
                 DateTime.UtcNow,
                 businessName,
-                $"{frontend}/auth/login"));
+                $"{frontend}/auth/login",
+                publicLogoUrl));
 
         return (true, null, null);
-    }
-
-    private async Task<string> GetBusinessNameAsync(CancellationToken ct)
-    {
-        var name = await _context.SiteSettings
-            .Where(s => s.Key == "business_name")
-            .Select(s => s.Value)
-            .FirstOrDefaultAsync(ct);
-
-        return string.IsNullOrWhiteSpace(name) ? "The Avengers Joyeria" : name!;
     }
 
     public async Task<LoginResponse?> GetMeAsync(Guid? userId, CancellationToken ct = default)

@@ -40,7 +40,7 @@
                 <span class="form-label">Logo de la empresa</span>
                 <app-uploader [compact]="true" (filesChange)="onLogoUpload($event)" />
                 <p class="form-hint">
-                  PNG o SVG con fondo transparente · máximo 5 MB. Aparece en el panel, la tienda y los correos.
+                  PNG, JPG o WebP con fondo transparente · máximo 2 MB. Aparece en el panel, la tienda, los correos y la cotización.
                 </p>
               </div>
             </div>
@@ -48,7 +48,7 @@
             <app-input
               formControlName="business_name"
               label="Nombre del negocio"
-              placeholder="Ej. The Avengers Joyeria"
+              placeholder="Ej. Mi Joyería"
               hint="Se muestra en el panel, la tienda, la cotización y los correos."
               autocomplete="organization"
               [required]="true"
@@ -78,7 +78,7 @@
                 <app-input
                   formControlName="copyright_text"
                   label="Texto de copyright"
-                  placeholder="© 2026 The Avengers Joyeria. Todos los derechos reservados."
+                  placeholder="© 2026 Mi Joyería. Todos los derechos reservados."
                   hint="Se muestra en el pie de la tienda."
                 />
               </div>

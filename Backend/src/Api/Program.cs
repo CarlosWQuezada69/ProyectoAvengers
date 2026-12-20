@@ -27,7 +27,7 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Proyecto Avengers API",
+        Title = "API",
         Version = "v1",
         Description = "API del catálogo de productos con panel de administración."
     });
