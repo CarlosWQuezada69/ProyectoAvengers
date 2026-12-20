@@ -201,6 +201,21 @@
 **Verificación**
 - `npm run build` OK en tienda y panel; backend compila y 30/30 tests en verde; datos de prueba de Ajustes restaurados en la BD.
 
+### 2026-12-20 — Auditoría de seguridad, nota ISO pendiente y simetría en cotización y Acerca de
+
+**Documentación y auditoría**
+- Se agregó el informe [`AUDITORIA-2026-12-20.md`](AUDITORIA-2026-12-20.md) con hallazgos críticos, altos, medios y bajos, evidencia `archivo:línea`, remediación, matriz de cumplimiento y hoja de ruta.
+- Se documentó en `README.md` la nota **«Antes de la implementación de las ISO»** con las normas que se implementarán: ISO/IEC 27001:2022, 27002:2022, 27034, 27040, 27017, 27018 y 27701.
+
+**Tienda (Vista-clientes)**
+- Diálogo de cotización: la columna **Importe** usa `minmax(136px, auto)` en `.quote-items__head` y `.quote-item`, por lo que encabezados y filas comparten columnas alineadas y montos como `RD$19,500.00` ya no se superponen con **ITBIS**.
+- Diálogo de cotización: se reserva el ancho del scrollbar y se compensa el padding del cuerpo para alinear la tabla y el resumen con la cabecera y las acciones; los botones **Cancelar / Enviar por WhatsApp / Descargar PDF** tienen el mismo ancho en escritorio y ancho completo en móvil.
+- Página **Acerca de**: se eliminó el texto estático no editable «Desde la Tierra, para héroes.» y se ajustó el hero a una sola columna, conservando los datos dinámicos de Ajustes y de la API.
+- Sin cambios en el cálculo de ITBIS ni en el formato del PDF.
+
+**Verificación**
+- `npm run build` OK en la tienda; alineación del diálogo y hero verificadas en navegador a 1536 px.
+
 ## Frontend (Angular) — Prioridades
 
 ### Alta

@@ -18,9 +18,9 @@
 
 .about__hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-  gap: clamp(20px, 4vw, 56px);
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
 }
 
 .about__hero-copy {
@@ -55,28 +55,6 @@
   margin-top: 22px;
   border-radius: 2px;
   background: var(--grad-gold);
-}
-
-.about__hero-quote {
-  position: relative;
-  margin: 0 0 4px;
-  padding-left: 20px;
-  border-left: 1px solid rgba(var(--color-gold-rgb), 0.4);
-  color: var(--color-text-muted);
-  font-family: var(--font-editorial);
-  font-size: clamp(17px, 1.9vw, 22px);
-  font-style: italic;
-  line-height: 1.3;
-  letter-spacing: 0.2px;
-}
-
-.about__hero-quote-mark {
-  color: var(--color-gold);
-  font-family: var(--font-editorial);
-  font-size: 1.15em;
-  font-style: normal;
-  line-height: 0;
-  vertical-align: -0.12em;
 }
 
 /* =========================================================
@@ -367,10 +345,6 @@
     max-width: 18ch;
   }
 
-  .about__hero-quote {
-    max-width: 26ch;
-  }
-
   .about__editorial,
   .about__skeleton {
     grid-template-columns: minmax(0, 1fr);
@@ -396,10 +370,6 @@
 @media (max-width: 640px) {
   .about__hero {
     padding-top: 26px;
-  }
-
-  .about__hero-quote {
-    font-size: 16px;
   }
 
   .about__gallery {

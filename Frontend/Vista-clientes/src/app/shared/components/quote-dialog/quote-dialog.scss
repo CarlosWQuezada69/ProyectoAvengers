@@ -12,6 +12,7 @@
 }
 
 .quote-dialog {
+  --quote-scrollbar: 10px;
   position: fixed;
   z-index: 95;
   top: 50%;
@@ -91,10 +92,29 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 22px 20px;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  /* Compensa el gutter del scrollbar para alinear el contenido con cabecera y acciones. */
+  padding: 16px calc(22px - var(--quote-scrollbar)) 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.quote-dialog__body::-webkit-scrollbar {
+  width: var(--quote-scrollbar);
+}
+
+.quote-dialog__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.quote-dialog__body::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  background-clip: padding-box;
 }
 
 .quote-section {
@@ -412,7 +432,7 @@
 .quote-items__head,
 .quote-item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 76px 84px 102px;
+  grid-template-columns: minmax(0, 1fr) 76px 84px minmax(136px, auto);
   gap: 8px;
   align-items: center;
 }
@@ -592,6 +612,8 @@
 }
 
 .quote-dialog__buttons .btn {
+  flex: 1 1 0;
+  justify-content: center;
   min-height: 48px;
 }
 
@@ -705,7 +727,7 @@
   }
 
   .quote-dialog__body {
-    padding: 14px 14px 18px;
+    padding: 14px calc(14px - var(--quote-scrollbar)) 18px 14px;
     gap: 18px;
   }
 
@@ -782,6 +804,7 @@
   }
 
   .quote-dialog__buttons .btn {
+    flex: 0 0 auto;
     width: 100%;
     min-height: 48px;
   }

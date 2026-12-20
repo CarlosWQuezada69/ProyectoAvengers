@@ -87,3 +87,17 @@ Acceso admin: `admin@example.com` / `Admin123!`
 - La API lee `JWT_SECRET` de variable de entorno o User Secrets (mínimo 32 caracteres), no está en `appsettings.json`.
 - El CHANGELOG mantiene el historial de sesiones por fecha.
 - Detalles técnicos del backend en [`Backend/README.md`](Backend/README.md).
+
+## Nota: implementación pendiente de normas ISO/IEC
+
+> **Antes de la implementación de las ISO**, se deja constancia de la auditoría inicial en [`AUDITORIA-2026-12-20.md`](AUDITORIA-2026-12-20.md). Las normas que se van a implementar son:
+>
+> - **ISO/IEC 27001:2022** — Sistema de Gestión de Seguridad de la Información (SGSI): alcance, políticas, evaluación de riesgos, declaración de aplicabilidad, auditoría interna y mejora continua.
+> - **ISO/IEC 27002:2022** — Controles y guía de buenas prácticas de seguridad de la información.
+> - **ISO/IEC 27034** — Seguridad en aplicaciones: requisitos, controles por capa, verificación y ciclo de vida seguro.
+> - **ISO/IEC 27040** — Seguridad del almacenamiento: clasificación, cifrado, gestión de claves, retención y borrado seguro.
+> - **ISO/IEC 27017** — Controles de seguridad para servicios en la nube.
+> - **ISO/IEC 27018** — Protección de la información de identificación personal (PII) en nubes públicas.
+> - **ISO/IEC 27701** — Sistema de gestión de privacidad de la información (PIMS): bases legales, derechos de titulares y tratamiento de PII.
+>
+> La implementación se realizará de forma priorizada según la hoja de ruta del informe de auditoría.
