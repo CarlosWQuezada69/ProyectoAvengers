@@ -108,9 +108,9 @@ export class ProductDetailPageComponent {
         this.mobileBar.show(
           this.mobileBarOwner,
           {
-            added: this.added(),
-            inStock: this.inStock(),
-            whatsappHref: this.whatsappHref()
+            added: this.added,
+            inStock: this.inStock,
+            whatsappHref: this.whatsappHref
           },
           this.handleMobileAdd
         );

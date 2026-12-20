@@ -1,9 +1,9 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, Signal, signal } from '@angular/core';
 
 export interface ProductActionBarState {
-  added: boolean;
-  inStock: boolean;
-  whatsappHref: string | null;
+  added: Signal<boolean>;
+  inStock: Signal<boolean>;
+  whatsappHref: Signal<string | null>;
 }
 
 /**

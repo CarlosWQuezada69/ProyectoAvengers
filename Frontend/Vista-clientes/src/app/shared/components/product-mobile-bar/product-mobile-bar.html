@@ -3,16 +3,16 @@
     <div class="detail__mobile-bar-inner">
       <button
         class="btn btn-gold detail__cta"
-        [class.is-added]="state.added"
+        [class.is-added]="state.added()"
         type="button"
-        [disabled]="!state.inStock"
+        [disabled]="!state.inStock()"
         (click)="bar.addToCart()"
       >
-        <app-icon [name]="state.added ? 'check' : 'cart'" size="17"></app-icon>
-        {{ state.added ? 'Agregado ✓' : state.inStock ? 'Agregar a cotización' : 'Agotado por ahora' }}
+        <app-icon [name]="state.added() ? 'check' : 'cart'" size="17"></app-icon>
+        {{ state.added() ? 'Agregado ✓' : state.inStock() ? 'Agregar a cotización' : 'Agotado por ahora' }}
       </button>
 
-      @if (state.whatsappHref; as wa) {
+      @if (state.whatsappHref(); as wa) {
         <a class="btn btn-outline detail__whatsapp" [href]="wa" target="_blank" rel="noopener">
           <app-icon name="whatsapp" size="17"></app-icon>
           Cotizar por WhatsApp
