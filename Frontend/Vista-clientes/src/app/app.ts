@@ -1,5 +1,5 @@
 import { Component, DestroyRef, HostListener, inject, signal } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 
@@ -56,6 +56,20 @@ export class App {
     // Precarga la configuración pública del sitio (branding, contacto, copyright) y aplica SEO
     this.refreshSettings();
 
+    // Desactiva el scroll suave durante la navegación para que la restauración
+    // de posición del router (arriba o posición previa) sea inmediata y la
+    // galería del producto no quede recortada mientras la página se desplaza.
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationStart => event instanceof NavigationStart),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        if (typeof document !== 'undefined') {
+          document.documentElement.classList.add('route-scroll-reset');
+        }
+      });
+
     // Re-sincroniza en cada navegación para reflejar cambios hechos en el panel admin
     this.router.events
       .pipe(
@@ -65,6 +79,13 @@ export class App {
       .subscribe((event) => {
         this.refreshSettings();
         this.sendPageView(event.url);
+        if (typeof document !== 'undefined') {
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+              document.documentElement.classList.remove('route-scroll-reset');
+            });
+          });
+        }
         // La navegación restaura el scroll arriba; no debe disparar el rebote de borde.
         this.suppressEdgeBounceUntil = performance.now() + 320;
         window.setTimeout(() => this.resetScrollBaseline(), 0);

@@ -109,6 +109,10 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+html.route-scroll-reset {
+  scroll-behavior: auto;
+}
+
 body {
   margin: 0;
   background:

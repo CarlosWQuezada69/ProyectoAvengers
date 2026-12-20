@@ -211,10 +211,11 @@
 - Diálogo de cotización: la columna **Importe** usa `minmax(136px, auto)` en `.quote-items__head` y `.quote-item`, por lo que encabezados y filas comparten columnas alineadas y montos como `RD$19,500.00` ya no se superponen con **ITBIS**.
 - Diálogo de cotización: se reserva el ancho del scrollbar y se compensa el padding del cuerpo para alinear la tabla y el resumen con la cabecera y las acciones; los botones **Cancelar / Enviar por WhatsApp / Descargar PDF** tienen el mismo ancho en escritorio y ancho completo en móvil.
 - Página **Acerca de**: se eliminó el texto estático no editable «Desde la Tierra, para héroes.» y se ajustó el hero a una sola columna, conservando los datos dinámicos de Ajustes y de la API.
+- Navegación móvil: al entrar a un producto desde el catálogo desplazado, la página ahora restaura el scroll al inicio de forma inmediata; antes el desplazamiento suave global dejaba la galería recortada y el icono de la imagen fuera del área visible.
 - Sin cambios en el cálculo de ITBIS ni en el formato del PDF.
 
 **Verificación**
-- `npm run build` OK en la tienda; alineación del diálogo y hero verificadas en navegador a 1536 px.
+- `npm run build` OK en la tienda; alineación del diálogo, hero y apertura de ficha de producto desde el catálogo verificadas en navegador a 1536 px y 375 px.
 
 ## Frontend (Angular) — Prioridades
 
