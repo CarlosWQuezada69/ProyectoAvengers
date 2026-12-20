@@ -9,6 +9,7 @@ import { SeoService } from './core/services/seo.service';
 import { SiteHeaderComponent } from './shared/layout/site-header';
 import { SiteFooterComponent } from './shared/layout/site-footer';
 import { CartDrawerComponent } from './shared/layout/cart-drawer';
+import { ProductMobileBarComponent } from './shared/components/product-mobile-bar/product-mobile-bar';
 import { QuoteDialogComponent } from './shared/components/quote-dialog/quote-dialog';
 import { WhatsAppFloatComponent } from './shared/components/whatsapp-float/whatsapp-float';
 import { AccessibilityPanelComponent } from './shared/components/accessibility-panel/accessibility-panel';
@@ -19,6 +20,7 @@ import { AccessibilityPanelComponent } from './shared/components/accessibility-p
     RouterOutlet,
     SiteHeaderComponent,
     SiteFooterComponent,
+    ProductMobileBarComponent,
     CartDrawerComponent,
     QuoteDialogComponent,
     WhatsAppFloatComponent,

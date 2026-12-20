@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { CatalogService } from '../../core/services/catalog.service';
 import { CartService } from '../../core/services/cart.service';
+import { ProductActionBarService } from '../../core/services/product-action-bar.service';
 import { ProductDto, ProductListDto } from '../../core/models/product';
 import { IconComponent } from '../../shared/icon/icon';
 import { ProductImageFallbackComponent } from '../../shared/components/product-image-fallback/product-image-fallback';
@@ -26,8 +27,11 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
 export class ProductDetailPageComponent {
   private readonly catalog = inject(CatalogService);
   private readonly cart = inject(CartService);
+  private readonly mobileBar = inject(ProductActionBarService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly mobileBarOwner = Symbol('product-detail-mobile-bar');
+  private readonly handleMobileAdd = (): void => this.addToCart();
   private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly product = signal<ProductDto | null>(null);
@@ -99,8 +103,25 @@ export class ProductDetailPageComponent {
   }));
 
   constructor() {
+    effect(() => {
+      if (this.product()) {
+        this.mobileBar.show(
+          this.mobileBarOwner,
+          {
+            added: this.added(),
+            inStock: this.inStock(),
+            whatsappHref: this.whatsappHref()
+          },
+          this.handleMobileAdd
+        );
+      } else {
+        this.mobileBar.hide(this.mobileBarOwner);
+      }
+    });
+
     this.destroyRef.onDestroy(() => {
       if (this.feedbackTimer) clearTimeout(this.feedbackTimer);
+      this.mobileBar.hide(this.mobileBarOwner);
     });
 
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {

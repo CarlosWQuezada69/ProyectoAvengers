@@ -240,29 +240,6 @@
         </section>
       </div>
     </div>
-
-    <!-- Barra de acciones fija en móvil/tablet -->
-    <div class="detail__mobile-bar">
-      <div class="detail__mobile-bar-inner">
-        <button
-          class="btn btn-gold detail__cta"
-          [class.is-added]="added()"
-          type="button"
-          [disabled]="!inStock()"
-          (click)="addToCart()"
-        >
-          <app-icon [name]="added() ? 'check' : 'cart'" size="17"></app-icon>
-          {{ added() ? 'Agregado ✓' : inStock() ? 'Agregar a cotización' : 'Agotado por ahora' }}
-        </button>
-
-        @if (whatsappHref(); as wa) {
-          <a class="btn btn-outline detail__whatsapp" [href]="wa" target="_blank" rel="noopener">
-            <app-icon name="whatsapp" size="17"></app-icon>
-            Cotizar por WhatsApp
-          </a>
-        }
-      </div>
-    </div>
   </div>
 } @else {
   <div class="empty-state" reveal variant="fade">
