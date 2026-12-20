@@ -90,6 +90,8 @@ public class CreateProductRequestValidator : AbstractValidator<CreateProductRequ
             .Matches(Constants.SlugPattern);
         RuleFor(x => x.Price).GreaterThan(0);
         RuleFor(x => x.Stock).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.TaxRate).Must(rate => rate is 0m or 0.16m or 0.18m)
+            .WithMessage("El ITBIS debe ser 18%, 16% o exento.");
     }
 }
 
@@ -103,6 +105,8 @@ public class UpdateProductRequestValidator : AbstractValidator<UpdateProductRequ
             .Matches(Constants.SlugPattern);
         RuleFor(x => x.Price).GreaterThan(0);
         RuleFor(x => x.Stock).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.TaxRate).Must(rate => rate is 0m or 0.16m or 0.18m)
+            .WithMessage("El ITBIS debe ser 18%, 16% o exento.");
     }
 }
 

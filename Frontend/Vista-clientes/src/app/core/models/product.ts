@@ -9,6 +9,7 @@ export interface ProductListDto {
   categoryName: string | null;
   isActive: boolean;
   isFeatured: boolean;
+  taxRate: number;
   primaryImageUrl: string | null;
   createdAt: string;
 }
@@ -46,6 +47,7 @@ export interface ProductDto {
   showSecureShipping: boolean;
   showLimitedEdition: boolean;
   showNobleMaterials: boolean;
+  taxRate: number;
   createdAt: string;
   updatedAt: string | null;
   images: ProductImageDto[];

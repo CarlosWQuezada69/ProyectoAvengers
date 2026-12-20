@@ -101,7 +101,7 @@
                   <span class="detail__price-compare">{{ compare }}</span>
                 }
               </div>
-              <p class="detail__price-note">Precio final · ITBIS incluido</p>
+              <p class="detail__price-note">Precio final · {{ taxNote() }}</p>
             </div>
 
             @if (product.description) {
@@ -177,7 +177,7 @@
               }
               <div class="detail__fact">
                 <dt>Impuestos</dt>
-                <dd>ITBIS incluido</dd>
+                <dd>{{ taxNote() }}</dd>
               </div>
               <div class="detail__fact">
                 <dt>Disponibilidad</dt>

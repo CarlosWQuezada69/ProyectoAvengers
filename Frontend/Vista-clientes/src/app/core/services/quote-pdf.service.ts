@@ -3,7 +3,7 @@ import type { jsPDF } from 'jspdf';
 import type { UserOptions } from 'jspdf-autotable';
 
 import { QuoteCurrency, QuoteOptions } from '../models/quote';
-import { computeQuoteTotals } from '../utils/quote-calc';
+import { computeQuoteTotals, resolveTaxRate } from '../utils/quote-calc';
 import { amountInWords, formatMoney, formatQuoteDate } from '../utils/quote-format';
 import { parseSocialLinks } from '../utils/social';
 import { parseContactList, quoteContacts } from '../utils/contacts';
@@ -325,6 +325,7 @@ export class QuotePdfService {
 
     const body = options.lines.map((line, index) => {
       const computed = totals.lines[index];
+      const taxRate = resolveTaxRate(line.product);
       const description = line.product.categoryName
         ? `${clean(line.product.name)}\n${clean(line.product.categoryName)}`
         : clean(line.product.name);
@@ -336,7 +337,7 @@ export class QuotePdfService {
         'UND',
         money(computed.unitPrice),
         `${line.discountPercent || 0}%`,
-        line.taxRate > 0 ? `${Math.round(line.taxRate * 100)}%` : 'Exento',
+        taxRate > 0 ? `${Math.round(taxRate * 100)}%` : 'Exento',
         money(computed.total)
       ];
     });

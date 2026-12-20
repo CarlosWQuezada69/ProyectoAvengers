@@ -8,6 +8,16 @@ import {
 
 export const DEFAULT_TAX_RATE = 0.18;
 
+/** Toma el ITBIS de la ficha del producto; carritos antiguos sin el campo usan 18 %. */
+export function resolveTaxRate(product: { taxRate?: number | null } | null | undefined): number {
+  const rate = product?.taxRate;
+  return rate === 0 || rate === 0.16 || rate === 0.18 ? rate : DEFAULT_TAX_RATE;
+}
+
+export function formatTaxRate(rate: number): string {
+  return rate > 0 ? `${Math.round(rate * 100)}%` : 'Exento';
+}
+
 function round2(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
@@ -33,7 +43,7 @@ export function computeQuoteTotals(
 
   for (const line of lines) {
     const taxIncluded = customerType === 'final';
-    const rate = Math.max(0, line.taxRate || 0);
+    const rate = resolveTaxRate(line.product);
     const unitPrice = round2(convertPrice(line.product.price, currency, exchangeRate));
     const gross = round2(unitPrice * line.quantity);
     const discount = round2(gross * (Math.min(Math.max(line.discountPercent || 0, 0), 100) / 100));

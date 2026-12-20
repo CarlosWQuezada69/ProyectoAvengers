@@ -224,6 +224,16 @@
               suffix="u."
               hint="Cantidad de unidades en inventario."
             />
+            <app-select
+              formControlName="taxRate"
+              label="ITBIS"
+              hint="Se aplica automáticamente en la cotización del cliente."
+              [options]="([
+                { value: '0.18', label: '18%' },
+                { value: '0.16', label: '16%' },
+                { value: '0', label: 'Exento' }
+              ])"
+            />
           </div>
         </section>
 

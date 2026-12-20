@@ -13,6 +13,7 @@ export interface Product {
   showSecureShipping: boolean;
   showLimitedEdition: boolean;
   showNobleMaterials: boolean;
+  taxRate: number;
   categoryName?: string;
   primaryImageUrl?: string;
   images: ProductImage[];

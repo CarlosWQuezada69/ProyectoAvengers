@@ -9,6 +9,5 @@ export interface NavLink {
 export const NAV_LINKS: NavLink[] = [
   { label: 'Inicio', href: '/' },
   { label: 'Productos', href: '/productos' },
-  { label: 'Acerca de', href: '/acerca' },
-  { label: 'Contacto', href: '/', fragment: 'contacto' }
+  { label: 'Acerca de', href: '/acerca' }
 ];

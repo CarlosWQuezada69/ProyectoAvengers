@@ -260,8 +260,8 @@
           <div class="quote-section__head">
             <h3>Artículos</h3>
             <span>
-              {{ taxIncluded() ? 'Precios con ITBIS incluido' : 'Precios sin ITBIS' }} · ajusta
-              descuento e ITBIS por producto
+              {{ taxIncluded() ? 'Precios con ITBIS incluido' : 'Precios sin ITBIS' }} · el ITBIS
+              sale de la ficha de cada producto; ajusta solo el descuento
             </span>
           </div>
 
@@ -296,17 +296,10 @@
                   />
                 </label>
 
-                <label class="quote-item__field">
+                <div class="quote-item__field quote-item__tax">
                   <span>ITBIS</span>
-                  <select
-                    [value]="item.setting.taxRate"
-                    (change)="setTaxRate(i, $any($event.target).value)"
-                  >
-                    <option value="0.18">18%</option>
-                    <option value="0.16">16%</option>
-                    <option value="0">Exento</option>
-                  </select>
-                </label>
+                  <strong>{{ taxRateLabel(item.taxRate) }}</strong>
+                </div>
 
                 <div class="quote-item__total">
                   <span>Importe</span>

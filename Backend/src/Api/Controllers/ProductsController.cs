@@ -90,6 +90,7 @@ public class ProductsController : ControllerBase
                 CategoryName = p.Category != null ? p.Category.Name : null,
                 IsActive = p.IsActive,
                 IsFeatured = p.IsFeatured,
+                TaxRate = p.TaxRate,
                 PrimaryImageUrl = p.ProductImages
                     .OrderByDescending(i => i.IsPrimary)
                     .ThenBy(i => i.DisplayOrder)
@@ -127,6 +128,7 @@ public class ProductsController : ControllerBase
                 Stock = p.Stock,
                 CategoryName = p.Category != null ? p.Category.Name : null,
                 IsFeatured = p.IsFeatured,
+                TaxRate = p.TaxRate,
                 PrimaryImageUrl = p.ProductImages
                     .OrderByDescending(i => i.IsPrimary)
                     .ThenBy(i => i.DisplayOrder)
@@ -190,6 +192,7 @@ public class ProductsController : ControllerBase
             ShowSecureShipping = product.ShowSecureShipping,
             ShowLimitedEdition = product.ShowLimitedEdition,
             ShowNobleMaterials = product.ShowNobleMaterials,
+            TaxRate = product.TaxRate,
             CreatedAt = product.CreatedAt,
             UpdatedAt = product.UpdatedAt,
             Images = product.ProductImages.Select(i => new ProductImageDto

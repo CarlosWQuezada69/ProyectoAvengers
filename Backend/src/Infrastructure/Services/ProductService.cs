@@ -97,7 +97,8 @@ public class ProductService : IProductService
             _currentUser.GetUserId(),
             request.ShowSecureShipping,
             request.ShowLimitedEdition,
-            request.ShowNobleMaterials
+            request.ShowNobleMaterials,
+            request.TaxRate
         );
 
         _context.Products.Add(product);
@@ -135,7 +136,8 @@ public class ProductService : IProductService
             clientVersion,
             request.ShowSecureShipping,
             request.ShowLimitedEdition,
-            request.ShowNobleMaterials
+            request.ShowNobleMaterials,
+            request.TaxRate
         );
 
         await _context.SaveChangesAsync();

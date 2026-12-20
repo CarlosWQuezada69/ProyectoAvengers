@@ -8,6 +8,7 @@ import { ProductDto, ProductListDto } from '../../core/models/product';
 import { IconComponent } from '../../shared/icon/icon';
 import { ProductImageFallbackComponent } from '../../shared/components/product-image-fallback/product-image-fallback';
 import { formatPrice } from '../../core/utils/format';
+import { formatTaxRate, resolveTaxRate } from '../../core/utils/quote-calc';
 import {
   buildWhatsAppLink,
   resolveWhatsAppNumber
@@ -63,6 +64,11 @@ export class ProductDetailPageComponent {
     return 'in';
   });
   readonly maxQuantity = computed(() => Math.max(this.product()?.stock ?? 1, 1));
+  readonly taxRate = computed(() => resolveTaxRate(this.product()));
+  readonly taxLabel = computed(() => formatTaxRate(this.taxRate()));
+  readonly taxNote = computed(() =>
+    this.taxRate() > 0 ? `ITBIS incluido (${this.taxLabel()})` : 'Exento de ITBIS'
+  );
   readonly transitionName = computed(() => {
     const slug = this.product()?.slug ?? '';
     return `product-img-${slug.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
@@ -139,6 +145,7 @@ export class ProductDetailPageComponent {
         categoryName: product.categoryName,
         isActive: product.isActive,
         isFeatured: product.isFeatured,
+        taxRate: resolveTaxRate(product),
         primaryImageUrl: product.images.find((i) => i.isPrimary)?.url ?? product.images[0]?.url ?? null,
         createdAt: product.createdAt
       } satisfies ProductListDto,

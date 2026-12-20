@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { ProductListDto } from '../../../core/models/product';
 import { formatDiscountPercent, formatPrice } from '../../../core/utils/format';
+import { formatTaxRate, resolveTaxRate } from '../../../core/utils/quote-calc';
 import { IconComponent } from '../../icon/icon';
 import { ProductImageFallbackComponent } from '../product-image-fallback/product-image-fallback';
 
@@ -50,6 +51,10 @@ export class ProductCardComponent {
     if (this.outOfStock()) return 'Agotado';
     if (this.lowStock()) return 'Pocas unidades';
     return 'En stock';
+  });
+  readonly taxNote = computed(() => {
+    const rate = resolveTaxRate(this.product());
+    return rate > 0 ? `ITBIS incluido (${formatTaxRate(rate)})` : 'Exento de ITBIS';
   });
   readonly transitionName = computed(() => {
     const slug = this.product().slug.replace(/[^a-zA-Z0-9_-]/g, '-');

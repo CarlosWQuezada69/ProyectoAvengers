@@ -5,7 +5,6 @@ export type QuoteCustomerType = 'final' | 'business';
 
 export interface QuoteLineSetting {
   discountPercent: number;
-  taxRate: number;
 }
 
 export interface QuoteLine extends QuoteLineSetting {

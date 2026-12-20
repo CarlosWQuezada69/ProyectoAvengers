@@ -19,7 +19,7 @@ import { CatalogService } from '../../../core/services/catalog.service';
 import { CartService, CartLine } from '../../../core/services/cart.service';
 import { QuotePdfService } from '../../../core/services/quote-pdf.service';
 import { QuoteService } from '../../../core/services/quote.service';
-import { DEFAULT_TAX_RATE, computeQuoteTotals } from '../../../core/utils/quote-calc';
+import { computeQuoteTotals, formatTaxRate, resolveTaxRate } from '../../../core/utils/quote-calc';
 import { amountInWords, formatMoney } from '../../../core/utils/quote-format';
 import { buildWhatsAppLink, resolveWhatsAppNumber } from '../../../core/utils/whatsapp';
 import { IconComponent } from '../../icon/icon';
@@ -122,7 +122,7 @@ export class QuoteDialogComponent {
     const settings = this.lineSettings();
     const lines: QuoteLine[] = this.cartLines().map((line, index) => ({
       ...line,
-      ...(settings[index] ?? { discountPercent: 0, taxRate: DEFAULT_TAX_RATE })
+      discountPercent: settings[index]?.discountPercent ?? 0
     }));
 
     return computeQuoteTotals(
@@ -140,7 +140,8 @@ export class QuoteDialogComponent {
 
     return lines.map((line, index) => ({
       line,
-      setting: settings[index] ?? { discountPercent: 0, taxRate: DEFAULT_TAX_RATE },
+      setting: settings[index] ?? { discountPercent: 0 },
+      taxRate: resolveTaxRate(line.product),
       computed: computed[index]
     }));
   });
@@ -207,9 +208,7 @@ export class QuoteDialogComponent {
       const defaults = untracked(() => this.quote.loadDefaults());
 
       this.cartLines.set(lines);
-      this.lineSettings.set(
-        lines.map(() => ({ discountPercent: 0, taxRate: DEFAULT_TAX_RATE }))
-      );
+      this.lineSettings.set(lines.map(() => ({ discountPercent: 0 })));
       this.error.set(null);
       this.success.set(false);
       this.showClientExtras.set(false);
@@ -265,17 +264,12 @@ export class QuoteDialogComponent {
     );
   }
 
-  protected setTaxRate(index: number, raw: string): void {
-    const value = Number(raw);
-    const taxRate = Number.isFinite(value) ? value : 0;
-
-    this.lineSettings.update((current) =>
-      current.map((setting, i) => (i === index ? { ...setting, taxRate } : setting))
-    );
-  }
-
   protected money(value: number): string {
     return formatMoney(value, this.formValue().currency);
+  }
+
+  protected taxRateLabel(rate: number): string {
+    return formatTaxRate(rate);
   }
 
   protected close(): void {
@@ -296,7 +290,7 @@ export class QuoteDialogComponent {
       const settings = this.lineSettings();
       const lines: QuoteLine[] = this.cartLines().map((line, index) => ({
         ...line,
-        ...(settings[index] ?? { discountPercent: 0, taxRate: DEFAULT_TAX_RATE })
+        discountPercent: settings[index]?.discountPercent ?? 0
       }));
 
       const options: QuoteOptions = {

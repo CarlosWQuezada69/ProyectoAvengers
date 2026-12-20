@@ -17,6 +17,7 @@ public class ProductDto
     public bool ShowSecureShipping { get; set; } = true;
     public bool ShowLimitedEdition { get; set; } = true;
     public bool ShowNobleMaterials { get; set; } = true;
+    public decimal TaxRate { get; set; } = 0.18m;
     public string? RowVersion { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
@@ -37,6 +38,7 @@ public class ProductListDto
     public string? CategoryName { get; set; }
     public bool IsActive { get; set; }
     public bool IsFeatured { get; set; }
+    public decimal TaxRate { get; set; } = 0.18m;
     public string? PrimaryImageUrl { get; set; }
     public DateTime CreatedAt { get; set; }
 }
@@ -56,6 +58,7 @@ public class CreateProductRequest
     public bool ShowSecureShipping { get; set; } = true;
     public bool ShowLimitedEdition { get; set; } = true;
     public bool ShowNobleMaterials { get; set; } = true;
+    public decimal TaxRate { get; set; } = 0.18m;
 }
 
 public class UpdateProductRequest
@@ -73,6 +76,7 @@ public class UpdateProductRequest
     public bool ShowSecureShipping { get; set; } = true;
     public bool ShowLimitedEdition { get; set; } = true;
     public bool ShowNobleMaterials { get; set; } = true;
+    public decimal TaxRate { get; set; } = 0.18m;
     public string? RowVersion { get; set; }
 }
 

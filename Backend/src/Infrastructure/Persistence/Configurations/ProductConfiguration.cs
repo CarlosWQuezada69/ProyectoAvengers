@@ -75,6 +75,12 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasColumnName("show_noble_materials")
             .HasDefaultValue(true);
 
+        builder.Property(e => e.TaxRate)
+            .HasColumnName("tax_rate")
+            .HasColumnType("numeric(5,4)")
+            .HasDefaultValue(0.18m)
+            .IsRequired();
+
         builder.Property(e => e.CreatedByUserId)
             .HasColumnName("created_by_user_id");
 

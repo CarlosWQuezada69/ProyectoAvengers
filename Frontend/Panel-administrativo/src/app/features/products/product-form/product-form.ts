@@ -56,6 +56,7 @@ export class ProductFormComponent implements OnInit {
     showSecureShipping: new FormControl(true),
     showLimitedEdition: new FormControl(true),
     showNobleMaterials: new FormControl(true),
+    taxRate: new FormControl('0.18', [Validators.required]),
   });
 
   protected restrictionForm = new FormGroup({
@@ -78,7 +79,22 @@ export class ProductFormComponent implements OnInit {
       this.loading = true;
       this.productsService.getById(this.productId).subscribe({
         next: product => {
-          this.form.patchValue(product);
+          this.form.patchValue({
+            name: product.name,
+            sku: product.sku,
+            slug: product.slug,
+            description: product.description ?? '',
+            categoryId: product.categoryId ?? '',
+            price: product.price,
+            compareAtPrice: product.compareAtPrice ?? null,
+            stock: product.stock,
+            isFeatured: product.isFeatured,
+            isActive: product.isActive,
+            showSecureShipping: product.showSecureShipping,
+            showLimitedEdition: product.showLimitedEdition,
+            showNobleMaterials: product.showNobleMaterials,
+            taxRate: this.taxRateOption(product.taxRate),
+          });
           this.images = product.images ?? [];
           this.restrictions = product.restrictions ?? [];
           this.loading = false;
@@ -92,7 +108,11 @@ export class ProductFormComponent implements OnInit {
     if (this.form.invalid) return;
     this.saving = true;
 
-    const data = this.form.value;
+    const raw = this.form.getRawValue();
+    const data = {
+      ...raw,
+      taxRate: Number(raw.taxRate ?? 0.18),
+    };
 
     if (this.editMode && this.productId) {
       this.productsService.update(this.productId, data as any).subscribe({
@@ -111,6 +131,12 @@ export class ProductFormComponent implements OnInit {
         error: () => { this.saving = false; },
       });
     }
+  }
+
+  protected taxRateOption(rate: number | null | undefined): string {
+    if (rate === 0) return '0';
+    if (rate === 0.16) return '0.16';
+    return '0.18';
   }
 
   protected onImagesUploaded(files: File[]): void {

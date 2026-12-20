@@ -64,6 +64,7 @@ const FALLBACK_PRODUCTS: ProductListDto[] = [
     categoryName: 'Colecciones',
     isActive: true,
     isFeatured: true,
+    taxRate: 0.18,
     primaryImageUrl: null,
     createdAt: new Date().toISOString()
   },
@@ -78,6 +79,7 @@ const FALLBACK_PRODUCTS: ProductListDto[] = [
     categoryName: 'Colecciones',
     isActive: true,
     isFeatured: true,
+    taxRate: 0.18,
     primaryImageUrl: null,
     createdAt: new Date().toISOString()
   },
@@ -92,6 +94,7 @@ const FALLBACK_PRODUCTS: ProductListDto[] = [
     categoryName: 'Colecciones',
     isActive: true,
     isFeatured: true,
+    taxRate: 0.18,
     primaryImageUrl: null,
     createdAt: new Date().toISOString()
   },
@@ -106,6 +109,7 @@ const FALLBACK_PRODUCTS: ProductListDto[] = [
     categoryName: 'Colecciones',
     isActive: true,
     isFeatured: true,
+    taxRate: 0.18,
     primaryImageUrl: null,
     createdAt: new Date().toISOString()
   }

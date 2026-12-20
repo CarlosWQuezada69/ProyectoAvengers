@@ -35,9 +35,9 @@
   --color-neutral-badge-rgb: 161, 161, 170;
 
   /* Tipografía */
-  --font-display: 'Bebas Neue', 'Anton', 'Arial Narrow', sans-serif;
-  --font-body: 'Poppins', 'Inter', 'Segoe UI', sans-serif;
-  --font-editorial: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-editorial: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Espaciado */
   --space-1: 4px;
@@ -132,11 +132,11 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 1.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
   margin: 0;
   text-transform: uppercase;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 a {
@@ -1136,8 +1136,8 @@ button,
 .site-header__logo-line {
   display: block;
   font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 0.9;
+  font-weight: 800;
+  line-height: 1;
   text-transform: uppercase;
   background: linear-gradient(
     100deg,

@@ -120,6 +120,84 @@ public class CreateProductRequestValidatorTests
         var result = _validator.TestValidate(request);
         result.ShouldHaveValidationErrorFor(x => x.Stock);
     }
+
+    [Theory]
+    [InlineData(0.18)]
+    [InlineData(0.16)]
+    [InlineData(0)]
+    public void CreateProduct_AllowedTaxRate_Passes(decimal taxRate)
+    {
+        var request = new CreateProductRequest
+        {
+            Sku = "SKU-001",
+            Name = "Producto",
+            Slug = "producto",
+            Price = 100,
+            Stock = 1,
+            TaxRate = taxRate
+        };
+        var result = _validator.TestValidate(request);
+        result.ShouldNotHaveValidationErrorFor(x => x.TaxRate);
+    }
+
+    [Theory]
+    [InlineData(0.10)]
+    [InlineData(0.19)]
+    [InlineData(-0.18)]
+    public void CreateProduct_InvalidTaxRate_Fails(decimal taxRate)
+    {
+        var request = new CreateProductRequest
+        {
+            Sku = "SKU-001",
+            Name = "Producto",
+            Slug = "producto",
+            Price = 100,
+            Stock = 1,
+            TaxRate = taxRate
+        };
+        var result = _validator.TestValidate(request);
+        result.ShouldHaveValidationErrorFor(x => x.TaxRate);
+    }
+}
+
+public class UpdateProductRequestValidatorTests
+{
+    private readonly UpdateProductRequestValidator _validator = new();
+
+    [Theory]
+    [InlineData(0.18)]
+    [InlineData(0.16)]
+    [InlineData(0)]
+    public void UpdateProduct_AllowedTaxRate_Passes(decimal taxRate)
+    {
+        var request = new UpdateProductRequest
+        {
+            Sku = "SKU-001",
+            Name = "Producto",
+            Slug = "producto",
+            Price = 100,
+            Stock = 1,
+            TaxRate = taxRate
+        };
+        var result = _validator.TestValidate(request);
+        result.ShouldNotHaveValidationErrorFor(x => x.TaxRate);
+    }
+
+    [Fact]
+    public void UpdateProduct_InvalidTaxRate_Fails()
+    {
+        var request = new UpdateProductRequest
+        {
+            Sku = "SKU-001",
+            Name = "Producto",
+            Slug = "producto",
+            Price = 100,
+            Stock = 1,
+            TaxRate = 0.20m
+        };
+        var result = _validator.TestValidate(request);
+        result.ShouldHaveValidationErrorFor(x => x.TaxRate);
+    }
 }
 
 public class CreateCategoryRequestValidatorTests

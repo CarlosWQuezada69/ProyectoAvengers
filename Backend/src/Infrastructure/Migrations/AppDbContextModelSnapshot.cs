@@ -471,6 +471,12 @@ namespace ProyectoAvengers.Infrastructure.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("stock");
 
+                    b.Property<decimal>("TaxRate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("numeric(5,4)")
+                        .HasDefaultValue(0.18m)
+                        .HasColumnName("tax_rate");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");

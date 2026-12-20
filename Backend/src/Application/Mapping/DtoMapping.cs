@@ -17,6 +17,7 @@ public static class DtoMapping
         CategoryName = p.Category?.Name,
         IsActive = p.IsActive,
         IsFeatured = p.IsFeatured,
+        TaxRate = p.TaxRate,
         PrimaryImageUrl = p.ProductImages
             .OrderByDescending(i => i.IsPrimary)
             .ThenBy(i => i.DisplayOrder)
@@ -42,6 +43,7 @@ public static class DtoMapping
         ShowSecureShipping = p.ShowSecureShipping,
         ShowLimitedEdition = p.ShowLimitedEdition,
         ShowNobleMaterials = p.ShowNobleMaterials,
+        TaxRate = p.TaxRate,
         CreatedAt = p.CreatedAt,
         UpdatedAt = p.UpdatedAt,
         RowVersion = p.RowVersion != null ? Convert.ToBase64String(p.RowVersion) : null,
