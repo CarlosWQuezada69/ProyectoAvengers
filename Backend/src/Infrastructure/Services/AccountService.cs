@@ -78,16 +78,21 @@ public class AccountService : IAccountService
         return (true, null, null);
     }
 
-    public async Task<(bool success, string? message, string? confirmationUrl)> ChangeEmailRequestAsync(
+    public async Task<(bool success, string? message, string? confirmationUrl, int? statusCode)> ChangeEmailRequestAsync(
         Guid? userId, ChangeEmailRequest request, string? apiBaseUrl = null, CancellationToken ct = default)
     {
-        if (userId == null) return (false, null, null);
+        if (userId == null) return (false, null, null, 401);
 
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
-        if (user == null) return (false, null, null);
+        if (user == null) return (false, null, null, 404);
 
-        if (await _context.Users.AnyAsync(u => u.Email == request.NewEmail && u.Id != userId, ct))
-            return (false, "El correo electrónico ya está registrado por otro usuario.", null);
+        var newEmail = request.NewEmail.Trim().ToLowerInvariant();
+
+        if (string.Equals(user.Email, newEmail, StringComparison.OrdinalIgnoreCase))
+            return (false, "El nuevo correo debe ser diferente al correo actual.", null, 400);
+
+        if (await _context.Users.AnyAsync(u => u.Id != userId && u.Email.ToLower() == newEmail, ct))
+            return (false, "El correo electrónico ya está registrado por otro usuario.", null, 409);
 
         var tokenBytes = new byte[64];
         using var rng = RandomNumberGenerator.Create();
@@ -95,7 +100,7 @@ public class AccountService : IAccountService
         var token = Convert.ToHexString(tokenBytes).ToLowerInvariant();
 
         _context.EmailChangeRequests.Add(new Domain.Entities.EmailChangeRequest(
-            user.Id, request.NewEmail, token, DateTime.UtcNow.AddHours(24)));
+            user.Id, newEmail, token, DateTime.UtcNow.AddHours(24)));
 
         await _context.SaveChangesAsync(ct);
 
@@ -105,11 +110,11 @@ public class AccountService : IAccountService
         var emailConfirmationUrl = $"{frontend}/auth/confirm-email?token={token}";
 
         await _emailSender.SendAsync(
-            request.NewEmail,
+            newEmail,
             $"Confirma tu nuevo correo · {businessName}",
             EmailTemplates.EmailChangeConfirmation(user.FirstName, emailConfirmationUrl, businessName, publicLogoUrl));
 
-        return (true, null, $"/api/v1/account/change-email/confirm?token={token}");
+        return (true, null, $"/api/v1/account/change-email/confirm?token={token}", null);
     }
 
     public async Task<(bool success, string? message, int? statusCode)> ChangeEmailConfirmAsync(

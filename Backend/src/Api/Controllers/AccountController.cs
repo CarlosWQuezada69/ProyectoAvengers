@@ -60,14 +60,14 @@ public class AccountController : ControllerBase
     public async Task<ActionResult> ChangeEmailRequest([FromBody] ChangeEmailRequest request)
     {
         var apiBaseUrl = $"{Request.Scheme}://{Request.Host}";
-        var (success, message, confirmationUrl) =
+        var (success, message, confirmationUrl, statusCode) =
             await _accountService.ChangeEmailRequestAsync(_currentUser.GetUserId(), request, apiBaseUrl);
 
         if (!success)
-            return Conflict(new ProblemDetails
+            return StatusCode(statusCode ?? 400, new ProblemDetails
             {
-                Title = "Correo en uso",
-                Status = 409,
+                Title = (statusCode ?? 400) == 409 ? "Correo en uso" : "Solicitud inválida",
+                Status = statusCode ?? 400,
                 Detail = message
             });
 

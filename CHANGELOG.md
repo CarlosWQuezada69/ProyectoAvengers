@@ -21,7 +21,9 @@
 **Verificación**
 - Navegador: tienda completa; panel (login, dashboard, categorías, productos CRUD + imágenes + restricciones con JSON/fechas, slider CRUD, usuarios CRUD, roles y permisos, auditoría con filtros de fecha, configuración, perfil, cambio de contraseña, Acerca de con galería, recuperación/restablecimiento de contraseña, confirmación de correo con token inválido, guard de permisos con usuario limitado).
 - `npm run build` del panel OK; `dotnet test` (unitarios) 36/36; residuos de pruebas eliminados de BD y uploads.
-- Observación no corregida: `POST /api/v1/account/change-email/request` con el mismo correo propio devuelve 200 con enlace en lugar de rechazarlo; no bloquea el flujo.
+- Observación corregida después: `POST /api/v1/account/change-email/request` con el mismo correo propio (comparación normalizada sin mayúsculas/espacios) ahora devuelve 400 con detalle «El nuevo correo debe ser diferente al correo actual.» y no crea solicitud ni envía correo; el panel muestra el mensaje del backend.
+- Tests de integración: 50/50 (36 unitarios + 13 integración + 1 nuevo de correo actual). Se añadió en `CustomWebApplicationFactory` un `IStartupFilter` solo para runtime .NET 9+ que sustituye la feature de respuesta por `StreamResponseBodyFeature` (TestHost 8.0.4 no implementa `UnflushedBytes` exigido por System.Text.Json en runtime nuevo).
+- Limpieza de residuos QA previos de la BD local: producto `QA-001`, usuarios `qa.temporal@example.com` y `test.*@example.com`, sus tokens/roles/auditoría y la fila de analítica `ruta-inexistente-xyz`. BD: 15 productos, 1 usuario, 1 rol.
 
 ### 2026-09-22 — Integración tienda ↔ panel admin, stats de vistas y carrito-cotización
 > Commit: `3838d0d`

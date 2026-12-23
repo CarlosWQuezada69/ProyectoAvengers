@@ -124,7 +124,7 @@ public class DynamicBrandingTests
             .Returns(Task.CompletedTask);
 
         var service = new AccountService(context, sender.Object, config);
-        var (success, _, _) = await service.ChangeEmailRequestAsync(
+        var (success, _, _, _) = await service.ChangeEmailRequestAsync(
             user.Id,
             new ChangeEmailRequest { NewEmail = "ana.nueva@example.com" },
             "https://api.example.com");
@@ -136,6 +136,34 @@ public class DynamicBrandingTests
         Assert.Contains("Nueva Joyeria", sentBody);
         Assert.Contains("<img src=\"https://api.example.com/uploads/logo/marca.png\"", sentBody);
         Assert.Contains("http://localhost:4200/auth/confirm-email?token=", sentBody);
+    }
+
+    [Fact]
+    public async Task ChangeEmailRequest_WithCurrentEmail_ReturnsBadRequest()
+    {
+        var databaseName = $"AccountSameEmail_{Guid.NewGuid()}";
+
+        await using var context = CreateContext(databaseName);
+        var user = new User("Ana", "Pérez", "ana@example.com", "hash", null);
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+
+        var config = new ConfigurationBuilder().Build();
+        var sender = new Mock<IEmailSender>();
+        var service = new AccountService(context, sender.Object, config);
+
+        var (success, message, confirmationUrl, statusCode) = await service.ChangeEmailRequestAsync(
+            user.Id,
+            new ChangeEmailRequest { NewEmail = "  ANA@Example.com " });
+
+        Assert.False(success);
+        Assert.Equal(400, statusCode);
+        Assert.Equal("El nuevo correo debe ser diferente al correo actual.", message);
+        Assert.Null(confirmationUrl);
+        Assert.Empty(context.EmailChangeRequests);
+        sender.Verify(s => s.SendAsync(
+            It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,12 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 
         builder.ConfigureServices(services =>
         {
+            // En runtimes .NET 9+ (roll-forward desde net8.0) System.Text.Json exige
+            // PipeWriter.UnflushedBytes, que el TestHost 8.0.4 no implementa. Se sustituye
+            // la feature de respuesta por una basada en StreamPipeWriter (compatible).
+            if (Environment.Version.Major >= 9)
+                services.AddSingleton<IStartupFilter, ResponseBodyFeatureCompatibilityStartupFilter>();
+
             services.RemoveAll<IDatabaseSeeder>();
             services.AddScoped<IDatabaseSeeder, TestDatabaseSeeder>();
 
@@ -57,6 +64,25 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             services.AddDbContext<AppDbContext>(options =>
                 options.UseInMemoryDatabase("IntegrationTestDb"));
         });
+    }
+}
+
+public sealed class ResponseBodyFeatureCompatibilityStartupFilter : IStartupFilter
+{
+    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next)
+    {
+        return app =>
+        {
+            app.Use(async (context, nextMiddleware) =>
+            {
+                var original = context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpResponseBodyFeature>();
+                if (original != null)
+                    context.Features.Set<Microsoft.AspNetCore.Http.Features.IHttpResponseBodyFeature>(
+                        new Microsoft.AspNetCore.Http.StreamResponseBodyFeature(original.Stream, original));
+                await nextMiddleware();
+            });
+            next(app);
+        };
     }
 }
 

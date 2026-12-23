@@ -106,9 +106,9 @@ export class ProfileComponent {
         this.emailForm.reset();
         this.cdr.markForCheck();
       },
-      error: () => {
+      error: (err) => {
         this.sendingEmailChange = false;
-        this.toast.error('No se pudo enviar la confirmación');
+        this.toast.error(err?.error?.detail ?? 'No se pudo enviar la confirmación');
         this.cdr.markForCheck();
       },
     });
