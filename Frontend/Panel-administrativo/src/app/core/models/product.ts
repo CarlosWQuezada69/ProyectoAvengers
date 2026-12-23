@@ -35,7 +35,8 @@ export interface ProductRestriction {
   id: string;
   productId: string;
   restrictionType: RestrictionType;
-  config: Record<string, unknown>;
+  /** JSON en texto tal como lo almacena y devuelve la API. */
+  config: string;
   startsAt?: string;
   endsAt?: string;
   isActive: boolean;

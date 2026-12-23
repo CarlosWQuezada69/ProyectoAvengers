@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AccountService } from '../../core/services/account.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -19,6 +19,7 @@ export class ChangePasswordComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private toast = inject(ToastService);
+  private cdr = inject(ChangeDetectorRef);
 
   protected saving = false;
 
@@ -47,8 +48,12 @@ export class ChangePasswordComponent {
         this.toast.success('Contraseña actualizada. Vuelve a iniciar sesión.');
         this.authService.clearTokens();
         this.router.navigate(['/auth/login']);
+        this.cdr.markForCheck();
       },
-      error: () => this.saving = false,
+      error: () => {
+        this.saving = false;
+        this.cdr.markForCheck();
+      },
     });
   }
 }

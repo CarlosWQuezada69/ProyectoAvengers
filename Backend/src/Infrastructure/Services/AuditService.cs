@@ -33,10 +33,19 @@ public class AuditService : IAuditService
             query = query.Where(a => a.EntityName == entityName);
 
         if (from.HasValue)
-            query = query.Where(a => a.CreatedAt >= from.Value);
+        {
+            var fromUtc = UtcDateTimeUtils.Normalize(from.Value);
+            query = query.Where(a => a.CreatedAt >= fromUtc);
+        }
 
         if (to.HasValue)
-            query = query.Where(a => a.CreatedAt <= to.Value);
+        {
+            var toUtc = UtcDateTimeUtils.Normalize(to.Value);
+            // Los filtros de fecha del panel envían solo el día (00:00); incluir todo ese día.
+            if (toUtc.TimeOfDay == TimeSpan.Zero)
+                toUtc = toUtc.AddDays(1).AddTicks(-1);
+            query = query.Where(a => a.CreatedAt <= toUtc);
+        }
 
         var totalCount = await query.CountAsync(ct);
 

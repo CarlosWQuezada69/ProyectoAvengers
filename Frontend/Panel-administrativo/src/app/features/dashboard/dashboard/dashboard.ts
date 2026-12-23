@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy, computed, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { StatsService } from '../../../core/services/stats.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
 import { DonutChartComponent, type DonutSlice } from './components/donut-chart';
@@ -17,7 +18,9 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
 })
 export class DashboardComponent implements OnInit {
   private statsService = inject(StatsService);
+  private authService = inject(AuthService);
 
+  protected hasStatsAccess = signal(this.authService.hasPermission('stats.view'));
   protected loading = signal(true);
   protected overview = signal<StatsOverview | null>(null);
   protected topViewed = signal<TopProduct[]>([]);
@@ -38,6 +41,11 @@ export class DashboardComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    if (!this.hasStatsAccess()) {
+      this.loading.set(false);
+      return;
+    }
+
     this.statsService.getOverview().subscribe({
       next: data => { this.overview.set(data); this.loading.set(false); },
       error: () => this.loading.set(false),

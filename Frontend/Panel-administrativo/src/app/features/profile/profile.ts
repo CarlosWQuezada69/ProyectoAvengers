@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AccountService } from '../../core/services/account.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -20,6 +20,7 @@ export class ProfileComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private toast = inject(ToastService);
+  private cdr = inject(ChangeDetectorRef);
 
   protected email = '';
   protected emailConfirmed = false;
@@ -56,6 +57,7 @@ export class ProfileComponent {
           lastName: profile.lastName,
           phone: profile.phone ?? '',
         });
+        this.cdr.markForCheck();
       },
     });
   }
@@ -79,10 +81,12 @@ export class ProfileComponent {
         this.saving = false;
         this.toast.success('Perfil actualizado correctamente');
         this.authService.loadUser();
+        this.cdr.markForCheck();
       },
       error: () => {
         this.saving = false;
         this.toast.error('No se pudo actualizar el perfil');
+        this.cdr.markForCheck();
       },
     });
   }
@@ -100,10 +104,12 @@ export class ProfileComponent {
           this.confirmationUrl = res.confirmationUrl;
         }
         this.emailForm.reset();
+        this.cdr.markForCheck();
       },
       error: () => {
         this.sendingEmailChange = false;
         this.toast.error('No se pudo enviar la confirmación');
+        this.cdr.markForCheck();
       },
     });
   }
@@ -121,10 +127,12 @@ export class ProfileComponent {
         this.toast.success('Contraseña actualizada. Vuelve a iniciar sesión.');
         this.authService.clearTokens();
         this.router.navigate(['/auth/login']);
+        this.cdr.markForCheck();
       },
       error: () => {
         this.changingPassword = false;
         this.toast.error('No se pudo cambiar la contraseña');
+        this.cdr.markForCheck();
       },
     });
   }

@@ -24,4 +24,12 @@ public class ProductImage
     }
 
     public void UpdateOrder(int displayOrder) => DisplayOrder = displayOrder;
+
+    public void UpdateOrder(int displayOrder, bool isPrimary)
+    {
+        DisplayOrder = displayOrder;
+        IsPrimary = isPrimary;
+    }
+
+    public void SetPrimary(bool isPrimary) => IsPrimary = isPrimary;
 }

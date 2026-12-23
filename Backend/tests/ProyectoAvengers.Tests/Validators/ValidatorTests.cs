@@ -122,11 +122,12 @@ public class CreateProductRequestValidatorTests
     }
 
     [Theory]
-    [InlineData(0.18)]
-    [InlineData(0.16)]
-    [InlineData(0)]
-    public void CreateProduct_AllowedTaxRate_Passes(decimal taxRate)
+    [InlineData("0.18")]
+    [InlineData("0.16")]
+    [InlineData("0")]
+    public void CreateProduct_AllowedTaxRate_Passes(string taxRateValue)
     {
+        var taxRate = decimal.Parse(taxRateValue, System.Globalization.CultureInfo.InvariantCulture);
         var request = new CreateProductRequest
         {
             Sku = "SKU-001",
@@ -141,11 +142,12 @@ public class CreateProductRequestValidatorTests
     }
 
     [Theory]
-    [InlineData(0.10)]
-    [InlineData(0.19)]
-    [InlineData(-0.18)]
-    public void CreateProduct_InvalidTaxRate_Fails(decimal taxRate)
+    [InlineData("0.10")]
+    [InlineData("0.19")]
+    [InlineData("-0.18")]
+    public void CreateProduct_InvalidTaxRate_Fails(string taxRateValue)
     {
+        var taxRate = decimal.Parse(taxRateValue, System.Globalization.CultureInfo.InvariantCulture);
         var request = new CreateProductRequest
         {
             Sku = "SKU-001",
@@ -165,11 +167,12 @@ public class UpdateProductRequestValidatorTests
     private readonly UpdateProductRequestValidator _validator = new();
 
     [Theory]
-    [InlineData(0.18)]
-    [InlineData(0.16)]
-    [InlineData(0)]
-    public void UpdateProduct_AllowedTaxRate_Passes(decimal taxRate)
+    [InlineData("0.18")]
+    [InlineData("0.16")]
+    [InlineData("0")]
+    public void UpdateProduct_AllowedTaxRate_Passes(string taxRateValue)
     {
+        var taxRate = decimal.Parse(taxRateValue, System.Globalization.CultureInfo.InvariantCulture);
         var request = new UpdateProductRequest
         {
             Sku = "SKU-001",

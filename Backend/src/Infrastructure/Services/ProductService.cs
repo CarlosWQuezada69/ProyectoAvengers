@@ -186,8 +186,24 @@ public class ProductService : IProductService
 
         if (image == null) return false;
 
+        var remainingImages = await _context.ProductImages
+            .AsTracking()
+            .Where(i => i.ProductId == productId && i.Id != imageId)
+            .OrderBy(i => i.DisplayOrder)
+            .ThenBy(i => i.Id)
+            .ToListAsync();
+
         await _fileStorage.DeleteAsync(image.Url);
         _context.ProductImages.Remove(image);
+
+        // Si se elimina la imagen principal, la primera restante pasa a serlo.
+        if (image.IsPrimary && remainingImages.Count > 0)
+        {
+            remainingImages[0].UpdateOrder(0, true);
+            foreach (var other in remainingImages.Skip(1))
+                other.SetPrimary(false);
+        }
+
         await _context.SaveChangesAsync();
         return true;
     }
@@ -208,6 +224,28 @@ public class ProductService : IProductService
                 image.UpdateOrder(item.DisplayOrder);
         }
 
+        // La imagen con menor orden (normalmente 0) es la principal; garantizar una sola.
+        var ordered = product.ProductImages
+            .OrderBy(i => i.DisplayOrder)
+            .ThenBy(i => i.Id)
+            .ToList();
+        if (ordered.Count > 0)
+        {
+            var usedOrders = new HashSet<int> { 0 };
+            ordered[0].UpdateOrder(0, true);
+            for (var i = 1; i < ordered.Count; i++)
+            {
+                var desired = ordered[i].DisplayOrder;
+                if (desired <= 0 || usedOrders.Contains(desired))
+                {
+                    desired = 1;
+                    while (usedOrders.Contains(desired)) desired++;
+                }
+                ordered[i].UpdateOrder(desired, false);
+                usedOrders.Add(desired);
+            }
+        }
+
         await _context.SaveChangesAsync();
         return true;
     }
@@ -218,7 +256,8 @@ public class ProductService : IProductService
             return null;
 
         var restriction = new ProductRestriction(productId, request.RestrictionType,
-            request.Config, request.StartsAt, request.EndsAt, request.IsActive);
+            request.Config, UtcDateTimeUtils.Normalize(request.StartsAt),
+            UtcDateTimeUtils.Normalize(request.EndsAt), request.IsActive);
 
         _context.ProductRestrictions.Add(restriction);
         await _context.SaveChangesAsync();
@@ -235,7 +274,8 @@ public class ProductService : IProductService
         if (restriction == null) return null;
 
         restriction.UpdateDetails(request.RestrictionType, request.Config,
-            request.StartsAt, request.EndsAt, request.IsActive);
+            UtcDateTimeUtils.Normalize(request.StartsAt),
+            UtcDateTimeUtils.Normalize(request.EndsAt), request.IsActive);
 
         await _context.SaveChangesAsync();
         return restriction.ToDto();

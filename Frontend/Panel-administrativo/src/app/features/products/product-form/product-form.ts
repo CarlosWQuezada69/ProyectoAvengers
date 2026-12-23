@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductsService } from '../../../core/services/products.service';
@@ -30,6 +30,7 @@ export class ProductFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private toast = inject(ToastService);
+  private cdr = inject(ChangeDetectorRef);
 
   protected editMode = false;
   protected productId: string | null = null;
@@ -73,6 +74,7 @@ export class ProductFormComponent implements OnInit {
 
     this.categoriesService.list().subscribe(res => {
       this.categories = Array.isArray(res) ? res : (res as any).data ?? [];
+      this.cdr.markForCheck();
     });
 
     if (this.editMode && this.productId) {
@@ -98,8 +100,12 @@ export class ProductFormComponent implements OnInit {
           this.images = product.images ?? [];
           this.restrictions = product.restrictions ?? [];
           this.loading = false;
+          this.cdr.markForCheck();
         },
-        error: () => this.loading = false,
+        error: () => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
       });
     }
   }
@@ -119,16 +125,19 @@ export class ProductFormComponent implements OnInit {
         next: () => {
           this.toast.show('Producto actualizado', 'success');
           this.saving = false;
+          this.cdr.markForCheck();
         },
-        error: () => { this.saving = false; },
+        error: () => { this.saving = false; this.cdr.markForCheck(); },
       });
     } else {
       this.productsService.create(data as any).subscribe({
         next: (res) => {
           this.toast.show('Producto creado', 'success');
+          this.saving = false;
+          this.cdr.markForCheck();
           this.router.navigate(['/products', res.id]);
         },
-        error: () => { this.saving = false; },
+        error: () => { this.saving = false; this.cdr.markForCheck(); },
       });
     }
   }
@@ -144,14 +153,24 @@ export class ProductFormComponent implements OnInit {
     for (const file of files) {
       this.productsService.uploadImage(this.productId, file).subscribe(img => {
         this.images = [...this.images, img];
+        this.cdr.markForCheck();
       });
     }
   }
 
   protected removeImage(imageId: string): void {
     if (!this.productId) return;
-    this.productsService.deleteImage(this.productId, imageId).subscribe(() => {
-      this.images = this.images.filter(i => i.id !== imageId);
+    this.productsService.deleteImage(this.productId, imageId).subscribe({
+      next: () => {
+        this.productsService.getById(this.productId!).subscribe(product => {
+          this.images = product.images ?? [];
+          this.cdr.markForCheck();
+        });
+      },
+      error: () => {
+        this.toast.error('No se pudo eliminar la imagen');
+        this.cdr.markForCheck();
+      },
     });
   }
 
@@ -167,6 +186,7 @@ export class ProductFormComponent implements OnInit {
         isPrimary: img.id === imageId,
         displayOrder: img.id === imageId ? 0 : (img.displayOrder > 0 ? img.displayOrder : 1),
       }));
+      this.cdr.markForCheck();
     });
   }
 
@@ -177,7 +197,7 @@ export class ProductFormComponent implements OnInit {
         ...r,
         startsAt: r.startsAt?.split('T')[0] ?? '',
         endsAt: r.endsAt?.split('T')[0] ?? '',
-        config: JSON.stringify(r.config),
+        config: this.formatRestrictionConfig(r.config),
       });
     } else {
       this.restrictionForm.reset({ restrictionType: 'AGE_MIN', config: '{}', isActive: true });
@@ -187,13 +207,26 @@ export class ProductFormComponent implements OnInit {
 
   protected saveRestriction(): void {
     if (!this.productId || this.restrictionForm.invalid || this.savingRestriction) return;
-    let parsedConfig: Record<string, unknown> = {};
+    const raw = this.restrictionForm.getRawValue();
+    const rawConfig = (raw.config ?? '').trim() || '{}';
+    let parsedConfig: unknown;
     try {
-      parsedConfig = JSON.parse(this.restrictionForm.value.config || '{}');
+      parsedConfig = JSON.parse(rawConfig);
     } catch {
-      parsedConfig = {};
+      this.toast.error('La configuración debe ser un JSON válido');
+      return;
     }
-    const data = { ...this.restrictionForm.value, config: parsedConfig };
+    if (parsedConfig === null || typeof parsedConfig !== 'object' || Array.isArray(parsedConfig)) {
+      this.toast.error('La configuración debe ser un objeto JSON');
+      return;
+    }
+    const data = {
+      restrictionType: raw.restrictionType,
+      config: JSON.stringify(parsedConfig),
+      startsAt: raw.startsAt || null,
+      endsAt: raw.endsAt || null,
+      isActive: !!raw.isActive,
+    };
     this.savingRestriction = true;
 
     if (this.editingRestriction) {
@@ -203,10 +236,12 @@ export class ProductFormComponent implements OnInit {
           this.restrictions = this.restrictions.map(rest => rest.id === r.id ? r : rest);
           this.restrictionModalOpen = false;
           this.toast.show('Restricción actualizada', 'success');
+          this.cdr.markForCheck();
         },
         error: () => {
           this.savingRestriction = false;
           this.toast.error('No se pudo actualizar la restricción');
+          this.cdr.markForCheck();
         },
       });
     } else {
@@ -216,10 +251,12 @@ export class ProductFormComponent implements OnInit {
           this.restrictions = [...this.restrictions, r];
           this.restrictionModalOpen = false;
           this.toast.show('Restricción agregada', 'success');
+          this.cdr.markForCheck();
         },
         error: () => {
           this.savingRestriction = false;
           this.toast.error('No se pudo agregar la restricción');
+          this.cdr.markForCheck();
         },
       });
     }
@@ -227,10 +264,31 @@ export class ProductFormComponent implements OnInit {
 
   protected deleteRestriction(restrictionId: string): void {
     if (!this.productId) return;
-    this.productsService.deleteRestriction(this.productId, restrictionId).subscribe(() => {
-      this.restrictions = this.restrictions.filter(r => r.id !== restrictionId);
-      this.toast.show('Restricción eliminada', 'success');
+    this.productsService.deleteRestriction(this.productId, restrictionId).subscribe({
+      next: () => {
+        this.restrictions = this.restrictions.filter(r => r.id !== restrictionId);
+        this.toast.show('Restricción eliminada', 'success');
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.toast.error('No se pudo eliminar la restricción');
+        this.cdr.markForCheck();
+      },
     });
+  }
+
+  private formatRestrictionConfig(config: unknown): string {
+    if (typeof config === 'string') {
+      const trimmed = config.trim();
+      if (!trimmed) return '{}';
+      try {
+        return JSON.stringify(JSON.parse(trimmed), null, 2);
+      } catch {
+        return trimmed;
+      }
+    }
+    if (config && typeof config === 'object') return JSON.stringify(config, null, 2);
+    return '{}';
   }
 
   protected restrictionTypeLabel(type: RestrictionType): string {

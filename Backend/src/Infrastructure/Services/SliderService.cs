@@ -45,8 +45,9 @@ public class SliderService : ISliderService
         }
 
         var item = new SliderItem(request.Title, request.Subtitle, imageUrl ?? string.Empty,
-            request.LinkUrl, request.DisplayOrder, request.StartsAt,
-            request.EndsAt, request.IsActive, _currentUser.GetUserId(),
+            request.LinkUrl, request.DisplayOrder,
+            UtcDateTimeUtils.Normalize(request.StartsAt),
+            UtcDateTimeUtils.Normalize(request.EndsAt), request.IsActive, _currentUser.GetUserId(),
             request.Description, request.CtaLabel);
 
         _context.SliderItems.Add(item);
@@ -74,7 +75,8 @@ public class SliderService : ISliderService
         }
 
         item.UpdateDetails(request.Title, request.Subtitle, request.LinkUrl,
-            request.DisplayOrder, request.StartsAt, request.EndsAt, request.IsActive,
+            request.DisplayOrder, UtcDateTimeUtils.Normalize(request.StartsAt),
+            UtcDateTimeUtils.Normalize(request.EndsAt), request.IsActive,
             request.Description, request.CtaLabel);
 
         await _context.SaveChangesAsync();

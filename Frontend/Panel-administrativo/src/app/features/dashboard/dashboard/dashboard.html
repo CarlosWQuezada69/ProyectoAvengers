@@ -3,7 +3,12 @@
     <h2>Dashboard</h2>
   </header>
 
-  @if (loading()) {
+  @if (!hasStatsAccess()) {
+    <div class="section-card access-denied" reveal variant="fade">
+      <h3>Sin acceso a estadísticas</h3>
+      <p>Tu rol no tiene permiso para ver las estadísticas del panel. Usa el menú para acceder a las secciones disponibles.</p>
+    </div>
+  } @else if (loading()) {
     <div class="kpi-grid stagger" reveal variant="fade">
       @for (_ of [1,2,3,4,5,6,7,8]; track $index) {
         <div class="kpi-card">

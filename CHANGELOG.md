@@ -4,6 +4,25 @@
 
 ## Historial de sesiones
 
+### 2026-12-23 - Auditoría funcional completa (tienda, panel y API) y correcciones
+
+**Backend (API)**
+- Restricciones de producto: `config` se persiste/devuelve como string JSON (el panel enviaba un objeto y se guardaba doblemente serializado). Se mantiene `string` en el contrato.
+- Fechas UTC: nuevo `UtcDateTimeUtils.Normalize` interpreta fechas sin zona (`YYYY-MM-DD` desde inputs `date`) como UTC y convierte `Local` a UTC. Aplicado a restricciones de producto, slider y filtro de auditoría (`from`/`to`; `to` con hora 00:00 incluye el día completo). Evita errores 500 de Npgsql en columnas `timestamptz`.
+- Imágenes de producto: al eliminar la imagen principal, la siguiente pasa a serlo automáticamente; al reordenar se garantiza una única imagen principal y órdenes coherentes (`ProductImage.UpdateOrder/SetPrimary`).
+- Tests de validadores: casos `AllowedTaxRate_Passes`/`InvalidTaxRate_Fails` corregidos (xUnit convertía `double` de `InlineData` a decimal inexacto); ahora usan strings + `decimal.Parse` invariante. Suite unitaria: 36/36.
+
+**Panel administrativo**
+- `product-form`: `ProductRestriction.config` tipado como `string`; al abrir se formatea el JSON sin doble codificación; al guardar se valida que sea un objeto JSON válido (toasts de error), se envía `config` como string y fechas vacías como `null`; manejo de error al eliminar restricciones; `ChangeDetectorRef.markForCheck` en todos los callbacks HTTP.
+- `profile`, `change-password`, `confirm-email`: `markForCheck` en callbacks HTTP (con `OnPush` la UI no refrescaba campos ni reactivaba botones tras error).
+- `product-form` (imágenes): al eliminar se recarga la lista desde la API (la imagen principal se recalcula en backend); `markForCheck` en subida, principal y eliminación.
+- Dashboard: si el usuario no tiene `stats.view` se muestra «Sin acceso a estadísticas» en lugar de lanzar peticiones y acumular toasts de «No tienes permiso».
+
+**Verificación**
+- Navegador: tienda completa; panel (login, dashboard, categorías, productos CRUD + imágenes + restricciones con JSON/fechas, slider CRUD, usuarios CRUD, roles y permisos, auditoría con filtros de fecha, configuración, perfil, cambio de contraseña, Acerca de con galería, recuperación/restablecimiento de contraseña, confirmación de correo con token inválido, guard de permisos con usuario limitado).
+- `npm run build` del panel OK; `dotnet test` (unitarios) 36/36; residuos de pruebas eliminados de BD y uploads.
+- Observación no corregida: `POST /api/v1/account/change-email/request` con el mismo correo propio devuelve 200 con enlace en lugar de rechazarlo; no bloquea el flujo.
+
 ### 2026-09-22 — Integración tienda ↔ panel admin, stats de vistas y carrito-cotización
 > Commit: `3838d0d`
 
