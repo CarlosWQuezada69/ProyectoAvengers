@@ -203,131 +203,134 @@
           </div>
         </section>
 
-        <section class="form-section">
-          <header class="form-section__head">
-            <span class="form-section__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="18" cy="5" r="3"/>
-                <circle cx="6" cy="12" r="3"/>
-                <circle cx="18" cy="19" r="3"/>
-                <line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/>
-                <line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/>
-              </svg>
-            </span>
-            <div class="form-section__heading">
-              <h3 class="form-section__title">Redes sociales</h3>
-              <p class="form-section__desc">Enlaces del pie de la tienda. Elige cuáles se imprimen en la cotización.</p>
-            </div>
-          </header>
-
-          <div class="form-section__body">
-            <div class="social-item">
-              <app-input
-                formControlName="social_instagram"
-                label="Instagram"
-                type="url"
-                placeholder="https://instagram.com/tu-marca"
-              />
-              <label class="checkbox">
-                <input type="checkbox" formControlName="quote_instagram" />
-                <span>En la cotización</span>
-              </label>
-            </div>
-
-            <div class="social-item">
-              <app-input
-                formControlName="social_facebook"
-                label="Facebook"
-                type="url"
-                placeholder="https://facebook.com/tu-marca"
-              />
-              <label class="checkbox">
-                <input type="checkbox" formControlName="quote_facebook" />
-                <span>En la cotización</span>
-              </label>
-            </div>
-
-            <div class="social-item">
-              <app-input
-                formControlName="social_tiktok"
-                label="TikTok"
-                type="url"
-                placeholder="https://tiktok.com/@tu-marca"
-              />
-              <label class="checkbox">
-                <input type="checkbox" formControlName="quote_tiktok" />
-                <span>En la cotización</span>
-              </label>
-            </div>
-
-            <div class="social-item">
-              <app-input
-                formControlName="social_youtube"
-                label="YouTube"
-                type="url"
-                placeholder="https://youtube.com/@tu-marca"
-              />
-              <label class="checkbox">
-                <input type="checkbox" formControlName="quote_youtube" />
-                <span>En la cotización</span>
-              </label>
-            </div>
-
-            <div class="custom-links">
-              <div class="custom-links__head">
-                <span class="form-label">Otras redes</span>
-                <span class="form-hint">Pinterest, X, Threads u otra que uses.</span>
-              </div>
-
-              @for (link of customLinks.controls; track link; let i = $index) {
-                <div class="custom-link">
-                  <div class="custom-link__fields">
-                    <app-input
-                      [formControl]="link.controls.name"
-                      label="Nombre de la red"
-                      placeholder="Ej. Pinterest"
-                    />
-                    <app-input
-                      [formControl]="link.controls.url"
-                      label="URL"
-                      type="url"
-                      placeholder="https://pinterest.com/tu-marca"
-                    />
-                  </div>
-                  <div class="repeat-row__actions">
-                    <label class="checkbox">
-                      <input type="checkbox" [formControl]="link.controls.showOnQuote" />
-                      <span>Incluir en la cotización</span>
-                    </label>
-                    <button
-                      type="button"
-                      class="link-btn"
-                      (click)="removeCustomLink(i)"
-                      [attr.aria-label]="'Quitar ' + (link.controls.name.value || 'red social')"
-                    >
-                      Quitar
-                    </button>
-                  </div>
-                </div>
-              }
-
-              <app-btn variant="secondary" size="sm" type="button" (click)="addCustomLink()">
-                + Agregar otra red
-              </app-btn>
-            </div>
-
-            <div class="form-note">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="12" y1="16" x2="12" y2="12"/>
-                <line x1="12" y1="8" x2="12.01" y2="8"/>
-              </svg>
-              <span>Pega la URL completa, empezando por <strong>https://</strong>. Deja vacío lo que no uses.</span>
-            </div>
-          </div>
-        </section>
       </div>
     </div>
+
+    <section class="form-section">
+      <header class="form-section__head">
+        <span class="form-section__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/>
+            <line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/>
+          </svg>
+        </span>
+        <div class="form-section__heading">
+          <h3 class="form-section__title">Redes sociales</h3>
+          <p class="form-section__desc">Enlaces del pie de la tienda. Elige cuáles se imprimen en la cotización.</p>
+        </div>
+      </header>
+
+      <div class="form-section__body">
+        <div class="social-grid">
+          <div class="social-item">
+            <app-input
+              formControlName="social_instagram"
+              label="Instagram"
+              type="url"
+              placeholder="https://instagram.com/tu-marca"
+            />
+            <label class="checkbox">
+              <input type="checkbox" formControlName="quote_instagram" />
+              <span>En la cotización</span>
+            </label>
+          </div>
+
+          <div class="social-item">
+            <app-input
+              formControlName="social_facebook"
+              label="Facebook"
+              type="url"
+              placeholder="https://facebook.com/tu-marca"
+            />
+            <label class="checkbox">
+              <input type="checkbox" formControlName="quote_facebook" />
+              <span>En la cotización</span>
+            </label>
+          </div>
+
+          <div class="social-item">
+            <app-input
+              formControlName="social_tiktok"
+              label="TikTok"
+              type="url"
+              placeholder="https://tiktok.com/@tu-marca"
+            />
+            <label class="checkbox">
+              <input type="checkbox" formControlName="quote_tiktok" />
+              <span>En la cotización</span>
+            </label>
+          </div>
+
+          <div class="social-item">
+            <app-input
+              formControlName="social_youtube"
+              label="YouTube"
+              type="url"
+              placeholder="https://youtube.com/@tu-marca"
+            />
+            <label class="checkbox">
+              <input type="checkbox" formControlName="quote_youtube" />
+              <span>En la cotización</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="custom-links">
+          <div class="custom-links__head">
+            <span class="form-label">Otras redes</span>
+            <span class="form-hint">Pinterest, X, Threads u otra que uses.</span>
+          </div>
+
+          @for (link of customLinks.controls; track link; let i = $index) {
+            <div class="custom-link">
+              <div class="custom-link__fields">
+                <app-input
+                  [formControl]="link.controls.name"
+                  label="Nombre de la red"
+                  placeholder="Ej. Pinterest"
+                />
+                <app-input
+                  [formControl]="link.controls.url"
+                  label="URL"
+                  type="url"
+                  placeholder="https://pinterest.com/tu-marca"
+                />
+              </div>
+              <div class="repeat-row__actions">
+                <label class="checkbox">
+                  <input type="checkbox" [formControl]="link.controls.showOnQuote" />
+                  <span>Incluir en la cotización</span>
+                </label>
+                <button
+                  type="button"
+                  class="link-btn"
+                  (click)="removeCustomLink(i)"
+                  [attr.aria-label]="'Quitar ' + (link.controls.name.value || 'red social')"
+                >
+                  Quitar
+                </button>
+              </div>
+            </div>
+          }
+
+          <app-btn variant="secondary" size="sm" type="button" (click)="addCustomLink()">
+            + Agregar otra red
+          </app-btn>
+        </div>
+
+        <div class="form-note">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <span>Pega la URL completa, empezando por <strong>https://</strong>. Deja vacío lo que no uses.</span>
+        </div>
+      </div>
+    </section>
 
     <footer class="form-actions-bar">
       <span class="form-actions-bar__hint">Los cambios afectan la tienda y la cotización en PDF.</span>

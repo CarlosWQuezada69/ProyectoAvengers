@@ -68,9 +68,42 @@
 
 <app-modal [open]="modalOpen" [title]="editingItem ? 'Editar slider' : 'Nuevo slider'" (close)="closeModal()">
   <form [formGroup]="form" (ngSubmit)="save()" class="slider-form">
-    <app-input formControlName="title" label="Título" placeholder="Título del slide" />
-    <app-input formControlName="subtitle" label="Subtítulo" placeholder="Subtítulo" />
-    <app-input formControlName="linkUrl" label="Enlace" placeholder="https://..." />
+    <app-input
+      formControlName="title"
+      label="Título"
+      placeholder="Título del slide"
+      [required]="true"
+      [maxlength]="200"
+      hint="Se divide en dos líneas en la portada."
+    />
+    <app-input
+      formControlName="subtitle"
+      label="Antetítulo"
+      placeholder="Ej. Edición limitada:"
+      [maxlength]="300"
+      hint="Texto pequeño que aparece encima del título."
+    />
+    <app-textarea
+      formControlName="description"
+      label="Descripción"
+      placeholder="Piezas seleccionadas a mano, con certificado de calidad..."
+      [rows]="3"
+      [maxlength]="600"
+      hint="Texto que aparece debajo del título en la portada."
+    />
+    <app-input
+      formControlName="ctaLabel"
+      label="Texto del botón"
+      placeholder="Ver colección"
+      [maxlength]="80"
+      hint="Si lo dejas vacío, se muestra «Ver colección»."
+    />
+    <app-input
+      formControlName="linkUrl"
+      label="Enlace"
+      placeholder="/productos o https://..."
+      hint="A dónde lleva el botón del slide."
+    />
     <label class="checkbox">
       <input type="checkbox" formControlName="isActive" />
       <span>Activo</span>

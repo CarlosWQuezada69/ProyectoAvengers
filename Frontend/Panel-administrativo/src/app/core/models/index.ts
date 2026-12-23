@@ -1,7 +1,9 @@
 export interface SliderItem {
   id: string;
   title: string;
-  subtitle?: string;
+  subtitle?: string | null;
+  description?: string | null;
+  ctaLabel?: string | null;
   imageUrl: string;
   linkUrl?: string;
   displayOrder: number;

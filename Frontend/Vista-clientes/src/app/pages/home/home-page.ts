@@ -12,11 +12,16 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
 import { ProductImageFallbackComponent } from '../../shared/components/product-image-fallback/product-image-fallback';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 
+const DEFAULT_SLIDE_DESCRIPTION =
+  'Piezas seleccionadas a mano, con certificado de calidad, envío asegurado y garantía de por vida.';
+
 interface HeroSlide {
   id: string;
   kicker: string;
   titleLine1: string;
   titleLine2: string;
+  description: string;
+  ctaLabel: string;
   imageUrl: string | null;
   productRef: { name: string };
   linkUrl: string | null;
@@ -28,6 +33,8 @@ const FALLBACK_SLIDES: HeroSlide[] = [
     kicker: 'Oro 18 quilates:',
     titleLine1: 'Anillos de Oro',
     titleLine2: '18 Quilates',
+    description: DEFAULT_SLIDE_DESCRIPTION,
+    ctaLabel: 'Ver colección',
     imageUrl: null,
     productRef: { name: 'Anillo de Oro 18 Quilates' },
     linkUrl: '/productos'
@@ -37,6 +44,8 @@ const FALLBACK_SLIDES: HeroSlide[] = [
     kicker: 'Plata 925 esterlina:',
     titleLine1: 'Cadenas y Colgantes',
     titleLine2: 'de Plata',
+    description: DEFAULT_SLIDE_DESCRIPTION,
+    ctaLabel: 'Ver colección',
     imageUrl: null,
     productRef: { name: 'Cadena de Plata 925' },
     linkUrl: '/productos'
@@ -46,6 +55,8 @@ const FALLBACK_SLIDES: HeroSlide[] = [
     kicker: 'Certificado de calidad:',
     titleLine1: 'Diamantes',
     titleLine2: 'Eternos',
+    description: DEFAULT_SLIDE_DESCRIPTION,
+    ctaLabel: 'Ver colección',
     imageUrl: null,
     productRef: { name: 'Anillo de Diamante' },
     linkUrl: '/productos'
@@ -125,6 +136,8 @@ function toSlide(item: SliderItemDto): HeroSlide {
     kicker: item.subtitle?.trim() || 'Edición limitada:',
     titleLine1: line1 || 'Joyería',
     titleLine2: line2 || 'de Autor',
+    description: item.description?.trim() || DEFAULT_SLIDE_DESCRIPTION,
+    ctaLabel: item.ctaLabel?.trim() || 'Ver colección',
     imageUrl: item.imageUrl,
     productRef: { name: item.title },
     linkUrl: item.linkUrl

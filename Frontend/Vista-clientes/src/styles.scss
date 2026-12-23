@@ -619,10 +619,15 @@ a {
   animation-timing-function: var(--easing-out);
 }
 
-/* En móvil, el detalle tiene barra fija: se oculta el flotante de WhatsApp */
+/* En móvil, el detalle tiene barra fija: se oculta el flotante de WhatsApp
+   y el pie reserva espacio para que su contenido no quede tapado. */
 @media (max-width: 960px) {
   body:has(.detail__mobile-bar) .whatsapp-float {
     display: none;
+  }
+
+  body:has(.detail__mobile-bar) .site-footer {
+    padding-bottom: 148px;
   }
 }
 

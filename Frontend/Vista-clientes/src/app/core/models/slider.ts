@@ -2,6 +2,8 @@ export interface SliderItemDto {
   id: string;
   title: string;
   subtitle: string | null;
+  description?: string | null;
+  ctaLabel?: string | null;
   imageUrl: string;
   linkUrl: string | null;
   displayOrder: number;

@@ -47,8 +47,7 @@
               <span class="hero__line hero__line--accent"><span>{{ slide.titleLine2 }}</span></span>
             </h1>
             <p class="hero__desc">
-              Piezas seleccionadas a mano, con certificado de calidad, envío asegurado y garantía
-              de por vida.
+              {{ slide.description }}
             </p>
             <div class="hero__actions">
               <a
@@ -58,7 +57,7 @@
                 [attr.rel]="isExternal(slide.linkUrl) ? 'noopener noreferrer' : null"
                 (click)="onNavigate($event, slide)"
               >
-                Ver colección
+                {{ slide.ctaLabel }}
                 <app-icon name="arrow-right" size="16"></app-icon>
               </a>
             </div>

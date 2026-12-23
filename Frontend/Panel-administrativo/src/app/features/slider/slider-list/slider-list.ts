@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SliderService } from '../../../core/services/slider.service';
 import { ButtonComponent } from '../../../shared/components/button/button';
 import { InputComponent } from '../../../shared/components/input/input';
+import { TextareaComponent } from '../../../shared/components/textarea/textarea';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
 import { IconComponent } from '../../../shared/components/icon/icon';
@@ -17,7 +18,7 @@ import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
 @Component({
   selector: 'app-slider-list',
-  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, ModalComponent, BadgeComponent, IconComponent, RowMenuComponent, UploaderComponent, HasPermissionDirective, AssetUrlPipe, RevealDirective],
+  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, TextareaComponent, ModalComponent, BadgeComponent, IconComponent, RowMenuComponent, UploaderComponent, HasPermissionDirective, AssetUrlPipe, RevealDirective],
   templateUrl: './slider-list.html',
   styleUrl: './slider-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +39,8 @@ export class SliderListComponent implements OnInit {
   protected form = new FormGroup({
     title: new FormControl(''),
     subtitle: new FormControl(''),
+    description: new FormControl(''),
+    ctaLabel: new FormControl(''),
     linkUrl: new FormControl(''),
     isActive: new FormControl(true),
   });
@@ -58,7 +61,14 @@ export class SliderListComponent implements OnInit {
 
   protected openCreateModal(): void {
     this.editingItem = null;
-    this.form.reset({ isActive: true });
+    this.form.reset({
+      title: '',
+      subtitle: '',
+      description: '',
+      ctaLabel: '',
+      linkUrl: '',
+      isActive: true,
+    });
     this.selectedFile = null;
     this.selectedFilePreview.set(null);
     this.modalOpen = true;
@@ -67,11 +77,25 @@ export class SliderListComponent implements OnInit {
   protected openEditModal(item: SliderItem): void {
     this.editingItem = item;
     this.form.patchValue({
-      ...item,
+      title: item.title,
+      subtitle: item.subtitle ?? '',
+      description: item.description ?? '',
+      ctaLabel: item.ctaLabel ?? '',
+      linkUrl: item.linkUrl ?? '',
+      isActive: item.isActive,
     });
     this.selectedFile = null;
     this.selectedFilePreview.set(null);
     this.modalOpen = true;
+  }
+
+  private buildFormData(): FormData {
+    const fd = new FormData();
+    Object.entries(this.form.getRawValue()).forEach(([k, v]) => {
+      fd.append(k, v == null ? '' : String(v));
+    });
+    if (this.selectedFile) fd.append('image', this.selectedFile, this.selectedFile.name);
+    return fd;
   }
 
   protected onImageSelected(files: File[]): void {
@@ -89,9 +113,7 @@ export class SliderListComponent implements OnInit {
     this.saving.set(true);
 
     if (this.editingItem) {
-      const fd = new FormData();
-      Object.entries(this.form.value).forEach(([k, v]) => fd.append(k, v as string));
-      if (this.selectedFile) fd.append('image', this.selectedFile, this.selectedFile.name);
+      const fd = this.buildFormData();
       this.sliderService.update(this.editingItem.id, fd).subscribe({
         next: () => {
           this.saving.set(false);
@@ -107,9 +129,7 @@ export class SliderListComponent implements OnInit {
         },
       });
     } else {
-      const fd = new FormData();
-      Object.entries(this.form.value).forEach(([k, v]) => fd.append(k, v as string));
-      if (this.selectedFile) fd.append('image', this.selectedFile, this.selectedFile.name);
+      const fd = this.buildFormData();
       this.sliderService.create(fd).subscribe({
         next: () => {
           this.saving.set(false);

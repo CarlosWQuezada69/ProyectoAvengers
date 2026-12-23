@@ -217,6 +217,23 @@
 **Verificación**
 - `npm run build` OK en la tienda; alineación del diálogo, hero y apertura de ficha de producto desde el catálogo verificadas en navegador a 1536 px y 375 px.
 
+### 2026-12-23 — Textos editables del slider, menú de acciones, pie móvil y redes sociales
+
+**Backend (API)**
+- `slider_items` amplía su modelo con `description` y `cta_label` (entidad, configuración EF, DTOs, validadores, mapeo y servicio); migración `AddSliderTexts` aplicada en PostgreSQL.
+
+**Panel administrativo**
+- **Slider**: el formulario de crear/editar permite ahora editar antetítulo, título, descripción, texto del botón y enlace; el `FormData` envía todos los campos y la tabla mantiene su menú de acciones.
+- **Menú de acciones por fila (`app-row-menu`)**: el panel se monta en un overlay fijo dentro de `<body>` (portal) para que las animaciones de entrada de las páginas no desplacen el menú fuera de la fila; posición alineada al borde derecho del botón, con cierre por clic externo/Escape. Los botones **Editar** del carrusel abren su modal correctamente.
+- **Configuración → Redes sociales**: la sección pasa a ancho completo con las cuatro redes en una fila horizontal y simétrica (4 columnas en escritorio, 2 en tablet y 1 en móvil); los enlaces «Otras redes» también alinean nombre y URL en dos columnas.
+
+**Tienda (Vista-clientes)**
+- La portada muestra la descripción y el texto del botón de cada slide, con textos por defecto si están vacíos.
+- **Pie de página móvil**: estructura simétrica de dos columnas (Explorar + Contacto / Colecciones), una columna en pantallas `<=350px`, pie inferior centrado y espacio reservado para la barra fija de producto (`padding-bottom: 148px` aplicado desde estilos globales para que el selector `body:has(.detail__mobile-bar)` sí coincida).
+
+**Verificación**
+- `npm run build` OK en panel y tienda; backend compila; migración `AddSliderTexts` aplicada; guardado del formulario de slider verificado en navegador y API; redes sociales y pie móvil medidos en 1440, 1280, 1024 y 390 px sin desbordamiento horizontal.
+
 ## Frontend (Angular) — Prioridades
 
 ### Alta

@@ -1,11 +1,14 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   HostListener,
+  OnDestroy,
   inject,
   input,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
 
 /**
@@ -22,10 +25,15 @@ import {
   styleUrl: './row-menu.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RowMenuComponent {
+export class RowMenuComponent implements OnDestroy {
   readonly label = input('Acciones');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly document = inject(DOCUMENT);
+  private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
+
+  private overlay: HTMLElement | null = null;
+  private panelEl: HTMLElement | null = null;
 
   protected readonly open = signal(false);
   protected readonly position = signal({ top: 0, left: 0 });
@@ -50,8 +58,13 @@ export class RowMenuComponent {
     this.open.set(true);
 
     window.requestAnimationFrame(() => {
-      const panel = this.host.nativeElement.querySelector<HTMLElement>('.row-menu__panel');
+      const panel = this.panelRef()?.nativeElement;
       if (!panel) return;
+
+      this.panelEl = panel;
+      // El panel se monta en <body>: los ancestros con transform/animación
+      // (reveal, pageFadeIn) rompen position: fixed y lo desplazaban fuera de la fila.
+      this.ensureOverlay().appendChild(panel);
 
       const height = panel.getBoundingClientRect().height;
       if (rect.bottom + 6 + height > window.innerHeight - 8) {
@@ -65,7 +78,9 @@ export class RowMenuComponent {
 
   protected close(restoreFocus = false): void {
     if (!this.open()) return;
+    this.restorePanel();
     this.open.set(false);
+    this.panelEl = null;
 
     if (restoreFocus) {
       window.requestAnimationFrame(() => {
@@ -76,11 +91,38 @@ export class RowMenuComponent {
     }
   }
 
+  private restorePanel(): void {
+    if (this.panelEl && this.panelEl.parentElement !== this.host.nativeElement) {
+      this.host.nativeElement.appendChild(this.panelEl);
+    }
+  }
+
+  private ensureOverlay(): HTMLElement {
+    if (!this.overlay || !this.overlay.isConnected) {
+      const el = this.document.createElement('div');
+      el.className = 'row-menu__layer';
+      this.document.body.appendChild(el);
+      this.overlay = el;
+    }
+    return this.overlay;
+  }
+
+  ngOnDestroy(): void {
+    this.restorePanel();
+    this.overlay?.remove();
+    this.overlay = null;
+    this.panelEl = null;
+  }
+
   @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
     if (!this.open()) return;
     const target = event.target as Node | null;
-    if (!target || !this.host.nativeElement.contains(target)) {
+    if (
+      !target ||
+      (!this.host.nativeElement.contains(target) &&
+        !this.panelEl?.contains(target))
+    ) {
       this.close(false);
     }
   }

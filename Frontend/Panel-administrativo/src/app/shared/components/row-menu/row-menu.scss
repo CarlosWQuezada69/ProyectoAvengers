@@ -2,6 +2,10 @@
   display: inline-flex;
 }
 
+.row-menu__layer {
+  position: static;
+}
+
 .row-menu__trigger svg {
   width: 15px;
   height: 15px;

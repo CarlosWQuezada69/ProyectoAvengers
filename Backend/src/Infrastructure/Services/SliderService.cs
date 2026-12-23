@@ -46,7 +46,8 @@ public class SliderService : ISliderService
 
         var item = new SliderItem(request.Title, request.Subtitle, imageUrl ?? string.Empty,
             request.LinkUrl, request.DisplayOrder, request.StartsAt,
-            request.EndsAt, request.IsActive, _currentUser.GetUserId());
+            request.EndsAt, request.IsActive, _currentUser.GetUserId(),
+            request.Description, request.CtaLabel);
 
         _context.SliderItems.Add(item);
         await _context.SaveChangesAsync();
@@ -73,7 +74,8 @@ public class SliderService : ISliderService
         }
 
         item.UpdateDetails(request.Title, request.Subtitle, request.LinkUrl,
-            request.DisplayOrder, request.StartsAt, request.EndsAt, request.IsActive);
+            request.DisplayOrder, request.StartsAt, request.EndsAt, request.IsActive,
+            request.Description, request.CtaLabel);
 
         await _context.SaveChangesAsync();
 
@@ -118,6 +120,8 @@ public class SliderService : ISliderService
         Id = item.Id,
         Title = item.Title,
         Subtitle = item.Subtitle,
+        Description = item.Description,
+        CtaLabel = item.CtaLabel,
         ImageUrl = item.ImageUrl,
         LinkUrl = item.LinkUrl,
         DisplayOrder = item.DisplayOrder,

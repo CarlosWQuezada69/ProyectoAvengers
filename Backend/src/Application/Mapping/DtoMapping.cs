@@ -103,6 +103,8 @@ public static class DtoMapping
         Id = s.Id,
         Title = s.Title,
         Subtitle = s.Subtitle,
+        Description = s.Description,
+        CtaLabel = s.CtaLabel,
         ImageUrl = s.ImageUrl,
         LinkUrl = s.LinkUrl,
         DisplayOrder = s.DisplayOrder,

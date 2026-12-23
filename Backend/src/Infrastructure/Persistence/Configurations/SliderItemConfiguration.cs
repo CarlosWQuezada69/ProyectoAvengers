@@ -25,6 +25,14 @@ public class SliderItemConfiguration : IEntityTypeConfiguration<SliderItem>
             .HasColumnName("subtitle")
             .HasMaxLength(300);
 
+        builder.Property(e => e.Description)
+            .HasColumnName("description")
+            .HasMaxLength(600);
+
+        builder.Property(e => e.CtaLabel)
+            .HasColumnName("cta_label")
+            .HasMaxLength(80);
+
         builder.Property(e => e.ImageUrl)
             .HasColumnName("image_url")
             .HasColumnType("text")

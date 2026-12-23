@@ -135,6 +135,9 @@ public class CreateSliderItemRequestValidator : AbstractValidator<CreateSliderIt
     public CreateSliderItemRequestValidator()
     {
         RuleFor(x => x.Title).NotEmpty().MaximumLength(200);
+        RuleFor(x => x.Subtitle).MaximumLength(300);
+        RuleFor(x => x.Description).MaximumLength(600);
+        RuleFor(x => x.CtaLabel).MaximumLength(80);
         RuleFor(x => x.DisplayOrder).GreaterThanOrEqualTo(0);
     }
 }
@@ -144,6 +147,9 @@ public class UpdateSliderItemRequestValidator : AbstractValidator<UpdateSliderIt
     public UpdateSliderItemRequestValidator()
     {
         RuleFor(x => x.Title).NotEmpty().MaximumLength(200);
+        RuleFor(x => x.Subtitle).MaximumLength(300);
+        RuleFor(x => x.Description).MaximumLength(600);
+        RuleFor(x => x.CtaLabel).MaximumLength(80);
         RuleFor(x => x.DisplayOrder).GreaterThanOrEqualTo(0);
     }
 }
