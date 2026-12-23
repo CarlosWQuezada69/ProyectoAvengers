@@ -234,6 +234,16 @@
 **Verificación**
 - `npm run build` OK en panel y tienda; backend compila; migración `AddSliderTexts` aplicada; guardado del formulario de slider verificado en navegador y API; redes sociales y pie móvil medidos en 1440, 1280, 1024 y 390 px sin desbordamiento horizontal.
 
+### 2026-12-23 — Scroll reveal en las tarjetas del catálogo de productos
+
+**Tienda (Vista-clientes)**
+- **Catálogo (`/productos`)**: las tarjetas de producto usan ahora la directiva `RevealDirective` (`IntersectionObserver`) en lugar de la animación de entrada única: aparecen con un desplazamiento suave (`translateY` + fade) a medida que se desplazan hacia el viewport, con retraso escalonado por columna (2 columnas en móvil, 3 en tablet, 4 en escritorio, 70 ms por tarjeta).
+- Se eliminó la animación `catalog-card-in` que ocultaba las tarjetas fuera de pantalla sin animarlas al hacer scroll; las tarjetas ahora se revelan una sola vez y respetan `prefers-reduced-motion` y el ajuste de accesibilidad de movimiento reducido.
+- Al cambiar filtros, orden o página las nuevas tarjetas vuelven a animarse al entrar en pantalla.
+
+**Verificación**
+- `npm run build` OK en la tienda; comprobado en navegador a 1440 px y 390 px: la primera fila aparece al cargar, las filas inferiores permanecen ocultas y se revelan al hacer scroll; sin desbordamiento horizontal (`overflowX: 0`).
+
 ## Frontend (Angular) — Prioridades
 
 ### Alta

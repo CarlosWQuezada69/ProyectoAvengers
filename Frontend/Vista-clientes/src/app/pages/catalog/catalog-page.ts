@@ -208,6 +208,13 @@ export class CatalogPageComponent {
     this.cart.add(product);
   }
 
+  /** Retraso escalonado por columna (2 en móvil, 3 en tablet, 4 en escritorio). */
+  protected revealDelayFor(index: number): number {
+    const width = typeof window === 'undefined' ? 1440 : window.innerWidth;
+    const columns = width <= 640 ? 2 : width <= 1024 ? 3 : 4;
+    return (index % columns) * 70;
+  }
+
   protected resetFilters(): void {
     this.filtersOpen.set(false);
     this.loading.set(true);

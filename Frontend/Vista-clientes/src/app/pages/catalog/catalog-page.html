@@ -151,8 +151,10 @@
       <div class="catalog__grid" [class.is-loading]="loading()" [attr.aria-busy]="loading()">
         @for (product of result()!.data; track product.id; let i = $index) {
           <app-product-card
+            reveal
+            variant="up"
+            [revealDelay]="revealDelayFor(i)"
             [product]="product"
-            [style.--card-index]="i"
             (addRequested)="addToCart($event)"
           />
         }
