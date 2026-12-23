@@ -140,10 +140,16 @@ public class DatabaseSeeder : IDatabaseSeeder
         if (await _context.SliderItems.AnyAsync(ct))
             return;
 
+        var defaultDescription = "Piezas seleccionadas a mano, con certificado de calidad, envío asegurado y garantía de por vida.";
+        var defaultCtaLabel = "Ver colección";
+
         _context.SliderItems.AddRange(
-            new SliderItem("Anillos de Oro 18 Quilates", "Oro 18 quilates:", "", "/productos", 0, null, null, true, null),
-            new SliderItem("Cadenas y Colgantes de Plata", "Plata 925 esterlina:", "", "/productos", 1, null, null, true, null),
-            new SliderItem("Diamantes Eternos", "Certificado de calidad:", "", "/productos", 2, null, null, true, null));
+            new SliderItem("Anillos de Oro 18 Quilates", "Oro 18 quilates:", "", "/productos", 0, null, null, true, null,
+                defaultDescription, defaultCtaLabel),
+            new SliderItem("Cadenas y Colgantes de Plata", "Plata 925 esterlina:", "", "/productos", 1, null, null, true, null,
+                defaultDescription, defaultCtaLabel),
+            new SliderItem("Diamantes Eternos", "Certificado de calidad:", "", "/productos", 2, null, null, true, null,
+                defaultDescription, defaultCtaLabel));
 
         await _context.SaveChangesAsync(ct);
     }

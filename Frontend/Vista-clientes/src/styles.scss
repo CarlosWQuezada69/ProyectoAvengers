@@ -70,9 +70,10 @@
   --motion-fast: 150ms;
   --motion-base: 220ms;
   --motion-slow: 300ms;
-  --motion-reveal: 540ms;
+  --motion-reveal: 640ms;
   --easing: cubic-bezier(0.2, 0, 0, 1);
   --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-reveal: cubic-bezier(0.25, 0.8, 0.25, 1);
   --easing-spring: cubic-bezier(0.22, 1.3, 0.36, 1);
   --motion-fast-ease: var(--motion-fast) var(--easing);
   --motion-base-ease: var(--motion-base) var(--easing);
@@ -681,16 +682,25 @@ a {
 .anim-scale {
   opacity: 0;
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.64s var(--easing-reveal),
+    transform 0.64s var(--easing-reveal);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 
-.anim-reveal { transform: translateY(28px); }
-.anim-reveal-left { transform: translateX(-36px); }
-.anim-reveal-right { transform: translateX(36px); }
-.anim-scale { transform: scale(0.95); }
+/* Cuando la animación termina se libera la capa GPU (clase puesta por la directiva) */
+.anim-reveal.is-settled,
+.anim-reveal-left.is-settled,
+.anim-reveal-right.is-settled,
+.anim-fade.is-settled,
+.anim-scale.is-settled {
+  will-change: auto;
+}
+
+.anim-reveal { transform: translate3d(0, 22px, 0) scale(0.985); }
+.anim-reveal-left { transform: translate3d(-30px, 0, 0); }
+.anim-reveal-right { transform: translate3d(30px, 0, 0); }
+.anim-scale { transform: scale(0.96); }
 
 .anim-reveal.is-in-view,
 .anim-reveal-left.is-in-view,
@@ -825,7 +835,7 @@ body.quote-dialog-open {
 .anim-fade,
 .anim-scale {
   transition-duration: var(--motion-reveal);
-  transition-timing-function: var(--easing-out);
+  transition-timing-function: var(--easing-reveal);
 }
 
 .stagger > * {

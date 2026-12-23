@@ -16,6 +16,11 @@ import { AssetUrlPipe } from '../../../core/pipes/asset-url.pipe';
 import type { SliderItem } from '../../../core/models/index';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
+/** Textos que la tienda muestra cuando el slide no tiene descripción o botón propios. */
+const DEFAULT_DESCRIPTION =
+  'Piezas seleccionadas a mano, con certificado de calidad, envío asegurado y garantía de por vida.';
+const DEFAULT_CTA_LABEL = 'Ver colección';
+
 @Component({
   selector: 'app-slider-list',
   imports: [ReactiveFormsModule, ButtonComponent, InputComponent, TextareaComponent, ModalComponent, BadgeComponent, IconComponent, RowMenuComponent, UploaderComponent, HasPermissionDirective, AssetUrlPipe, RevealDirective],
@@ -42,6 +47,7 @@ export class SliderListComponent implements OnInit {
     description: new FormControl(''),
     ctaLabel: new FormControl(''),
     linkUrl: new FormControl(''),
+    displayOrder: new FormControl(0),
     isActive: new FormControl(true),
   });
 
@@ -67,6 +73,7 @@ export class SliderListComponent implements OnInit {
       description: '',
       ctaLabel: '',
       linkUrl: '',
+      displayOrder: 0,
       isActive: true,
     });
     this.selectedFile = null;
@@ -79,9 +86,12 @@ export class SliderListComponent implements OnInit {
     this.form.patchValue({
       title: item.title,
       subtitle: item.subtitle ?? '',
-      description: item.description ?? '',
-      ctaLabel: item.ctaLabel ?? '',
+      // Si el slide aún no tiene textos propios en BD, se muestran los que la tienda enseña
+      // para que el administrador los edite tal como aparecen en la portada.
+      description: item.description?.trim() ? item.description : DEFAULT_DESCRIPTION,
+      ctaLabel: item.ctaLabel?.trim() ? item.ctaLabel : DEFAULT_CTA_LABEL,
       linkUrl: item.linkUrl ?? '',
+      displayOrder: item.displayOrder ?? 0,
       isActive: item.isActive,
     });
     this.selectedFile = null;

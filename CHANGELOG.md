@@ -244,6 +244,24 @@
 **Verificación**
 - `npm run build` OK en la tienda; comprobado en navegador a 1440 px y 390 px: la primera fila aparece al cargar, las filas inferiores permanecen ocultas y se revelan al hacer scroll; sin desbordamiento horizontal (`overflowX: 0`).
 
+### 2026-12-23 — Textos del slider editables de extremo a extremo y scroll reveal más fluido
+
+**Backend (API)**
+- Seeder demo: los slides iniciales guardan `description` y `cta_label` con los textos por defecto que antes solo existían en la tienda.
+- Migración `BackfillSliderTexts`: rellena `description` y `cta_label` de los slides existentes que estaban vacíos para que el panel muestre exactamente los textos que se ven en la portada.
+
+**Panel administrativo**
+- **Slider**: al editar un slide, el formulario precarga la descripción y el texto del botón efectivos (los guardados o, si están vacíos, los que la tienda muestra por defecto) para poder modificarlos tal como aparecen en la portada.
+- Se conserva `displayOrder` al editar (se envía en el `FormData`) para que guardar textos no altere el orden del carrusel.
+
+**Tienda (Vista-clientes)**
+- **Scroll reveal del catálogo más fluido**: `IntersectionObserver` dispara al entrar la tarjeta por el borde inferior (`rootMargin -24px`), curva de easing más suave (`cubic-bezier(0.25, 0.8, 0.25, 1)`), duración 640 ms, desplazamiento `translate3d` + escala sutil y escalonado por columna reducido a 45 ms.
+- Al terminar la transición (`transitionend`, con respaldo por timeout) se libera `will-change` en la tarjeta para que el scroll no pierda fluidez; aplica a toda la directiva `reveal` de la tienda.
+
+**Verificación**
+- Edición de descripción y texto del botón desde el panel guardada, confirmada en API/PostgreSQL (manteniendo `displayOrder`) y renderizada en la portada de la tienda; textos restaurados a los valores por defecto.
+- `npm run build` OK en panel y tienda; backend compila; migración `BackfillSliderTexts` aplicada.
+
 ## Frontend (Angular) — Prioridades
 
 ### Alta

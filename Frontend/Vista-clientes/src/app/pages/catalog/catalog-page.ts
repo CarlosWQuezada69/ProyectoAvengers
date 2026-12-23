@@ -212,7 +212,7 @@ export class CatalogPageComponent {
   protected revealDelayFor(index: number): number {
     const width = typeof window === 'undefined' ? 1440 : window.innerWidth;
     const columns = width <= 640 ? 2 : width <= 1024 ? 3 : 4;
-    return (index % columns) * 70;
+    return (index % columns) * 45;
   }
 
   protected resetFilters(): void {
