@@ -1,9 +1,9 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using ProyectoAvengers.Application.Interfaces;
 using ProyectoAvengers.Application.Mapping;
 using ProyectoAvengers.Domain;
 using ProyectoAvengers.Domain.Entities;
+using ProyectoAvengers.Domain.Exceptions;
 using ProyectoAvengers.Infrastructure.Persistence;
 using ProyectoAvengers.Infrastructure.Validation;
 using ProyectoAvengers.Shared.DTOs;
@@ -26,6 +26,7 @@ public class ProductService : IProductService
 
     public async Task<PaginatedResponse<ProductListDto>> ListAsync(string? search, Guid? categoryId, bool? isActive, int page, int pageSize)
     {
+        page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
         var query = _context.Products
@@ -77,17 +78,22 @@ public class ProductService : IProductService
 
     public async Task<ProductDto> CreateAsync(CreateProductRequest request)
     {
-        if (await _context.Products.AnyAsync(p => p.Sku == request.Sku))
-            throw new InvalidOperationException("Ya existe un producto con ese SKU.");
+        var sku = request.Sku.Trim().ToUpperInvariant();
+        var slug = request.Slug.Trim().ToLowerInvariant();
+        var skuLower = sku.ToLower();
+        var slugLower = slug.ToLower();
 
-        if (await _context.Products.AnyAsync(p => p.Slug == request.Slug))
-            throw new InvalidOperationException("Ya existe un producto con ese slug.");
+        if (await _context.Products.AnyAsync(p => p.Sku.ToLower() == skuLower))
+            throw new BusinessRuleException("Ya existe un producto con ese SKU.", 409);
+
+        if (await _context.Products.AnyAsync(p => p.Slug.ToLower() == slugLower))
+            throw new BusinessRuleException("Ya existe un producto con ese slug.", 409);
 
         var product = new Product(
-            request.Sku,
-            request.Name,
-            request.Slug,
-            request.Description,
+            sku,
+            request.Name.Trim(),
+            slug,
+            string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
             request.Price,
             request.CompareAtPrice,
             request.Stock,
@@ -102,7 +108,14 @@ public class ProductService : IProductService
         );
 
         _context.Products.Add(product);
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            throw new BusinessRuleException("Ya existe un producto con el mismo SKU o slug.", 409);
+        }
 
         return product.ToDto();
     }
@@ -112,21 +125,32 @@ public class ProductService : IProductService
         var product = await _context.Products.AsTracking().FirstOrDefaultAsync(p => p.Id == id);
         if (product == null) return null;
 
-        if (await _context.Products.AnyAsync(p => p.Sku == request.Sku && p.Id != id))
-            throw new InvalidOperationException("Ya existe otro producto con ese SKU.");
+        var sku = request.Sku.Trim().ToUpperInvariant();
+        var slug = request.Slug.Trim().ToLowerInvariant();
+        var skuLower = sku.ToLower();
+        var slugLower = slug.ToLower();
 
-        if (await _context.Products.AnyAsync(p => p.Slug == request.Slug && p.Id != id))
-            throw new InvalidOperationException("Ya existe otro producto con ese slug.");
+        if (await _context.Products.AnyAsync(p => p.Id != id && p.Sku.ToLower() == skuLower))
+            throw new BusinessRuleException("Ya existe otro producto con ese SKU.", 409);
+
+        if (await _context.Products.AnyAsync(p => p.Id != id && p.Slug.ToLower() == slugLower))
+            throw new BusinessRuleException("Ya existe otro producto con ese slug.", 409);
 
         byte[]? clientVersion = null;
         if (request.RowVersion != null)
-            clientVersion = Convert.FromBase64String(request.RowVersion);
+        {
+            var buffer = new byte[64];
+            if (!Convert.TryFromBase64String(request.RowVersion, buffer, out var bytesWritten) || bytesWritten == 0)
+                throw new BusinessRuleException("La versión del producto (RowVersion) no es válida.", 400);
+
+            clientVersion = buffer[..bytesWritten];
+        }
 
         product.UpdateDetails(
-            request.Sku,
-            request.Name,
-            request.Slug,
-            request.Description,
+            sku,
+            request.Name.Trim(),
+            slug,
+            string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
             request.Price,
             request.CompareAtPrice,
             request.Stock,
@@ -140,7 +164,19 @@ public class ProductService : IProductService
             request.TaxRate
         );
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new BusinessRuleException("El producto fue modificado por otro usuario. Recarga los datos e intenta de nuevo.", 409);
+        }
+        catch (DbUpdateException)
+        {
+            throw new BusinessRuleException("Ya existe otro producto con el mismo SKU o slug.", 409);
+        }
+
         return product.ToDto();
     }
 
@@ -163,14 +199,14 @@ public class ProductService : IProductService
         if (product == null) return null;
 
         if (fileStream.Length == 0)
-            throw new InvalidOperationException("Archivo vacío.");
+            throw new BusinessRuleException("Archivo vacío.", 400);
 
-        if (!ImageFileValidator.IsValid(contentType, fileStream.Length, out var error))
-            throw new InvalidOperationException(error);
+        var validated = await ImageFileValidator.ValidateAsync(fileStream, contentType, fileStream.Length);
+        await using var validatedStream = new MemoryStream(validated.Bytes);
+        var url = await _fileStorage.SaveAsync(validatedStream, $"product.{validated.Extension}", "products");
 
-        var url = await _fileStorage.SaveAsync(fileStream, fileName, "products");
-
-        var image = new ProductImage(productId, url, fileName, product.ProductImages.Count, !product.ProductImages.Any());
+        var image = new ProductImage(productId, url, "Imagen del producto",
+            product.ProductImages.Count, !product.ProductImages.Any());
 
         _context.ProductImages.Add(image);
         await _context.SaveChangesAsync();

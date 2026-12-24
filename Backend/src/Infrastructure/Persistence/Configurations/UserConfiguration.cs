@@ -31,7 +31,15 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(255)
             .IsRequired();
 
-        builder.HasIndex(e => e.Email).IsUnique();
+        // Columna generada + índice único sobre lower(email) para unicidad insensible a mayúsculas.
+        builder.Property<string>("NormalizedEmail")
+            .HasColumnName("normalized_email")
+            .HasMaxLength(255)
+            .HasComputedColumnSql("lower(email)", stored: true);
+
+        builder.HasIndex("NormalizedEmail")
+            .IsUnique()
+            .HasDatabaseName("uq_users_email_lower");
 
         builder.Property(e => e.PasswordHash)
             .HasColumnName("password_hash")
@@ -49,6 +57,12 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(e => e.EmailConfirmed)
             .HasColumnName("email_confirmed")
             .HasDefaultValue(false);
+
+        builder.Property(e => e.SecurityStamp)
+            .HasColumnName("security_stamp")
+            .HasMaxLength(64)
+            .HasDefaultValueSql("gen_random_uuid()::text")
+            .IsRequired();
 
         builder.Property(e => e.FailedLoginAttempts)
             .HasColumnName("failed_login_attempts")
@@ -70,7 +84,5 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(e => e.DeletedAt)
             .HasColumnName("deleted_at");
-
-        // Navigation properties configured via relationship configurations
     }
 }

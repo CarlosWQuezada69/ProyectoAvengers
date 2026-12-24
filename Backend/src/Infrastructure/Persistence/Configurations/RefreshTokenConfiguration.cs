@@ -20,10 +20,15 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
             .HasColumnName("user_id")
             .IsRequired();
 
+        // Solo se persiste el hash SHA-256 (hex) del refresh token, nunca el valor en claro.
         builder.Property(e => e.Token)
             .HasColumnName("token")
-            .HasMaxLength(500)
+            .HasMaxLength(128)
             .IsRequired();
+
+        builder.HasIndex(e => e.Token)
+            .IsUnique()
+            .HasDatabaseName("uq_refresh_tokens_token");
 
         builder.Property(e => e.ExpiresAt)
             .HasColumnName("expires_at")
@@ -32,9 +37,20 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
         builder.Property(e => e.RevokedAt)
             .HasColumnName("revoked_at");
 
+        builder.Property(e => e.RevokedReason)
+            .HasColumnName("revoked_reason")
+            .HasMaxLength(100);
+
         builder.Property(e => e.CreatedByIp)
             .HasColumnName("created_by_ip")
             .HasMaxLength(50);
+
+        builder.Property(e => e.UserAgent)
+            .HasColumnName("user_agent")
+            .HasMaxLength(300);
+
+        builder.Property(e => e.LastUsedAt)
+            .HasColumnName("last_used_at");
 
         builder.Property(e => e.CreatedAt)
             .HasColumnName("created_at")

@@ -37,8 +37,7 @@ export class LoginComponent {
 
     this.authService.login(email!, password!).subscribe({
       next: (res) => {
-        this.authService.setTokens(res.accessToken, res.refreshToken);
-        this.authService.setUser(res.user);
+        this.authService.establishSession(res);
         this.branding.refresh();
         this.router.navigate(['/dashboard']);
       },

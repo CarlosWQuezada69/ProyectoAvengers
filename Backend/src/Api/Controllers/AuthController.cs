@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ProyectoAvengers.Application.Interfaces;
@@ -11,13 +11,61 @@ namespace ProyectoAvengers.Api.Controllers;
 [Route("api/v1/auth")]
 public class AuthController : ControllerBase
 {
+    private const string RefreshCookieName = "avengers_refresh";
+    private const string RefreshCookiePath = "/api/v1/auth";
+    private static readonly TimeSpan RefreshCookieLifetime = TimeSpan.FromDays(7);
+
     private readonly IAuthService _authService;
     private readonly ICurrentUserService _currentUser;
+    private readonly IWebHostEnvironment _environment;
 
-    public AuthController(IAuthService authService, ICurrentUserService currentUser)
+    public AuthController(IAuthService authService, ICurrentUserService currentUser, IWebHostEnvironment environment)
     {
         _authService = authService;
         _currentUser = currentUser;
+        _environment = environment;
+    }
+
+    private bool SecureCookie => Request.IsHttps || _environment.IsProduction();
+
+    private void SetRefreshCookie(string token)
+    {
+        Response.Cookies.Append(
+            RefreshCookieName,
+            token,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = SecureCookie,
+                SameSite = SameSiteMode.Strict,
+                Path = RefreshCookiePath,
+                MaxAge = RefreshCookieLifetime,
+                IsEssential = true
+            });
+    }
+
+    private void ClearRefreshCookie()
+    {
+        Response.Cookies.Delete(
+            RefreshCookieName,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = SecureCookie,
+                SameSite = SameSiteMode.Strict,
+                Path = RefreshCookiePath
+            });
+    }
+
+    private string? ResolveRefreshToken(RefreshTokenRequest? request)
+    {
+        if (!string.IsNullOrWhiteSpace(request?.RefreshToken))
+            return request.RefreshToken;
+
+        return Request.Cookies.TryGetValue(RefreshCookieName, out var cookie) &&
+               !string.IsNullOrWhiteSpace(cookie)
+            ? cookie
+            : null;
     }
 
     [HttpPost("login")]
@@ -35,32 +83,66 @@ public class AuthController : ControllerBase
                 Detail = detail
             });
 
+        if (!string.IsNullOrEmpty(response?.RefreshToken))
+            SetRefreshCookie(response.RefreshToken);
+
         return Ok(response);
     }
 
     [HttpPost("refresh-token")]
     [EnableRateLimiting("Auth")]
-    public async Task<ActionResult<RefreshTokenResponse>> RefreshToken([FromBody] RefreshTokenRequest request)
+    public async Task<ActionResult<RefreshTokenResponse>> RefreshToken([FromBody] RefreshTokenRequest? request)
     {
+        var refreshToken = ResolveRefreshToken(request);
+        if (string.IsNullOrWhiteSpace(refreshToken))
+        {
+            ClearRefreshCookie();
+            return Unauthorized(new ProblemDetails
+            {
+                Title = "Token inválido",
+                Status = 401,
+                Detail = "El refresh token no es válido."
+            });
+        }
+
         var (response, statusCode, title, detail) =
-            await _authService.RefreshTokenAsync(request.RefreshToken, _currentUser.GetIpAddress());
+            await _authService.RefreshTokenAsync(refreshToken, _currentUser.GetIpAddress());
 
         if (statusCode.HasValue)
+        {
+            ClearRefreshCookie();
             return StatusCode(statusCode.Value, new ProblemDetails
             {
                 Title = title,
                 Status = statusCode,
                 Detail = detail
             });
+        }
+
+        if (!string.IsNullOrEmpty(response?.RefreshToken))
+            SetRefreshCookie(response.RefreshToken);
 
         return Ok(response);
     }
 
     [HttpPost("logout")]
     [Authorize]
-    public async Task<ActionResult> Logout([FromBody] RefreshTokenRequest request)
+    public async Task<ActionResult> Logout([FromBody] RefreshTokenRequest? request)
     {
-        await _authService.LogoutAsync(request.RefreshToken);
+        var refreshToken = ResolveRefreshToken(request);
+        if (!string.IsNullOrWhiteSpace(refreshToken))
+            await _authService.LogoutAsync(refreshToken);
+        ClearRefreshCookie();
+        return Ok();
+    }
+
+    [HttpPost("logout-all")]
+    [Authorize]
+    [EnableRateLimiting("Auth")]
+    public async Task<ActionResult> LogoutAll()
+    {
+        await _authService.LogoutAllAsync(_currentUser.GetUserId());
+        ClearRefreshCookie();
         return Ok();
     }
 
@@ -68,8 +150,7 @@ public class AuthController : ControllerBase
     [EnableRateLimiting("Auth")]
     public async Task<ActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
     {
-        var apiBaseUrl = $"{Request.Scheme}://{Request.Host}";
-        var (_, _, resetUrl) = await _authService.ForgotPasswordAsync(request.Email, null, apiBaseUrl);
+        var (_, _, resetUrl) = await _authService.ForgotPasswordAsync(request.Email, null);
 
         var message = "Si el correo existe, recibirás instrucciones para recuperar tu contraseña.";
         return resetUrl == null
@@ -81,9 +162,8 @@ public class AuthController : ControllerBase
     [EnableRateLimiting("Auth")]
     public async Task<ActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
     {
-        var apiBaseUrl = $"{Request.Scheme}://{Request.Host}";
         var (success, message, statusCode) =
-            await _authService.ResetPasswordAsync(request.Token, request.NewPassword, apiBaseUrl);
+            await _authService.ResetPasswordAsync(request.Token, request.NewPassword);
 
         if (!success)
             return BadRequest(new ProblemDetails
@@ -93,6 +173,7 @@ public class AuthController : ControllerBase
                 Detail = message
             });
 
+        ClearRefreshCookie();
         return Ok(new { message = "Contraseña actualizada correctamente." });
     }
 

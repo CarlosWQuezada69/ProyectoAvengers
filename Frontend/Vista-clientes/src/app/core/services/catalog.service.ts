@@ -1,8 +1,9 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, of, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { ConsentService } from './consent.service';
 import { PagedResult } from '../models/paged-result';
 import { ProductDto, ProductListDto, ProductQuery } from '../models/product';
 import { CategoryDto } from '../models/category';
@@ -13,7 +14,12 @@ import { AboutInfoDto } from '../models/about';
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly http = inject(HttpClient);
+  private readonly consent = inject(ConsentService);
   private readonly apiUrl = environment.apiUrl;
+
+  private static readonly TRACKABLE_PAGES = new Set([
+    'home', 'catalog', 'about', 'product', 'contact', 'not-found'
+  ]);
 
   private readonly settingsSignal = signal<PublicSettings | null>(null);
   readonly settings = this.settingsSignal.asReadonly();
@@ -49,10 +55,14 @@ export class CatalogService {
   }
 
   trackView(productId: string): Observable<void> {
+    if (!this.consent.hasAnalyticsConsent()) return of(undefined);
     return this.http.post<void>(`${this.apiUrl}/products/${productId}/track-view`, null);
   }
 
   trackPageView(page: string): Observable<void> {
+    if (!this.consent.hasAnalyticsConsent() || !CatalogService.TRACKABLE_PAGES.has(page)) {
+      return of(undefined);
+    }
     return this.http.post<void>(`${this.apiUrl}/analytics/page-view`, { page });
   }
 

@@ -46,8 +46,16 @@ export class ChangePasswordComponent {
       next: () => {
         this.saving = false;
         this.toast.success('Contraseña actualizada. Vuelve a iniciar sesión.');
-        this.authService.clearTokens();
-        this.router.navigate(['/auth/login']);
+        this.authService.logout().subscribe({
+          complete: () => {
+            this.authService.clearSession();
+            this.router.navigate(['/auth/login'], { replaceUrl: true });
+          },
+          error: () => {
+            this.authService.clearSession();
+            this.router.navigate(['/auth/login'], { replaceUrl: true });
+          },
+        });
         this.cdr.markForCheck();
       },
       error: () => {

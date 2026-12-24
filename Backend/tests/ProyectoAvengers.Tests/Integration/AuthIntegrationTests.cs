@@ -1,9 +1,12 @@
 ﻿using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ProyectoAvengers.Infrastructure.Persistence;
+using ProyectoAvengers.Infrastructure.Services;
 using ProyectoAvengers.Shared.DTOs;
 using ProyectoAvengers.Shared.DTOs.Admin;
 using ProyectoAvengers.Shared.DTOs.Auth;
@@ -146,7 +149,7 @@ public class AuthIntegrationTests : IClassFixture<CustomWebApplicationFactory>
 
         Assert.Equal(2, tokens.Count);
         Assert.Single(tokens, t => t.UsedAt == null);
-        Assert.NotNull(tokens.Single(t => t.Token == firstToken.Token).UsedAt);
+        Assert.NotNull(tokens.Single(t => t.Token == TokenHasher.Hash(firstToken.Token)).UsedAt);
     }
 
     [Fact]
@@ -202,6 +205,103 @@ public class AuthIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(HttpStatusCode.BadRequest, reuse.StatusCode);
     }
 
+    [Fact]
+    public async Task Login_WithInactiveUser_ReturnsUnauthorized()
+    {
+        const string email = "inactive-login@example.com";
+        await SeedUserAsync(email, "Admin123!");
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var user = await context.Users.AsTracking().SingleAsync(u => u.Email == email);
+            user.UpdateDetails(user.FirstName, user.LastName, user.Phone, false);
+            await context.SaveChangesAsync();
+        }
+
+        var response = await _client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest
+        {
+            Email = email,
+            Password = "Admin123!"
+        });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task RefreshToken_AfterUserDeactivated_ReturnsUnauthorized()
+    {
+        const string email = "inactive-refresh@example.com";
+        await SeedUserAsync(email, "Admin123!");
+
+        var loginResponse = await _client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest
+        {
+            Email = email,
+            Password = "Admin123!"
+        });
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        var login = await loginResponse.Content.ReadFromJsonAsync<LoginResponse>();
+        Assert.NotNull(login);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var user = await context.Users.AsTracking().SingleAsync(u => u.Email == email);
+            user.UpdateDetails(user.FirstName, user.LastName, user.Phone, false);
+            await context.SaveChangesAsync();
+        }
+
+        var refresh = await _client.PostAsJsonAsync("/api/v1/auth/refresh-token", new RefreshTokenRequest
+        {
+            RefreshToken = login!.RefreshToken
+        });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, refresh.StatusCode);
+    }
+
+    [Fact]
+    public async Task ChangeEmailRequest_DoesNotExposeToken_AndStoresOnlyHash()
+    {
+        const string email = "email-change@example.com";
+        const string newEmail = "email-change-new@example.com";
+        await SeedUserAsync(email, "Admin123!");
+
+        var loginResponse = await _client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest
+        {
+            Email = email,
+            Password = "Admin123!"
+        });
+        var login = await loginResponse.Content.ReadFromJsonAsync<LoginResponse>();
+        Assert.NotNull(login);
+
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login!.AccessToken);
+
+        var response = await _client.PostAsJsonAsync("/api/v1/account/change-email/request", new
+        {
+            newEmail
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var rawBody = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("confirmationUrl", rawBody);
+        Assert.DoesNotContain("token", rawBody);
+
+        var emails = _factory.Services.GetRequiredService<TestEmailStore>();
+        var message = emails.Messages.Last(m => m.To == newEmail);
+        var match = Regex.Match(WebUtility.HtmlDecode(message.Body), @"confirm-email\?token=([A-Za-z0-9_\-]+)");
+        Assert.True(match.Success);
+        var rawToken = match.Groups[1].Value;
+
+        using var scope = _factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var request = await context.EmailChangeRequests
+            .IgnoreQueryFilters()
+            .SingleAsync(r => r.NewEmail == newEmail);
+        Assert.NotEqual(rawToken, request.Token);
+        Assert.Equal(TokenHasher.Hash(rawToken), request.Token);
+        Assert.Null(request.ConfirmedAt);
+    }
+
     private async Task<(Guid UserId, string Token)> GetActiveResetTokenAsync(string email)
     {
         using var scope = _factory.Services.CreateScope();
@@ -212,6 +312,15 @@ public class AuthIntegrationTests : IClassFixture<CustomWebApplicationFactory>
             .OrderByDescending(t => t.CreatedAt)
             .FirstAsync();
 
-        return (user.Id, token.Token);
+        // En BD solo se almacena el hash SHA-256; el token en claro viaja únicamente en el correo.
+        var emails = _factory.Services.GetRequiredService<TestEmailStore>();
+        var message = emails.Messages
+            .Last(m => m.To == email && m.Body.Contains("reset-password?token="));
+        var match = Regex.Match(WebUtility.HtmlDecode(message.Body), @"reset-password\?token=([A-Za-z0-9_\-]+)");
+        Assert.True(match.Success, "El correo de recuperación debe contener el token.");
+
+        var rawToken = match.Groups[1].Value;
+        Assert.Equal(token.Token, TokenHasher.Hash(rawToken));
+        return (user.Id, rawToken);
     }
 }

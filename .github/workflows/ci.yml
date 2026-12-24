@@ -1,0 +1,130 @@
+name: CI y seguridad
+
+on:
+  push:
+    branches: [desarrollo, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  backend:
+    name: Backend .NET (build + tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restaurar
+        run: dotnet restore Backend/tests/ProyectoAvengers.Tests/ProyectoAvengers.Tests.csproj
+      - name: Compilar
+        run: dotnet build Backend/tests/ProyectoAvengers.Tests/ProyectoAvengers.Tests.csproj --no-restore --configuration Release
+      - name: Pruebas
+        run: dotnet test Backend/tests/ProyectoAvengers.Tests/ProyectoAvengers.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+      - name: Publicar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-test-results
+          path: '**/test-results.trx'
+
+  frontend:
+    name: Frontend (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - Panel-administrativo
+          - Vista-clientes
+    defaults:
+      run:
+        working-directory: Frontend/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Frontend/${{ matrix.app }}/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+      - name: Compilar producción
+        run: npm run build
+      - name: Auditar dependencias de producción
+        run: npm audit --omit=dev --audit-level=high
+
+  sca-dotnet:
+    name: SCA .NET (paquetes vulnerables)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restaurar
+        run: dotnet restore Backend/src/Api/ProyectoAvengers.Api.csproj
+      - name: Verificar paquetes vulnerables (directos y transitivos)
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet list Backend/src/Api/ProyectoAvengers.Api.csproj package --include-transitive --vulnerable --format json > vuln.json
+          python3 - <<'PY'
+          import json, sys
+          data = json.load(open('vuln.json', encoding='utf-8-sig'))
+          findings = []
+          for project in data.get('projects', []):
+              for framework in project.get('frameworks', []):
+                  for pkg in framework.get('topLevelPackages', []) + framework.get('transitivePackages', []):
+                      if pkg.get('vulnerabilities'):
+                          findings.append((pkg.get('id'), pkg.get('resolvedVersion'), pkg.get('vulnerabilities')))
+          if findings:
+              print('Paquetes vulnerables encontrados:')
+              for item in findings:
+                  print(item)
+              sys.exit(1)
+          print('Sin vulnerabilidades conocidas en paquetes NuGet.')
+          PY
+
+  secret-scan:
+    name: Escaneo de secretos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  codeql:
+    name: SAST CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: csharp
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.language == 'csharp'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+      - if: matrix.language == 'csharp'
+        name: Compilar backend para CodeQL
+        run: dotnet build Backend/src/Api/ProyectoAvengers.Api.csproj --configuration Release
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"

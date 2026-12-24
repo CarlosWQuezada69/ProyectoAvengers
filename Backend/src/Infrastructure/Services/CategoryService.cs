@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ProyectoAvengers.Application.Interfaces;
 using ProyectoAvengers.Application.Mapping;
 using ProyectoAvengers.Domain.Entities;
+using ProyectoAvengers.Domain.Exceptions;
 using ProyectoAvengers.Infrastructure.Persistence;
 using ProyectoAvengers.Shared.DTOs.Admin;
 
@@ -35,25 +36,35 @@ public class CategoryService : ICategoryService
 
     public async Task<CategoryDto?> GetBySlugAsync(string slug)
     {
+        var normalized = (slug ?? string.Empty).Trim().ToLowerInvariant();
         var category = await _context.Categories
             .AsNoTracking()
             .Include(c => c.Children)
-            .FirstOrDefaultAsync(c => c.Slug == slug && c.IsActive);
+            .FirstOrDefaultAsync(c => c.Slug.ToLower() == normalized && c.IsActive);
 
         return category?.ToDto();
     }
 
     public async Task<CategoryDto> CreateAsync(CreateCategoryRequest request)
     {
-        if (await _context.Categories.AnyAsync(c => c.Slug == request.Slug))
-            throw new InvalidOperationException("Ya existe una categoría con ese slug.");
+        var slug = request.Slug.Trim().ToLowerInvariant();
 
-        var category = new Category(request.ParentCategoryId, request.Name,
-            request.Slug, request.Description, request.ImageUrl,
+        if (await _context.Categories.AnyAsync(c => c.Slug.ToLower() == slug))
+            throw new BusinessRuleException("Ya existe una categoría con ese slug.", 409);
+
+        var category = new Category(request.ParentCategoryId, request.Name.Trim(),
+            slug, request.Description, request.ImageUrl,
             request.IsActive, request.DisplayOrder);
 
         _context.Categories.Add(category);
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            throw new BusinessRuleException("Ya existe una categoría con ese slug.", 409);
+        }
 
         return category.ToDto();
     }
@@ -63,14 +74,24 @@ public class CategoryService : ICategoryService
         var category = await _context.Categories.AsTracking().FirstOrDefaultAsync(c => c.Id == id);
         if (category == null) return null;
 
-        if (await _context.Categories.AnyAsync(c => c.Slug == request.Slug && c.Id != id))
-            throw new InvalidOperationException("Ya existe otra categoría con ese slug.");
+        var slug = request.Slug.Trim().ToLowerInvariant();
 
-        category.UpdateDetails(request.ParentCategoryId, request.Name,
-            request.Slug, request.Description, request.ImageUrl,
+        if (await _context.Categories.AnyAsync(c => c.Id != id && c.Slug.ToLower() == slug))
+            throw new BusinessRuleException("Ya existe otra categoría con ese slug.", 409);
+
+        category.UpdateDetails(request.ParentCategoryId, request.Name.Trim(),
+            slug, request.Description, request.ImageUrl,
             request.IsActive, request.DisplayOrder);
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            throw new BusinessRuleException("Ya existe otra categoría con ese slug.", 409);
+        }
+
         return category.ToDto();
     }
 
@@ -84,7 +105,7 @@ public class CategoryService : ICategoryService
         if (category == null) return false;
 
         if (category.HasActiveProducts())
-            throw new InvalidOperationException("No se puede eliminar: tiene productos activos asociados.");
+            throw new BusinessRuleException("No se puede eliminar: tiene productos activos asociados.", 409);
 
         _context.Categories.Remove(category);
         await _context.SaveChangesAsync();

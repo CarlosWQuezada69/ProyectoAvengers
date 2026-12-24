@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ProyectoAvengers.Application.Interfaces;
@@ -59,9 +59,8 @@ public class AccountController : ControllerBase
     [EnableRateLimiting("Auth")]
     public async Task<ActionResult> ChangeEmailRequest([FromBody] ChangeEmailRequest request)
     {
-        var apiBaseUrl = $"{Request.Scheme}://{Request.Host}";
         var (success, message, confirmationUrl, statusCode) =
-            await _accountService.ChangeEmailRequestAsync(_currentUser.GetUserId(), request, apiBaseUrl);
+            await _accountService.ChangeEmailRequestAsync(_currentUser.GetUserId(), request);
 
         if (!success)
             return StatusCode(statusCode ?? 400, new ProblemDetails
@@ -82,20 +81,23 @@ public class AccountController : ControllerBase
         });
     }
 
-    [HttpGet("change-email/confirm")]
-    public async Task<ActionResult> ChangeEmailConfirm([FromQuery] ChangeEmailConfirmRequest request)
+    [HttpPost("change-email/confirm")]
+    [Authorize]
+    [EnableRateLimiting("Auth")]
+    public async Task<ActionResult> ChangeEmailConfirm([FromBody] ChangeEmailConfirmRequest request)
     {
         var (success, message, statusCode) =
-            await _accountService.ChangeEmailConfirmAsync(request.Token);
+            await _accountService.ChangeEmailConfirmAsync(request.Token, _currentUser.GetUserId());
 
         if (!success)
-            return BadRequest(new ProblemDetails
+            return StatusCode(statusCode ?? 400, new ProblemDetails
             {
-                Title = "Token inválido",
-                Status = statusCode,
+                Title = (statusCode ?? 400) == 403 ? "Prohibido" : "Token inválido",
+                Status = statusCode ?? 400,
                 Detail = message
             });
 
         return Ok(new { message = "Correo electrónico actualizado correctamente." });
     }
 }
+

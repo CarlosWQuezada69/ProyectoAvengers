@@ -24,11 +24,12 @@ Sistema full-stack de joyería con **tienda de clientes** y **panel de administr
 - Detalle de producto con galería, stock, cantidad y restricciones.
 - **Carrito como cotización**: imprimible en PDF (logo, negocio, RNC, dirección, N.º de cotización, tabla, subtotal y nota "sin valor de pago") y contacto por WhatsApp.
 - Footer con enlace discreto al panel (se oculta si `adminUrl` está vacío).
-- Tracking de vistas de página (`POST /api/v1/analytics/page-view`).
+- Tracking de vistas de página (`POST /api/v1/analytics/page-view`) con consentimiento previo y lista blanca de rutas.
+- Páginas de Aviso legal, Privacidad y Cookies, banner de consentimiento y cotizaciones numeradas en el servidor.
 
 **Backend**
 - Seeder robusto de permisos/rol SuperAdmin/usuario admin y **seeder de datos demo solo en `Development`** (catálogo, ajustes, slides) idempotente.
-- 28 tests xUnit (unitarios + integración con `WebApplicationFactory` + EF Core InMemory).
+- 62+ tests xUnit (unitarios, integración y regresión de seguridad) (unitarios + integración con `WebApplicationFactory` + EF Core InMemory).
 - Validación unificada de archivos de imagen y rate limiting.
 
 ## Estructura
@@ -101,3 +102,13 @@ Acceso admin: `admin@example.com` / `Admin123!`
 > - **ISO/IEC 27701** — Sistema de gestión de privacidad de la información (PIMS): bases legales, derechos de titulares y tratamiento de PII.
 >
 > La implementación se realizará de forma priorizada según la hoja de ruta del informe de auditoría.
+
+## Seguridad y cumplimiento (2026-12-24)
+
+- Remediación completa de los hallazgos de auditoría técnicos: ver [`REMEDIACION-2026-12-24.md`](REMEDIACION-2026-12-24.md).
+- Sesión del panel: access token solo en memoria y refresh token en cookie `HttpOnly`/`SameSite=Strict`; logout y `logout-all` revocan tokens en el servidor.
+- `Production` exige SMTP configurado (`Email:SmtpHost`, `Email:SmtpUser`, `Email:SmtpPassword`), `Jwt:Secret` (mínimo 32 caracteres), cadena de conexión y URLs de configuración; el arranque falla si faltan valores obligatorios.
+- Documentación de variables de entorno y credenciales locales (solo desarrollo): usar `dotnet user-secrets` o variables de entorno; no reutilizar `Admin123!` ni la contraseña `postgres` en producción.
+- CI en `.github/workflows/ci.yml`: build y tests .NET, build de ambos frontends, `npm audit --omit=dev`, SCA NuGet, CodeQL y escaneo de secretos con Gitleaks.
+- Guía de reporte responsable en [`SECURITY.md`](SECURITY.md).
+- **No certifica cumplimiento ISO/IEC 27001/27701/27034/27040/27018 por sí solo**: MFA, pentest externo, seguridad de infraestructura/despliegue, SPF/DKIM/DMARC y gobierno documental deben completarse y auditarse fuera del repositorio.

@@ -4,6 +4,35 @@
 
 ## Historial de sesiones
 
+### 2026-12-24 - Remediación de auditoría (seguridad, privacidad y calidad)
+
+**Backend**
+- Roles: jerarquía estricta, protección del último SuperAdmin, permisos filtrados y prohibición de elevar privilegios (CR-01/AL-01).
+- Cuentas: bloqueo de usuarios inactivos/eliminados en login, refresh y cada petición JWT mediante `security_stamp`; revocación de sesiones en cambios sensibles; `logout-all`.
+- Tokens: refresh/reset/cambio de correo almacenados como hash SHA-256; validación de refresh tolerante a concurrencia; limpieza de tokens expirados.
+- Correo: normalización y unicidad insensible a mayúsculas (`lower(email)`); confirmación de cambio de correo por `POST` autenticado y con token por hash; sin token en la respuesta.
+- Uploads: validación por firma mágica y lista blanca jpg/jpeg/png/webp; nombre aleatorio; CSP sandbox, `nosniff` y borrado canonicalizado contra path traversal.
+- Protección: rate limiting particionado por IP/usuario, CORS con credenciales, HSTS/HTTPS en producción, ForwardedHeaders, cabeceras CSP y `Cache-Control: no-store` en auth/perfil, fail-fast si falta SMTP o configuración obligatoria en producción.
+- Analítica: lista blanca de páginas, validación de producto, claves tolerantes a `_` y zona horaria de negocio `America/Santo_Domingo`.
+- Auditoría: redacción de PII/valores sensibles, registro de valores estructurados, filtrado por jerarquía del actor y `BusinessRuleException` sin filtrar detalles internos.
+- Cotizaciones: registro centralizado con UUID y número secuencial único (`COT-AAAA-####`), endpoint `POST /api/v1/quotes` y migración `AddQuoteRegistry`.
+- Migración `SecurityHardening` (stamps, índices únicos, metadatos de sesión, ampliación de tokens).
+
+**Panel administrativo**
+- Access token solo en memoria, refresh por cookie `HttpOnly`, interceptor con `refresh$` compartido, guards que verifican `/auth/me` y `exp`, logout real y cierre de todas las sesiones.
+- Inter que antes se cargaba de Google Fonts ahora es `@fontsource/inter` autoalojado; CSP y `Referrer-Policy` en `index.html`.
+
+**Tienda**
+- Inter autoalojado, sin scripts inline (preferencias de accesibilidad movidas al bundle) y CSP en `index.html`.
+- Páginas reales de Aviso legal, Privacidad y Cookies (Ley 172-13, 126-02 y 358-05), enlaces corregidos en el footer y banner de consentimiento de analítica con lista blanca de rutas.
+- Cotizaciones numeradas por el servidor (UUID + secuencia única) en lugar de `localStorage`; se conservan solo los datos por defecto no sensibles.
+
+**Calidad y gobierno**
+- 63 pruebas xUnit en verde; `npm run build` y `npm audit --omit=dev` sin vulnerabilidades en ambos frontends.
+- CI `.github/workflows/ci.yml` con builds, tests, SCA NuGet, CodeQL y Gitleaks; `SECURITY.md` y `REMEDIACION-2026-12-24.md`.
+- Dependencias actualizadas (.NET 8.0.34/8.0.11/System.Text.Json 8.0.6; Angular 22.3.x; zod 4.6.7).
+
+
 ### 2026-12-23 - Auditoría funcional completa (tienda, panel y API) y correcciones
 
 **Backend (API)**

@@ -9,7 +9,7 @@ public class UpdateProfileRequestValidator : AbstractValidator<UpdateProfileRequ
     {
         RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.LastName).NotEmpty().MaximumLength(100);
-        RuleFor(x => x.Phone).MaximumLength(20);
+        RuleFor(x => x.Phone).MaximumLength(30);
     }
 }
 
@@ -17,8 +17,11 @@ public class ChangePasswordRequestValidator : AbstractValidator<ChangePasswordRe
 {
     public ChangePasswordRequestValidator()
     {
-        RuleFor(x => x.CurrentPassword).NotEmpty();
-        RuleFor(x => x.NewPassword).NotEmpty().MinimumLength(8)
-            .WithMessage("La nueva contraseña debe tener al menos 8 caracteres.");
+        RuleFor(x => x.CurrentPassword).NotEmpty().MaximumLength(PasswordPolicy.MaxLength);
+        RuleFor(x => x.NewPassword).NotEmpty()
+            .MinimumLength(PasswordPolicy.MinLength)
+            .MaximumLength(PasswordPolicy.MaxLength)
+            .Matches("[A-Za-z]").WithMessage(PasswordPolicy.Rule)
+            .Matches("[0-9]").WithMessage(PasswordPolicy.Rule);
     }
 }

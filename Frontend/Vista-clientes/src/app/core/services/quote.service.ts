@@ -1,11 +1,23 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
+import { environment } from '../../../environments/environment';
 import { QuoteConditionFields } from '../models/quote';
 
 const DEFAULTS_KEY = 'avengers-quote-defaults';
 
+export interface QuoteRecordResponse {
+  id: string;
+  number: string;
+  sequence: number;
+  issuedAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class QuoteService {
+  private readonly http = inject(HttpClient);
+
   readonly isOpen = signal(false);
 
   open(): void {
@@ -16,22 +28,12 @@ export class QuoteService {
     this.isOpen.set(false);
   }
 
-  /** Número secuencial local (por año). No incrementa hasta confirmar la generación. */
-  peekNumber(date = new Date()): string {
-    const year = date.getFullYear();
-    return `COT-${year}-${String(this.readSequence(year) + 1).padStart(4, '0')}`;
-  }
-
-  consumeNumber(number: string, date = new Date()): void {
-    const match = /^COT-(\d{4})-(\d+)$/.exec(number);
-    const year = match ? Number(match[1]) : date.getFullYear();
-    const sequence = match ? Number(match[2]) : this.readSequence(year) + 1;
-
-    try {
-      localStorage.setItem(this.sequenceKey(year), String(sequence));
-    } catch {
-      // Sin almacenamiento: la numeración seguirá desde 1 en esta sesión.
-    }
+  /**
+   * Registra la cotización en el servidor y obtiene un UUID y un número secuencial
+   * único (COT-AAAA-####). No se guarda ninguna secuencia en el navegador.
+   */
+  createQuote(): Observable<QuoteRecordResponse> {
+    return this.http.post<QuoteRecordResponse>(`${environment.apiUrl}/quotes`, { currency: 'DOP' });
   }
 
   saveDefaults(defaults: QuoteConditionFields): void {
@@ -49,19 +51,5 @@ export class QuoteService {
     } catch {
       return {};
     }
-  }
-
-  private readSequence(year: number): number {
-    try {
-      const raw = localStorage.getItem(this.sequenceKey(year));
-      const value = Number(raw);
-      return Number.isFinite(value) && value > 0 ? value : 0;
-    } catch {
-      return 0;
-    }
-  }
-
-  private sequenceKey(year: number): string {
-    return `avengers-quote-seq-${year}`;
   }
 }

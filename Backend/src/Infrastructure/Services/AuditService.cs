@@ -9,10 +9,12 @@ namespace ProyectoAvengers.Infrastructure.Services;
 public class AuditService : IAuditService
 {
     private readonly AppDbContext _context;
+    private readonly ICurrentUserService _currentUser;
 
-    public AuditService(AppDbContext context)
+    public AuditService(AppDbContext context, ICurrentUserService currentUser)
     {
         _context = context;
+        _currentUser = currentUser;
     }
 
     public async Task<PaginatedResponse<AuditLogDto>> GetAuditLogsAsync(Guid? userId, string? entityName,
@@ -21,9 +23,26 @@ public class AuditService : IAuditService
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
+        var actorId = _currentUser.GetUserId();
+        if (actorId == null)
+            return new PaginatedResponse<AuditLogDto> { Data = [], Page = page, PageSize = pageSize, TotalCount = 0 };
+
+        var actorLevel = await _context.UserRoles
+            .AsNoTracking()
+            .Where(ur => ur.UserId == actorId.Value)
+            .Select(ur => ur.Role.HierarchyLevel)
+            .OrderByDescending(l => l)
+            .FirstOrDefaultAsync(ct);
+
+        if (actorLevel <= 0)
+            return new PaginatedResponse<AuditLogDto> { Data = [], Page = page, PageSize = pageSize, TotalCount = 0 };
+
         var query = _context.AuditLogs
             .AsNoTracking()
-            .Include(a => a.User)
+            .Include(a => a.User).ThenInclude(u => u!.UserRoles).ThenInclude(ur => ur.Role)
+            .Where(a => a.UserId == null ||
+                        a.UserId == actorId.Value ||
+                        (a.User != null && a.User.UserRoles.All(ur => ur.Role.HierarchyLevel < actorLevel)))
             .AsQueryable();
 
         if (userId.HasValue)

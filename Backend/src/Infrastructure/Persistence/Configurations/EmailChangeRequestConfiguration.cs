@@ -25,6 +25,7 @@ public class EmailChangeRequestConfiguration : IEntityTypeConfiguration<EmailCha
             .HasMaxLength(255)
             .IsRequired();
 
+        // Hash SHA-256 del token de un solo uso.
         builder.Property(e => e.Token)
             .HasColumnName("token")
             .HasMaxLength(255)
@@ -38,6 +39,9 @@ public class EmailChangeRequestConfiguration : IEntityTypeConfiguration<EmailCha
 
         builder.Property(e => e.ConfirmedAt)
             .HasColumnName("confirmed_at");
+
+        builder.Property(e => e.InvalidatedAt)
+            .HasColumnName("invalidated_at");
 
         builder.Property(e => e.CreatedAt)
             .HasColumnName("created_at")

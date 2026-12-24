@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Moq;
 using ProyectoAvengers.Application.Interfaces;
 using ProyectoAvengers.Domain.Entities;
@@ -18,6 +19,13 @@ public class DynamicBrandingTests
 
     private static SettingsService CreateSettingsService(AppDbContext context) =>
         new(context, Mock.Of<IFileStorage>());
+
+    private static IHostEnvironment CreateEnvironment(string name = "Testing")
+    {
+        var env = new Mock<IHostEnvironment>();
+        env.SetupGet(e => e.EnvironmentName).Returns(name);
+        return env.Object;
+    }
 
     [Fact]
     public async Task UpdateBusinessName_PropagatesBrandCopyAndAbout()
@@ -123,7 +131,7 @@ public class DynamicBrandingTests
             })
             .Returns(Task.CompletedTask);
 
-        var service = new AccountService(context, sender.Object, config);
+        var service = new AccountService(context, sender.Object, config, CreateEnvironment());
         var (success, _, _, _) = await service.ChangeEmailRequestAsync(
             user.Id,
             new ChangeEmailRequest { NewEmail = "ana.nueva@example.com" },
@@ -150,7 +158,7 @@ public class DynamicBrandingTests
 
         var config = new ConfigurationBuilder().Build();
         var sender = new Mock<IEmailSender>();
-        var service = new AccountService(context, sender.Object, config);
+        var service = new AccountService(context, sender.Object, config, CreateEnvironment());
 
         var (success, message, confirmationUrl, statusCode) = await service.ChangeEmailRequestAsync(
             user.Id,

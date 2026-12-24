@@ -32,6 +32,8 @@ public class TokenService : ITokenService
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Email, user.Email),
             new(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
+            new("stamp", user.SecurityStamp)
         };
 
         foreach (var role in roles)
@@ -44,6 +46,7 @@ public class TokenService : ITokenService
             issuer: _issuer,
             audience: _audience,
             claims: claims,
+            notBefore: DateTime.UtcNow,
             expires: DateTime.UtcNow.AddMinutes(_expiryMinutes),
             signingCredentials: _signingCredentials
         );
@@ -51,13 +54,7 @@ public class TokenService : ITokenService
         return (_tokenHandler.WriteToken(token), _expiryMinutes * 60);
     }
 
-    public string GenerateRefreshToken()
-    {
-        var randomBytes = new byte[64];
-        using var rng = RandomNumberGenerator.Create();
-        rng.GetBytes(randomBytes);
-        return Convert.ToBase64String(randomBytes);
-    }
+    public string GenerateRefreshToken() => TokenHasher.GenerateToken(64);
 
     public ClaimsPrincipal? ValidateRefreshToken(string token)
     {

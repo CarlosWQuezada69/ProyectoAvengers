@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Reflection;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +15,28 @@ public class AppDbContext : DbContext
 
     private static readonly HashSet<string> AuditExcludedProperties = new(StringComparer.Ordinal)
     {
-        "RowVersion", "ConcurrencyStamp", "UpdatedAt", "UpdatedByUserId"
+        "RowVersion", "ConcurrencyStamp", "UpdatedAt", "UpdatedByUserId", "SecurityStamp"
+    };
+
+    private static readonly HashSet<string> SensitiveProperties = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "PasswordHash", "Token", "SecurityStamp", "Password", "NewPassword", "RefreshToken",
+        "Config", "StructuredData"
+    };
+
+    private static readonly HashSet<string> EmailProperties = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Email", "NewEmail"
+    };
+
+    private static readonly HashSet<string> PhoneProperties = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Phone", "ContactPhone"
+    };
+
+    private static readonly HashSet<string> NameProperties = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "FirstName", "LastName"
     };
 
     public AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUserService currentUserService)
@@ -43,6 +64,7 @@ public class AppDbContext : DbContext
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<AboutInfo> AboutInfos => Set<AboutInfo>();
     public DbSet<AboutGallery> AboutGalleries => Set<AboutGallery>();
+    public DbSet<QuoteRecord> QuoteRecords => Set<QuoteRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -131,7 +153,7 @@ public class AppDbContext : DbContext
                 action,
                 entry.Entity.GetType().Name,
                 GetPrimaryKey(entry),
-                entry.State != EntityState.Added ? SerializeChanges(entry) : null,
+                SerializeChanges(entry),
                 ipAddress));
         }
 
@@ -178,26 +200,82 @@ public class AppDbContext : DbContext
 
         foreach (var prop in entry.Properties)
         {
-            if (!prop.IsModified)
+            if (entry.State == EntityState.Modified && !prop.IsModified)
                 continue;
 
             if (AuditExcludedProperties.Contains(prop.Metadata.Name))
                 continue;
 
-            var clrType = Nullable.GetUnderlyingType(prop.Metadata.ClrType) ?? prop.Metadata.ClrType;
-            if (clrType == typeof(byte[]))
+            var name = prop.Metadata.Name;
+
+            if (SensitiveProperties.Contains(name))
             {
-                changes[prop.Metadata.Name] = "[truncated]";
+                changes[name] = "[redacted]";
                 continue;
             }
 
-            var value = prop.CurrentValue;
-            if (value is string str && str.Length > 20)
-                changes[prop.Metadata.Name] = "[truncated]";
+            var clrType = Nullable.GetUnderlyingType(prop.Metadata.ClrType) ?? prop.Metadata.ClrType;
+            if (clrType == typeof(byte[]))
+            {
+                changes[name] = "[redacted]";
+                continue;
+            }
+
+            var current = RedactValue(name, prop.CurrentValue);
+            if (entry.State == EntityState.Added)
+            {
+                changes[name] = current;
+            }
             else
-                changes[prop.Metadata.Name] = prop.CurrentValue;
+            {
+                var original = RedactValue(name, prop.OriginalValue);
+                if (!Equals(prop.OriginalValue, prop.CurrentValue))
+                    changes[name] = new { old = original, @new = current };
+            }
         }
 
         return changes.Count > 0 ? JsonSerializer.Serialize(changes) : null;
+    }
+
+    /// <summary>
+    /// Minimiza PII y valores sensibles en la bitácora: nunca guarda tokens,
+    /// contraseñas ni correos/teléfonos/nombres completos en claro.
+    /// </summary>
+    private static object? RedactValue(string propertyName, object? value)
+    {
+        if (value is null) return null;
+
+        if (value is string str)
+        {
+            if (EmailProperties.Contains(propertyName))
+                return MaskEmail(str);
+            if (PhoneProperties.Contains(propertyName))
+                return MaskTail(str, 4);
+            if (NameProperties.Contains(propertyName))
+                return string.IsNullOrEmpty(str) ? str : str[..1] + "***";
+
+            if (str.Length > 200)
+                return str[..200] + "…";
+
+            return str;
+        }
+
+        return value;
+    }
+
+    private static string MaskEmail(string value)
+    {
+        var at = value.IndexOf('@');
+        if (at <= 0) return "[redacted]";
+        var local = value[..at];
+        var domain = value[(at + 1)..];
+        return $"{local[..1]}***@{domain}";
+    }
+
+    private static string MaskTail(string value, int visible)
+    {
+        if (string.IsNullOrEmpty(value)) return value;
+        if (value.Length <= visible) return "***";
+        return "***" + value[^visible..];
     }
 }

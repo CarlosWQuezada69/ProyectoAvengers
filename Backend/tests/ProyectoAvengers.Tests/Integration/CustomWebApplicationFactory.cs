@@ -37,6 +37,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 ["Jwt:Audience"] = "ProyectoAvengers",
                 ["Jwt:ExpiryMinutes"] = "15",
                 ["App:FrontendUrl"] = "http://localhost:4200",
+                ["App:ApiUrl"] = "http://localhost",
                 ["RateLimiting:AuthPermitLimit"] = "1000",
                 ["ConnectionStrings:Default"] = "Host=localhost;Database=test;Username=postgres;Password=test"
             });

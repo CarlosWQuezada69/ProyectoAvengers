@@ -36,11 +36,17 @@ public class TokenServiceTests
     }
 
     [Fact]
-    public void GenerateRefreshToken_Returns64ByteBase64String()
+    public void GenerateRefreshToken_Returns64ByteBase64UrlString()
     {
         var token = _tokenService.GenerateRefreshToken();
         Assert.NotNull(token);
-        var bytes = Convert.FromBase64String(token);
+        Assert.DoesNotContain("=", token);
+        Assert.DoesNotContain("+", token);
+        Assert.DoesNotContain("/", token);
+
+        var base64 = token.Replace('-', '+').Replace('_', '/');
+        base64 = base64.PadRight(base64.Length + (4 - base64.Length % 4) % 4, '=');
+        var bytes = Convert.FromBase64String(base64);
         Assert.Equal(64, bytes.Length);
     }
 

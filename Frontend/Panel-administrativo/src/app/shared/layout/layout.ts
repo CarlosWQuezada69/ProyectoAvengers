@@ -1,5 +1,5 @@
 import { Component, inject, HostListener, signal, ChangeDetectionStrategy } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BrandingService } from '../../core/services/branding.service';
 import { BrandComponent } from '../components/brand/brand';
@@ -24,6 +24,7 @@ interface MenuItem {
 export class LayoutComponent {
   private authService = inject(AuthService);
   protected branding = inject(BrandingService);
+  private router = inject(Router);
 
   constructor() {
     // Refresca el nombre/logo al entrar al panel por si la carga inicial
@@ -101,12 +102,26 @@ export class LayoutComponent {
   logout(): void {
     this.authService.logout().subscribe({
       next: () => {
-        this.authService.clearTokens();
-        window.location.href = '/auth/login';
+        this.authService.clearSession();
+        this.router.navigate(['/auth/login'], { replaceUrl: true });
       },
       error: () => {
-        this.authService.clearTokens();
-        window.location.href = '/auth/login';
+        // Aunque falle la red, el estado local se descarta para no dejar la sesión abierta.
+        this.authService.clearSession();
+        this.router.navigate(['/auth/login'], { replaceUrl: true });
+      },
+    });
+  }
+
+  logoutAll(): void {
+    this.authService.logoutAll().subscribe({
+      next: () => {
+        this.authService.clearSession();
+        this.router.navigate(['/auth/login'], { replaceUrl: true });
+      },
+      error: () => {
+        this.authService.clearSession();
+        this.router.navigate(['/auth/login'], { replaceUrl: true });
       },
     });
   }

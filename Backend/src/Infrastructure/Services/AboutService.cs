@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ProyectoAvengers.Application.Interfaces;
 using ProyectoAvengers.Application.Mapping;
 using ProyectoAvengers.Domain.Entities;
+using ProyectoAvengers.Domain.Exceptions;
 using ProyectoAvengers.Infrastructure.Persistence;
 using ProyectoAvengers.Infrastructure.Validation;
 using ProyectoAvengers.Shared.DTOs;
@@ -11,6 +12,11 @@ namespace ProyectoAvengers.Infrastructure.Services;
 
 public class AboutService : IAboutService
 {
+    private static readonly HashSet<string> AllowedSections = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "default", "founder", "employees", "location"
+    };
+
     private readonly AppDbContext _context;
     private readonly IFileStorage _fileStorage;
 
@@ -39,12 +45,16 @@ public class AboutService : IAboutService
 
         if (about == null)
         {
-            about = new AboutInfo(request.Title, request.History, request.Mission, request.Vision);
+            about = new AboutInfo(request.Title.Trim(), request.History.Trim(),
+                string.IsNullOrWhiteSpace(request.Mission) ? null : request.Mission.Trim(),
+                string.IsNullOrWhiteSpace(request.Vision) ? null : request.Vision.Trim());
             _context.AboutInfos.Add(about);
         }
         else
         {
-            about.UpdateDetails(request.Title, request.History, request.Mission, request.Vision);
+            about.UpdateDetails(request.Title.Trim(), request.History.Trim(),
+                string.IsNullOrWhiteSpace(request.Mission) ? null : request.Mission.Trim(),
+                string.IsNullOrWhiteSpace(request.Vision) ? null : request.Vision.Trim());
         }
 
         await _context.SaveChangesAsync(ct);
@@ -54,6 +64,13 @@ public class AboutService : IAboutService
 
     public async Task<AboutGalleryDto> UploadImageAsync(string section, FileUpload file, CancellationToken ct = default)
     {
+        var normalizedSection = (section ?? string.Empty).Trim().ToLowerInvariant();
+        if (!AllowedSections.Contains(normalizedSection))
+            throw new BusinessRuleException("Sección de galería no válida.", 400);
+
+        if (!file.HasFile)
+            throw new BusinessRuleException("Archivo vacío.", 400);
+
         var about = await _context.AboutInfos
             .Include(a => a.Galleries)
             .FirstOrDefaultAsync(ct);
@@ -65,21 +82,21 @@ public class AboutService : IAboutService
             await _context.SaveChangesAsync(ct);
         }
 
-        if (!ImageFileValidator.IsValid(file.ContentType, file.Length, out var error))
-            throw new InvalidOperationException(error ?? "Archivo no válido");
+        await using var stream = file.Content;
+        var validated = await ImageFileValidator.ValidateAsync(stream, file.ContentType, file.Length, ct: ct);
 
-        var folder = section switch
+        var (folder, altText) = normalizedSection switch
         {
-            "founder" => "about/founder",
-            "employees" => "about/employees",
-            "location" => "about/location",
-            _ => "about"
+            "founder" => ("about/founder", "Fundador"),
+            "employees" => ("about/employees", "Equipo"),
+            "location" => ("about/location", "Ubicación"),
+            _ => ("about", "Galería")
         };
 
-        await using var stream = file.Content;
-        var url = await _fileStorage.SaveAsync(stream, file.FileName, folder);
+        await using var validatedStream = new MemoryStream(validated.Bytes);
+        var url = await _fileStorage.SaveAsync(validatedStream, $"image.{validated.Extension}", folder, ct);
 
-        var image = about.AddImage(url, file.FileName, about.Galleries.Count, section);
+        var image = about.AddImage(url, altText, about.Galleries.Count, normalizedSection);
         _context.AboutGalleries.Add(image);
         await _context.SaveChangesAsync(ct);
 
@@ -102,7 +119,7 @@ public class AboutService : IAboutService
         if (image == null)
             return false;
 
-        await _fileStorage.DeleteAsync(image.Url);
+        await _fileStorage.DeleteAsync(image.Url, ct);
         _context.AboutGalleries.Remove(image);
         await _context.SaveChangesAsync(ct);
         return true;

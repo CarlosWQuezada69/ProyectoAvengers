@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { startWith } from 'rxjs';
+import { firstValueFrom, startWith } from 'rxjs';
 
 import { QuoteCurrency, QuoteCustomerType, QuoteLine, QuoteLineSetting, QuoteOptions } from '../../../core/models/quote';
 import { CatalogService } from '../../../core/services/catalog.service';
@@ -285,8 +285,9 @@ export class QuoteDialogComponent {
 
     try {
       const value = this.form.getRawValue() as QuoteFormValue;
-      const issuedAt = new Date();
-      const number = this.quote.peekNumber(issuedAt);
+      const record = await firstValueFrom(this.quote.createQuote());
+      const issuedAt = new Date(record.issuedAt);
+      const number = record.number;
       const settings = this.lineSettings();
       const lines: QuoteLine[] = this.cartLines().map((line, index) => ({
         ...line,
@@ -322,7 +323,6 @@ export class QuoteDialogComponent {
 
       await this.pdf.generate(options);
 
-      this.quote.consumeNumber(number, issuedAt);
       this.quote.saveDefaults({
         validity: value.validity,
         seller: value.seller,

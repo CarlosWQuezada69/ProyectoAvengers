@@ -1,6 +1,7 @@
-using System.Globalization;
+﻿using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using ProyectoAvengers.Application.Interfaces;
+using ProyectoAvengers.Domain;
 using ProyectoAvengers.Infrastructure.Persistence;
 using ProyectoAvengers.Shared.DTOs.Admin;
 
@@ -17,7 +18,7 @@ public class StatsService : IStatsService
 
     public async Task<OverviewStats> GetOverviewAsync(CancellationToken ct = default)
     {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = BusinessClock.Today;
 
         var totalProducts = await _context.Products.AsNoTracking().CountAsync(ct);
         var activeProducts = await _context.Products.AsNoTracking().CountAsync(p => p.IsActive, ct);
@@ -86,7 +87,9 @@ public class StatsService : IStatsService
     }
 
     public async Task<List<TopProductStat>> GetLowStockAsync(int threshold = 5, CancellationToken ct = default)
-        => await _context.Products
+    {
+        threshold = Math.Clamp(threshold, 1, 1000);
+        return await _context.Products
             .AsNoTracking()
             .Where(p => p.Stock > 0 && p.Stock <= threshold)
             .OrderBy(p => p.Stock)
@@ -103,11 +106,12 @@ public class StatsService : IStatsService
                 Count = p.Stock
             })
             .ToListAsync(ct);
+    }
 
     public async Task<List<DailyViewsStat>> GetDailyViewsAsync(int days = 7, CancellationToken ct = default)
     {
         days = Math.Clamp(days, 1, 60);
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = BusinessClock.Today;
         var start = today.AddDays(-(days - 1));
 
         var productRows = await _context.ProductStatsDailies
@@ -161,13 +165,19 @@ public class StatsService : IStatsService
             ["not-found"] = "No encontrada"
         };
 
+        var allowedKeys = new HashSet<string>(labels.Keys, StringComparer.OrdinalIgnoreCase);
+
         return rows
-            .Select(r => new { Key = NormalizePageKey(r.Key), r.Count })
+            .Select(r =>
+            {
+                var normalized = NormalizePageKey(r.Key);
+                return new { Key = allowedKeys.Contains(normalized) ? normalized.ToLowerInvariant() : "other", r.Count };
+            })
             .GroupBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
             .Select(g => new PageViewsStat
             {
                 PageKey = g.Key,
-                PageLabel = labels.TryGetValue(g.Key, out var label) ? label : g.Key,
+                PageLabel = labels.TryGetValue(g.Key, out var label) ? label : "Otras páginas",
                 Count = g.Sum(x => x.Count)
             })
             .OrderByDescending(x => x.Count)
@@ -192,3 +202,4 @@ public class StatsService : IStatsService
         };
     }
 }
+

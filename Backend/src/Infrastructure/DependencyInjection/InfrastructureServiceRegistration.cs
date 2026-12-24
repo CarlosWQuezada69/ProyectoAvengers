@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProyectoAvengers.Application.Interfaces;
 using ProyectoAvengers.Infrastructure.BackgroundJobs;
@@ -40,31 +41,44 @@ public static class InfrastructureServiceRegistration
         services.AddScoped<IAboutService, AboutService>();
         services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<IStatsService, StatsService>();
-
-        var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production";
+        services.AddScoped<IQuoteRegistryService, QuoteRegistryService>();
 
         var smtpHost = configuration["Email:SmtpHost"] ?? Environment.GetEnvironmentVariable("EMAIL_SMTP_HOST");
-        var smtpPort = configuration["Email:SmtpPort"] ?? Environment.GetEnvironmentVariable("EMAIL_SMTP_PORT") ?? "587";
+        var smtpPortRaw = configuration["Email:SmtpPort"] ?? Environment.GetEnvironmentVariable("EMAIL_SMTP_PORT") ?? "587";
         var smtpUser = configuration["Email:SmtpUser"] ?? Environment.GetEnvironmentVariable("EMAIL_SMTP_USER");
         var smtpPass = configuration["Email:SmtpPassword"] ?? Environment.GetEnvironmentVariable("EMAIL_SMTP_PASSWORD");
-        var fromEmail = configuration["Email:FromEmail"] ?? Environment.GetEnvironmentVariable("EMAIL_FROM") ?? "noreply@avengers.com";
+        var fromEmail = configuration["Email:FromEmail"] ?? Environment.GetEnvironmentVariable("EMAIL_FROM");
+        if (string.IsNullOrWhiteSpace(fromEmail))
+        {
+            var businessName = configuration["Branding:DefaultBusinessName"] ?? "Pro-Avengers";
+            fromEmail = $"noreply@{businessName.Replace(" ", string.Empty).ToLowerInvariant()}.local";
+        }
 
-        if (!string.IsNullOrWhiteSpace(smtpHost) && !string.IsNullOrWhiteSpace(smtpUser))
+        if (!int.TryParse(smtpPortRaw, out var smtpPort) || smtpPort <= 0 || smtpPort > 65535)
+            throw new InvalidOperationException("Email:SmtpPort no es un puerto válido.");
+
+        var smtpConfigured = !string.IsNullOrWhiteSpace(smtpHost) &&
+                             !string.IsNullOrWhiteSpace(smtpUser) &&
+                             !string.IsNullOrWhiteSpace(smtpPass);
+
+        if (!smtpConfigured)
         {
             services.AddScoped<IEmailSender>(sp =>
             {
-                var logger = sp.GetRequiredService<ILogger<SmtpEmailSender>>();
-                return new SmtpEmailSender(smtpHost, int.Parse(smtpPort), smtpUser, smtpPass ?? string.Empty, fromEmail, logger);
+                var hostEnvironment = sp.GetRequiredService<IHostEnvironment>();
+                if (hostEnvironment.IsProduction())
+                    throw new InvalidOperationException(
+                        "SMTP no está configurado en producción (Email:SmtpHost, Email:SmtpUser y Email:SmtpPassword). " +
+                        "No se permite MockEmailSender en Production.");
+
+                return new MockEmailSender(sp.GetRequiredService<ILogger<MockEmailSender>>());
             });
         }
         else
         {
             services.AddScoped<IEmailSender>(sp =>
-            {
-                var logger = sp.GetRequiredService<ILogger<MockEmailSender>>();
-                logger.LogWarning("SMTP no configurado (Email:SmtpHost/Email:SmtpUser). Usando MockEmailSender en el entorno {Environment}. Configura SMTP para envíos reales.", environment);
-                return new MockEmailSender(logger);
-            });
+                new SmtpEmailSender(smtpHost!, smtpPort, smtpUser!, smtpPass!, fromEmail,
+                    sp.GetRequiredService<ILogger<SmtpEmailSender>>()));
         }
 
         var storagePath = configuration["FileStorage:Path"] ?? Path.Combine(Directory.GetCurrentDirectory(), "uploads");

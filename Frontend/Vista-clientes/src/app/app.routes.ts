@@ -19,6 +19,21 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/about/about-page').then((m) => m.AboutPageComponent)
   },
   {
+    path: 'aviso-legal',
+    loadComponent: () => import('./pages/legal/legal-page').then((m) => m.LegalPageComponent),
+    data: { kind: 'aviso-legal' }
+  },
+  {
+    path: 'privacidad',
+    loadComponent: () => import('./pages/legal/legal-page').then((m) => m.LegalPageComponent),
+    data: { kind: 'privacidad' }
+  },
+  {
+    path: 'cookies',
+    loadComponent: () => import('./pages/legal/legal-page').then((m) => m.LegalPageComponent),
+    data: { kind: 'cookies' }
+  },
+  {
     path: '**',
     loadComponent: () =>
       import('./pages/not-found/not-found-page').then((m) => m.NotFoundPageComponent)

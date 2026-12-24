@@ -13,4 +13,7 @@
 <app-cart-drawer />
 <app-quote-dialog />
 <app-whatsapp-float />
+@if (consent.needsDecision()) {
+  <app-cookie-banner />
+}
 <app-accessibility-panel />

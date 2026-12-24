@@ -5,6 +5,7 @@ import { filter } from 'rxjs';
 
 import { AccessibilityService } from './core/services/accessibility.service';
 import { CatalogService } from './core/services/catalog.service';
+import { ConsentService } from './core/services/consent.service';
 import { SeoService } from './core/services/seo.service';
 import { SiteHeaderComponent } from './shared/layout/site-header';
 import { SiteFooterComponent } from './shared/layout/site-footer';
@@ -13,6 +14,7 @@ import { ProductMobileBarComponent } from './shared/components/product-mobile-ba
 import { QuoteDialogComponent } from './shared/components/quote-dialog/quote-dialog';
 import { WhatsAppFloatComponent } from './shared/components/whatsapp-float/whatsapp-float';
 import { AccessibilityPanelComponent } from './shared/components/accessibility-panel/accessibility-panel';
+import { CookieBannerComponent } from './shared/components/cookie-banner/cookie-banner';
 
 @Component({
   selector: 'app-root',
@@ -24,7 +26,8 @@ import { AccessibilityPanelComponent } from './shared/components/accessibility-p
     CartDrawerComponent,
     QuoteDialogComponent,
     WhatsAppFloatComponent,
-    AccessibilityPanelComponent
+    AccessibilityPanelComponent,
+    CookieBannerComponent
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.scss']
@@ -34,6 +37,7 @@ export class App {
   private readonly seo = inject(SeoService);
   private readonly router = inject(Router);
   private readonly a11y = inject(AccessibilityService);
+  protected readonly consent = inject(ConsentService);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Fallback de transición de página cuando el navegador no soporta View Transitions. */
@@ -208,13 +212,20 @@ export class App {
     const path = url.split('#')[0].split('?')[0];
     const segments = path.split('/').filter(Boolean);
 
-    let page: string;
-    if (segments.length === 0) page = 'home';
-    else if (segments[0] === 'productos' && segments.length > 1) page = 'product';
-    else if (segments[0] === 'productos') page = 'catalog';
-    else if (segments[0] === 'acerca' || segments[0] === 'acerca-de') page = 'about';
-    else page = segments[0];
+    // Solo se envían claves de la lista blanca del backend; rutas desconocidas o legales no generan métricas.
+    const page = this.resolveTrackedPage(segments);
+    if (page) {
+      this.catalog.trackPageView(page).subscribe();
+    }
+  }
 
-    this.catalog.trackPageView(page).subscribe();
+  private resolveTrackedPage(segments: string[]): string | null {
+    if (segments.length === 0) return 'home';
+    if (segments[0] === 'productos') return segments.length > 1 ? 'product' : 'catalog';
+    if (segments[0] === 'acerca' || segments[0] === 'acerca-de') return 'about';
+    if (segments[0] === 'aviso-legal' || segments[0] === 'privacidad' || segments[0] === 'cookies') {
+      return null;
+    }
+    return 'not-found';
   }
 }

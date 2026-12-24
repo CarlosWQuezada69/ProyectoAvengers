@@ -20,6 +20,7 @@ public class PasswordResetTokenConfiguration : IEntityTypeConfiguration<Password
             .HasColumnName("user_id")
             .IsRequired();
 
+        // Hash SHA-256 del token de un solo uso.
         builder.Property(e => e.Token)
             .HasColumnName("token")
             .HasMaxLength(255)

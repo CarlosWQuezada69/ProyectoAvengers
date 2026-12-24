@@ -28,10 +28,17 @@ public class SmtpEmailSender : IEmailSender
     {
         try
         {
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(15));
+
             using var client = new SmtpClient(_host, _port)
             {
                 Credentials = new NetworkCredential(_user, _password),
-                EnableSsl = _port == 587
+                DeliveryMethod = SmtpDeliveryMethod.Network,
+                UseDefaultCredentials = false,
+                // 465 es SMTPS (TLS implícito); 587/25 usan STARTTLS.
+                EnableSsl = _port != 25,
+                Timeout = 15000
             };
 
             using var message = new MailMessage(_fromEmail, to, subject, body)
@@ -39,12 +46,22 @@ public class SmtpEmailSender : IEmailSender
                 IsBodyHtml = body.Contains('<')
             };
 
-            await client.SendMailAsync(message, cancellationToken);
-            _logger.LogInformation("Email sent to {To} with subject {Subject}", to, subject);
+            await client.SendMailAsync(message, timeoutCts.Token);
+            _logger.LogInformation("Correo enviado a {MaskedTo} con asunto {Subject}", Mask(to), subject);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send email to {To}", to);
+            // No se registra el cuerpo (puede contener tokens/enlaces de un solo uso).
+            _logger.LogError(ex, "No se pudo enviar el correo a {MaskedTo} con asunto {Subject}", Mask(to), subject);
+            throw;
         }
+    }
+
+    private static string Mask(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return "(vacío)";
+        var at = email.IndexOf('@');
+        if (at <= 1) return "***";
+        return $"{email[0]}***{email[at..]}";
     }
 }

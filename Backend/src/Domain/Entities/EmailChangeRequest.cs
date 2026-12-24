@@ -8,6 +8,7 @@ public class EmailChangeRequest
     public string Token { get; private set; } = string.Empty;
     public DateTime ExpiresAt { get; private set; }
     public DateTime? ConfirmedAt { get; private set; }
+    public DateTime? InvalidatedAt { get; private set; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
 
     public User User { get; private set; } = null!;
@@ -18,7 +19,7 @@ public class EmailChangeRequest
     {
         Id = Guid.NewGuid();
         UserId = userId;
-        NewEmail = newEmail;
+        NewEmail = newEmail.Trim().ToLowerInvariant();
         Token = token;
         ExpiresAt = expiresAt;
         CreatedAt = DateTime.UtcNow;
@@ -27,5 +28,10 @@ public class EmailChangeRequest
     public void Confirm()
     {
         ConfirmedAt = DateTime.UtcNow;
+    }
+
+    public void Invalidate()
+    {
+        InvalidatedAt = DateTime.UtcNow;
     }
 }

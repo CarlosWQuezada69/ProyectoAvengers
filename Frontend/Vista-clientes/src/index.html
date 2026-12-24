@@ -15,26 +15,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Joyería de edición limitada">
   <meta name="twitter:description" content="Joyería de edición limitada inspirada en los héroes más poderosos de la Tierra.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://localhost:5167; font-src 'self' data:; connect-src 'self' http://localhost:5167 ws://localhost:4201; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="icon" type="image/x-icon" href="favicon.ico" id="app-favicon">
-  <script>
-    (function () {
-      try {
-        var prefs = JSON.parse(localStorage.getItem('avengers-joyeria-a11y') || '{}');
-        var root = document.documentElement;
-        if (prefs.textScale === 'large' || prefs.textScale === 'xlarge') {
-          root.dataset.textScale = prefs.textScale;
-        }
-        if (prefs.highContrast === true) root.dataset.a11yContrast = 'true';
-        if (prefs.reduceMotion === true) root.dataset.a11yMotion = 'reduce';
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          root.dataset.a11yMotion = 'reduce';
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
   <app-root></app-root>

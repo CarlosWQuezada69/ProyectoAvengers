@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Levanta el proyecto ProyectoAvengers (backend + frontend) y crea un usuario admin de login.
 
+Herramienta SOLO para desarrollo local. No usar en producción: la conexión a la BD y las
+credenciales del admin pueden configurarse con PROYECTO_AVENGERS_DB_CONNECTION,
+ADMIN_EMAIL y ADMIN_PASSWORD en lugar de los valores locales por defecto.
+
 Uso:
     python3 dev.py                          # todo: postgres + backend + frontend
     python3 dev.py --email admin@correo.com --password MiClave123!
@@ -32,7 +36,10 @@ FRONTEND_DIR = ROOT / "Frontend" / "Panel-administrativo"
 
 API_URL = "http://localhost:5167"
 FRONTEND_URL = "http://localhost:4200"
-DB_CONNECTION = "Host=localhost;Database=proyecto_avengers;Username=postgres;Password=postgres"
+DB_CONNECTION = os.environ.get(
+    "PROYECTO_AVENGERS_DB_CONNECTION",
+    "Host=localhost;Database=proyecto_avengers;Username=postgres;Password=postgres",
+)
 
 CYAN = "\033[96m"
 GREEN = "\033[92m"
@@ -231,8 +238,16 @@ def verify_login(email: str, password: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Levanta backend y frontend de ProyectoAvengers")
-    parser.add_argument("--email", default="admin@example.com", help="Email del usuario admin (default: admin@example.com)")
-    parser.add_argument("--password", default="Admin123!", help="Contraseña del usuario admin (default: Admin123!)")
+    parser.add_argument(
+        "--email",
+        default=os.environ.get("ADMIN_EMAIL", "admin@example.com"),
+        help="Email del usuario admin (default: env ADMIN_EMAIL o admin@example.com)",
+    )
+    parser.add_argument(
+        "--password",
+        default=os.environ.get("ADMIN_PASSWORD", "Admin123!"),
+        help="Contraseña del usuario admin (default: env ADMIN_PASSWORD o Admin123!)",
+    )
     parser.add_argument("--backend-only", action="store_true", help="Solo levantar la API")
     parser.add_argument("--frontend-only", action="store_true", help="Solo levantar el frontend")
     parser.add_argument("--no-migrations", action="store_true", help="No aplicar migraciones")

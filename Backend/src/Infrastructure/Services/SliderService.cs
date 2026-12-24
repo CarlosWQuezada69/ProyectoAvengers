@@ -36,15 +36,14 @@ public class SliderService : ISliderService
     {
         string? imageUrl = null;
 
-        if (imageStream != null && imageFileName != null && imageContentType != null)
+        if (imageStream != null && imageContentType != null)
         {
-            if (!ImageFileValidator.IsValid(imageContentType, imageStream.Length, out var error))
-                throw new InvalidOperationException(error);
-
-            imageUrl = await _fileStorage.SaveAsync(imageStream, imageFileName, "slider");
+            var validated = await ImageFileValidator.ValidateAsync(imageStream, imageContentType, imageStream.Length);
+            await using var validatedStream = new MemoryStream(validated.Bytes);
+            imageUrl = await _fileStorage.SaveAsync(validatedStream, $"slider.{validated.Extension}", "slider");
         }
 
-        var item = new SliderItem(request.Title, request.Subtitle, imageUrl ?? string.Empty,
+        var item = new SliderItem(request.Title.Trim(), request.Subtitle, imageUrl ?? string.Empty,
             request.LinkUrl, request.DisplayOrder,
             UtcDateTimeUtils.Normalize(request.StartsAt),
             UtcDateTimeUtils.Normalize(request.EndsAt), request.IsActive, _currentUser.GetUserId(),
@@ -62,19 +61,19 @@ public class SliderService : ISliderService
         var item = await _context.SliderItems.AsTracking().FirstOrDefaultAsync(s => s.Id == id);
         if (item == null) return null;
 
-        if (imageStream != null && imageFileName != null && imageContentType != null)
+        if (imageStream != null && imageContentType != null)
         {
-            if (!ImageFileValidator.IsValid(imageContentType, imageStream.Length, out var error))
-                throw new InvalidOperationException(error);
+            var validated = await ImageFileValidator.ValidateAsync(imageStream, imageContentType, imageStream.Length);
+            await using var validatedStream = new MemoryStream(validated.Bytes);
+            var imageUrl = await _fileStorage.SaveAsync(validatedStream, $"slider.{validated.Extension}", "slider");
 
             if (!string.IsNullOrEmpty(item.ImageUrl))
                 await _fileStorage.DeleteAsync(item.ImageUrl);
 
-            var imageUrl = await _fileStorage.SaveAsync(imageStream, imageFileName, "slider");
             item.UpdateImage(imageUrl);
         }
 
-        item.UpdateDetails(request.Title, request.Subtitle, request.LinkUrl,
+        item.UpdateDetails(request.Title.Trim(), request.Subtitle, request.LinkUrl,
             request.DisplayOrder, UtcDateTimeUtils.Normalize(request.StartsAt),
             UtcDateTimeUtils.Normalize(request.EndsAt), request.IsActive,
             request.Description, request.CtaLabel);
@@ -101,6 +100,7 @@ public class SliderService : ISliderService
     {
         var ids = order.Select(o => o.Id).ToList();
         var items = await _context.SliderItems
+            .AsTracking()
             .Where(s => ids.Contains(s.Id))
             .ToListAsync();
 

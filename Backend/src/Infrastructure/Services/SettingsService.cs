@@ -1,7 +1,9 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using ProyectoAvengers.Application.Interfaces;
 using ProyectoAvengers.Domain.Entities;
+using ProyectoAvengers.Domain.Exceptions;
 using ProyectoAvengers.Infrastructure.Persistence;
 using ProyectoAvengers.Infrastructure.Validation;
 using ProyectoAvengers.Shared.DTOs;
@@ -15,6 +17,20 @@ public class SettingsService : ISettingsService
     [
         "copyright_text", "seo_title", "seo_description", "seo_keywords"
     ];
+
+    private static readonly HashSet<string> AllowedKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "logo_url", "business_name", "copyright_text", "rnc", "address",
+        "contact_email", "contact_phone", "contact_whatsapp", "social_links",
+        "contact_emails", "contact_phones", "seo_title", "seo_description", "seo_keywords"
+    };
+
+    private static readonly HashSet<string> JsonListKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "social_links", "contact_emails", "contact_phones"
+    };
+
+    private static readonly Regex EmailRegex = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
 
     private readonly AppDbContext _context;
     private readonly IFileStorage _fileStorage;
@@ -43,24 +59,30 @@ public class SettingsService : ISettingsService
     public async Task<SiteSettingDto> UpdateSettingAsync(string key, UpdateSiteSettingRequest request,
         Guid? userId, CancellationToken ct = default)
     {
+        var normalizedKey = (key ?? string.Empty).Trim().ToLowerInvariant();
+        if (!AllowedKeys.Contains(normalizedKey))
+            throw new BusinessRuleException("Clave de configuración no permitida.", 400);
+
+        var value = ValidateAndNormalizeValue(normalizedKey, request.Value);
+
         var setting = await _context.SiteSettings
             .AsTracking()
-            .FirstOrDefaultAsync(s => s.Key == key, ct);
+            .FirstOrDefaultAsync(s => s.Key == normalizedKey, ct);
 
         var previousValue = setting?.Value;
 
         if (setting == null)
         {
-            setting = new SiteSetting(key, request.Value, userId);
+            setting = new SiteSetting(normalizedKey, value, userId);
             _context.SiteSettings.Add(setting);
         }
         else
         {
-            setting.UpdateValue(request.Value, userId);
+            setting.UpdateValue(value, userId);
         }
 
-        if (string.Equals(key, "business_name", StringComparison.OrdinalIgnoreCase))
-            await PropagateBusinessNameAsync(previousValue, request.Value, userId, ct);
+        if (string.Equals(normalizedKey, "business_name", StringComparison.OrdinalIgnoreCase))
+            await PropagateBusinessNameAsync(previousValue, value, userId, ct);
 
         await _context.SaveChangesAsync(ct);
 
@@ -70,6 +92,84 @@ public class SettingsService : ISettingsService
             Value = setting.Value,
             UpdatedAt = setting.UpdatedAt
         };
+    }
+
+    private static string? ValidateAndNormalizeValue(string key, string? rawValue)
+    {
+        var value = rawValue?.Trim();
+        if (value is { Length: > 20000 })
+            throw new BusinessRuleException("El valor de configuración es demasiado largo.", 400);
+
+        var maxLength = key switch
+        {
+            "business_name" => 150,
+            "copyright_text" => 500,
+            "rnc" => 50,
+            "address" => 500,
+            "contact_email" => 255,
+            "contact_phone" or "contact_whatsapp" => 50,
+            "seo_title" => 200,
+            "seo_description" => 1000,
+            "seo_keywords" => 500,
+            _ => 5000
+        };
+
+        if (value != null && value.Length > maxLength)
+            throw new BusinessRuleException($"El valor de '{key}' supera el máximo de {maxLength} caracteres.", 400);
+
+        if (key == "business_name" && string.IsNullOrWhiteSpace(value))
+            throw new BusinessRuleException("El nombre del negocio es obligatorio.", 400);
+
+        if (key == "contact_email" && !string.IsNullOrWhiteSpace(value) && !EmailRegex.IsMatch(value))
+            throw new BusinessRuleException("El correo de contacto no es válido.", 400);
+
+        if (key == "logo_url" && !string.IsNullOrWhiteSpace(value) && !IsSafeLogoUrl(value))
+            throw new BusinessRuleException("La URL del logo no es válida.", 400);
+
+        if (JsonListKeys.Contains(key) && !string.IsNullOrWhiteSpace(value))
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(value);
+                if (doc.RootElement.ValueKind != JsonValueKind.Array)
+                    throw new BusinessRuleException($"'{key}' debe ser una lista JSON.", 400);
+                if (key == "social_links")
+                {
+                    foreach (var item in doc.RootElement.EnumerateArray())
+                    {
+                        if (item.ValueKind == JsonValueKind.Object &&
+                            item.TryGetProperty("url", out var urlElement) &&
+                            urlElement.ValueKind == JsonValueKind.String &&
+                            !IsSafeLink(urlElement.GetString()))
+                            throw new BusinessRuleException("Una URL de red social no es válida.", 400);
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                throw new BusinessRuleException($"'{key}' debe ser una lista JSON válida.", 400);
+            }
+        }
+
+        return string.IsNullOrEmpty(value) ? null : value;
+    }
+
+    private static bool IsSafeLogoUrl(string value)
+    {
+        var trimmed = value.Trim();
+        if (trimmed.StartsWith("/uploads/", StringComparison.Ordinal) && !trimmed.Contains("..", StringComparison.Ordinal))
+            return true;
+        return Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) &&
+               (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+    }
+
+    private static bool IsSafeLink(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return false;
+        var trimmed = value.Trim();
+        if (trimmed.StartsWith('/')) return !trimmed.StartsWith("//");
+        return Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) &&
+               (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
     }
 
     /// <summary>
@@ -140,7 +240,7 @@ public class SettingsService : ISettingsService
     {
         if (string.IsNullOrWhiteSpace(title)) return title;
 
-        var separator = Regex.Match(title, @"\s*([·|])\s*");
+        var separator = Regex.Match(title, @"\s*([–|·])\s*");
         if (!separator.Success) return title;
 
         var suffix = title[(separator.Index + separator.Length)..].Trim();
@@ -167,14 +267,16 @@ public class SettingsService : ISettingsService
     public async Task<SiteSettingDto> UploadLogoAsync(FileUpload file, Guid? userId, CancellationToken ct = default)
     {
         if (!file.HasFile)
-            throw new InvalidOperationException("Archivo vacío");
-
-        if (!ImageFileValidator.IsValid(file.ContentType, file.Length, out var error,
-                allowedTypes: ImageFileValidator.LogoMimeTypes, maxSizeBytes: 2 * 1024 * 1024))
-            throw new InvalidOperationException(error ?? "Archivo no válido");
+            throw new BusinessRuleException("Archivo vacío.", 400);
 
         await using var stream = file.Content;
-        var url = await _fileStorage.SaveAsync(stream, file.FileName, "logo");
+        var validated = await ImageFileValidator.ValidateAsync(
+            stream, file.ContentType, file.Length,
+            allowedTypes: ImageFileValidator.LogoMimeTypes,
+            maxSizeBytes: 2 * 1024 * 1024, ct);
+
+        await using var validatedStream = new MemoryStream(validated.Bytes);
+        var url = await _fileStorage.SaveAsync(validatedStream, $"logo.{validated.Extension}", "logo", ct);
 
         var setting = await _context.SiteSettings
             .AsTracking()
@@ -188,7 +290,7 @@ public class SettingsService : ISettingsService
         else
         {
             if (!string.IsNullOrEmpty(setting.Value))
-                await _fileStorage.DeleteAsync(setting.Value);
+                await _fileStorage.DeleteAsync(setting.Value, ct);
 
             setting.UpdateValue(url, userId);
         }

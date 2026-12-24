@@ -10,6 +10,7 @@ public class User
     public string? Phone { get; private set; }
     public bool IsActive { get; private set; } = true;
     public bool EmailConfirmed { get; private set; }
+    public string SecurityStamp { get; private set; } = string.Empty;
     public int FailedLoginAttempts { get; private set; }
     public DateTime? LockedUntilUtc { get; private set; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
@@ -29,20 +30,30 @@ public class User
         Id = Guid.NewGuid();
         FirstName = firstName;
         LastName = lastName;
-        Email = email;
+        Email = email.Trim().ToLowerInvariant();
         PasswordHash = passwordHash;
         Phone = phone;
         IsActive = true;
         EmailConfirmed = false;
+        SecurityStamp = Guid.NewGuid().ToString("N");
         CreatedAt = DateTime.UtcNow;
     }
 
     public void UpdateDetails(string firstName, string lastName, string? phone, bool isActive)
     {
+        var activeChanged = IsActive != isActive;
         FirstName = firstName;
         LastName = lastName;
         Phone = phone;
         IsActive = isActive;
+        if (activeChanged)
+            UpdateSecurityStamp();
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void UpdateSecurityStamp()
+    {
+        SecurityStamp = Guid.NewGuid().ToString("N");
         UpdatedAt = DateTime.UtcNow;
     }
 
@@ -67,11 +78,14 @@ public class User
     public void ChangePassword(string newPasswordHash)
     {
         PasswordHash = newPasswordHash;
+        UpdateSecurityStamp();
     }
 
     public void ChangeEmail(string newEmail)
     {
-        Email = newEmail;
+        Email = newEmail.Trim().ToLowerInvariant();
+        EmailConfirmed = false;
+        UpdateSecurityStamp();
     }
 
     public void ConfirmEmail()
@@ -83,6 +97,7 @@ public class User
     {
         DeletedAt = DateTime.UtcNow;
         IsActive = false;
+        UpdateSecurityStamp();
     }
 
     public void AssignRoles(ICollection<Guid> roleIds)
@@ -91,6 +106,6 @@ public class User
         foreach (var roleId in roleIds)
             UserRoles.Add(new UserRole { UserId = Id, RoleId = roleId });
 
-        UpdatedAt = DateTime.UtcNow;
+        UpdateSecurityStamp();
     }
 }

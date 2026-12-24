@@ -41,6 +41,10 @@ public class RoleDeletionRulesTests
 
         using (var seed = CreateContext(dbName))
         {
+            var adminRole = new Role("SuperAdmin", "Acceso total", 100);
+            var adminUser = new User("Admin", "Test", "admin.qa@example.com", "hash", null);
+            adminUser.AssignRoles(new[] { adminRole.Id });
+
             var role = new Role("QA Rol Editado", "temporal", 10);
             roleId = role.Id;
 
@@ -49,14 +53,15 @@ public class RoleDeletionRulesTests
             deletedUser.AssignRoles(new[] { role.Id });
             deletedUser.SoftDelete();
 
-            seed.Roles.Add(role);
-            seed.Users.Add(deletedUser);
+            seed.Roles.AddRange(adminRole, role);
+            seed.Users.AddRange(adminUser, deletedUser);
             await seed.SaveChangesAsync();
         }
 
         using (var context = CreateContext(dbName))
         {
-            var controller = new RolesController(context, CreateCurrentUser(Guid.NewGuid()).Object);
+            var admin = await context.Users.AsNoTracking().SingleAsync(u => u.Email == "admin.qa@example.com");
+            var controller = new RolesController(context, CreateCurrentUser(admin.Id).Object);
 
             var result = await controller.DeleteRole(roleId);
 
@@ -80,20 +85,25 @@ public class RoleDeletionRulesTests
 
         using (var seed = CreateContext(dbName))
         {
+            var adminRole = new Role("SuperAdmin", "Acceso total", 100);
+            var adminUser = new User("Admin", "Test", "admin.uso@example.com", "hash", null);
+            adminUser.AssignRoles(new[] { adminRole.Id });
+
             var role = new Role("Rol en uso", "activo", 10);
             roleId = role.Id;
 
             var activeUser = new User("Usuario", "Activo", "activo@example.com", "hash", null);
             activeUser.AssignRoles(new[] { role.Id });
 
-            seed.Roles.Add(role);
-            seed.Users.Add(activeUser);
+            seed.Roles.AddRange(adminRole, role);
+            seed.Users.AddRange(adminUser, activeUser);
             await seed.SaveChangesAsync();
         }
 
         using (var context = CreateContext(dbName))
         {
-            var controller = new RolesController(context, CreateCurrentUser(Guid.NewGuid()).Object);
+            var admin = await context.Users.AsNoTracking().SingleAsync(u => u.Email == "admin.uso@example.com");
+            var controller = new RolesController(context, CreateCurrentUser(admin.Id).Object);
 
             var result = await controller.DeleteRole(roleId);
 
