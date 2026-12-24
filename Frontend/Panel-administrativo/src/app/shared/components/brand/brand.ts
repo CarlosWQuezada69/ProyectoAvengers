@@ -26,9 +26,9 @@ import { BrandingService } from '../../../core/services/branding.service';
       gap: 12px;
     }
     .brand-logo {
-      height: 44px;
+      height: 56px;
       width: auto;
-      max-width: 44px;
+      max-width: 56px;
       object-fit: contain;
       flex-shrink: 0;
     }

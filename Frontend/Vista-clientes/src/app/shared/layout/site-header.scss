@@ -10,8 +10,8 @@
    ========================================================= */
 
 .site-header {
-  --header-logo-mark: 34px;
-  --header-logo-image: 40px;
+  --header-logo-mark: 44px;
+  --header-logo-image: 54px;
   --header-brand-top: 18px;
   --header-brand-bottom: 15.5px;
   --header-pad: 11px;
@@ -28,8 +28,8 @@
 }
 
 .site-header.is-scrolled {
-  --header-logo-mark: 29px;
-  --header-logo-image: 34px;
+  --header-logo-mark: 37px;
+  --header-logo-image: 45px;
   --header-brand-top: 14.5px;
   --header-brand-bottom: 12.5px;
   --header-pad: 7px;
@@ -815,16 +815,16 @@
   }
 
   .site-header {
-    --header-logo-mark: 32px;
-    --header-logo-image: 38px;
+    --header-logo-mark: 40px;
+    --header-logo-image: 49px;
     --header-brand-top: 15px;
     --header-brand-bottom: 13px;
     --header-pad: 8px;
   }
 
   .site-header.is-scrolled {
-    --header-logo-mark: 28px;
-    --header-logo-image: 33px;
+    --header-logo-mark: 35px;
+    --header-logo-image: 43px;
     --header-brand-top: 12.5px;
     --header-brand-bottom: 11px;
     --header-pad: 5px;
