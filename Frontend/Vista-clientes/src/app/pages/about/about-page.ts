@@ -1,20 +1,29 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  computed,
+  inject,
+  signal
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/services/catalog.service';
-import { AboutInfoDto } from '../../core/models/about';
+import { AboutGalleryDto, AboutInfoDto } from '../../core/models/about';
 import { AssetUrlPipe } from '../../core/pipes/asset-url.pipe';
 import {
   buildWhatsAppLink,
   resolveWhatsAppNumber
 } from '../../core/utils/whatsapp';
 import { IconComponent } from '../../shared/icon/icon';
+import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 const FALLBACK_BUSINESS_NAME = 'Nuestra joyería';
 const FALLBACK_HISTORY = `nació de la unión entre la pasión por el cómic y la joyería de autor.
+
 Cada pieza es una edición limitada inspirada en los héroes más poderosos de la Tierra, elaborada a mano con materiales nobles y acabados que buscan tributar a la leyenda.
+
 Creemos que el poder también se lleva puesto: por eso diseñamos colecciones que combinan la estética oscura y premium con destellos de oro, tal y como merece un héroe.`;
-import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 /** Si el nombre configurado está todo en mayúsculas, lo adapta a formato de título para los textos. */
 function formatBusinessName(raw: string | null | undefined): string {
@@ -45,6 +54,7 @@ export class AboutPageComponent {
 
   readonly about = signal<AboutInfoDto | null>(null);
   readonly loading = signal(true);
+  readonly lightboxImage = signal<AboutGalleryDto | null>(null);
 
   readonly businessName = computed(() =>
     formatBusinessName(this.catalog.settings()?.business_name)
@@ -65,7 +75,17 @@ export class AboutPageComponent {
       .map((p) => p.trim())
       .filter(Boolean)
   );
+  readonly heroLead = computed(() => this.paragraphs()[0] ?? '');
+  readonly storyParagraphs = computed(() => this.paragraphs().slice(1));
+  readonly gallery = computed(() => this.about()?.gallery ?? []);
+  readonly currentLightboxIndex = computed(() => {
+    const current = this.lightboxImage();
+    if (!current) return -1;
+    return this.gallery().findIndex((item) => item.id === current.id);
+  });
 
+  readonly address = computed(() => this.catalog.settings()?.address?.trim() || '');
+  readonly rnc = computed(() => this.catalog.settings()?.rnc?.trim() || '');
   readonly contactEmail = computed(() => this.catalog.settings()?.contact_email?.trim() || '');
   readonly contactPhone = computed(() => this.catalog.settings()?.contact_phone?.trim() || '');
   readonly whatsappHref = computed(() => {
@@ -83,5 +103,62 @@ export class AboutPageComponent {
       },
       error: () => this.loading.set(false)
     });
+  }
+
+  protected sectionLabel(section: string | null | undefined): string {
+    switch ((section ?? '').toLowerCase()) {
+      case 'founder':
+        return 'Fundador';
+      case 'employees':
+        return 'Equipo';
+      case 'location':
+        return 'Ubicación';
+      default:
+        return 'Galería';
+    }
+  }
+
+  protected galleryAlt(image: AboutGalleryDto): string {
+    return (
+      image.altText?.trim() ||
+      (this.businessName() ? `Galería de ${this.businessName()}` : 'Galería de la joyería')
+    );
+  }
+
+  protected openLightbox(image: AboutGalleryDto): void {
+    this.lightboxImage.set(image);
+  }
+
+  protected closeLightbox(): void {
+    this.lightboxImage.set(null);
+  }
+
+  protected stepImage(delta: number, event?: Event): void {
+    event?.stopPropagation();
+    const items = this.gallery();
+    if (!items.length) return;
+
+    const current = this.lightboxImage();
+    const currentIndex = current ? items.findIndex((item) => item.id === current.id) : 0;
+    const nextIndex = (currentIndex + delta + items.length) % items.length;
+    this.lightboxImage.set(items[nextIndex]);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  protected onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.lightboxImage()) return;
+
+    if (event.key === 'Escape') {
+      this.closeLightbox();
+      return;
+    }
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.stepImage(1);
+    }
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.stepImage(-1);
+    }
   }
 }

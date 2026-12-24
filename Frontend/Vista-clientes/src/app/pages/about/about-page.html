@@ -1,87 +1,216 @@
 <div class="about">
-  <header class="about__hero">
-    <div class="container about__hero-grid">
-      <div class="about__hero-copy" reveal>
-        <p class="about__eyebrow">Nuestra historia</p>
-        <h1 class="about__title">{{ title() }}</h1>
-        <span class="about__rule" aria-hidden="true"></span>
+  <section class="about-hero" aria-labelledby="about-title">
+    <div class="about-hero__scene" aria-hidden="true">
+      <span class="about-hero__halo"></span>
+      <span class="about-hero__orbit about-hero__orbit--1"></span>
+      <span class="about-hero__orbit about-hero__orbit--2"></span>
+      <span class="about-hero__orbit about-hero__orbit--3"></span>
+      <span class="about-hero__spark about-hero__spark--1"></span>
+      <span class="about-hero__spark about-hero__spark--2"></span>
+      <span class="about-hero__spark about-hero__spark--3"></span>
+      <span class="about-hero__spark about-hero__spark--4"></span>
+    </div>
+
+    <div class="container about-hero__grid">
+      <div class="about-hero__copy" reveal>
+        <p class="about-eyebrow about-eyebrow--pill">
+          <span class="about-eyebrow__dot" aria-hidden="true"></span>
+          La marca
+        </p>
+        <h1 id="about-title" class="about-hero__title">{{ title() }}</h1>
+
+        @if (!loading() && heroLead()) {
+          <p class="about-hero__lead" reveal [revealDelay]="80">{{ heroLead() }}</p>
+        }
+
+        <div class="about-hero__actions" reveal [revealDelay]="140">
+          <a class="btn btn-gold" routerLink="/productos">
+            Explorar colecciones
+            <app-icon name="arrow-right" size="16"></app-icon>
+          </a>
+          <a class="btn btn-outline" href="#contacto">Contáctanos</a>
+        </div>
+      </div>
+
+      <div class="about-hero__visual" reveal variant="scale" [revealDelay]="120">
+        <div class="about-hero__frame" aria-hidden="true">
+          <div class="about-hero__emblem">
+            <span class="about-hero__emblem-ring"></span>
+            <span class="about-hero__emblem-core">
+              <app-icon name="gem" size="46"></app-icon>
+            </span>
+          </div>
+          <span class="about-hero__frame-caption">Joyería de edición limitada</span>
+        </div>
       </div>
     </div>
-  </header>
+  </section>
 
-  <div class="container about__body">
+  <div class="container about-body">
     @if (loading()) {
-      <div class="about__skeleton" aria-hidden="true">
-        <div class="about__skeleton-lines">
-          <div class="about__skeleton-line short"></div>
-          <div class="about__skeleton-line"></div>
-          <div class="about__skeleton-line"></div>
-          <div class="about__skeleton-line"></div>
-          <div class="about__skeleton-line medium"></div>
+      <div class="about-skeleton" aria-hidden="true">
+        <div class="about-skeleton__grid">
+          <div class="about-skeleton__panel">
+            <div class="about-skeleton__line short"></div>
+            <div class="about-skeleton__line tall"></div>
+            <div class="about-skeleton__line"></div>
+            <div class="about-skeleton__line"></div>
+            <div class="about-skeleton__line medium"></div>
+          </div>
+          <div class="about-skeleton__aside"></div>
         </div>
-        <div class="about__skeleton-block"></div>
       </div>
     } @else {
-      <section class="about__editorial">
-        <div class="about__story" reveal variant="left">
-          <p class="about__eyebrow">El origen</p>
-          @for (paragraph of paragraphs(); track $index) {
-            <p class="about__paragraph" [class.about__paragraph--lead]="$index === 0">
-              {{ paragraph }}
-            </p>
-          }
-        </div>
+      @if (storyParagraphs().length) {
+        <section class="about-story" aria-labelledby="about-story-title">
+          <div class="about-story__panel" reveal variant="left">
+            <header class="about-section-head">
+              <p class="about-eyebrow">El origen</p>
+              <h2 id="about-story-title">Nuestra esencia</h2>
+            </header>
 
-        @if (mission() || vision()) {
-          <aside class="about__pillars" reveal variant="right" [revealDelay]="80">
-            @if (mission(); as mission) {
-              <section class="about__pillar">
-                <span class="about__pillar-index" aria-hidden="true">01</span>
-                <div>
-                  <h2>Misión</h2>
-                  <p>{{ mission }}</p>
+            <div class="about-story__copy">
+              @for (paragraph of storyParagraphs(); track $index) {
+                <p class="about-story__paragraph" [class.about-story__paragraph--lead]="$index === 0">
+                  {{ paragraph }}
+                </p>
+              }
+            </div>
+
+          </div>
+
+          <aside class="about-story__aside" reveal variant="right" [revealDelay]="80">
+            <div class="about-story__aside-head">
+              <span class="about-story__mark" aria-hidden="true">
+                <app-icon name="shield-check" size="24"></app-icon>
+              </span>
+              <div>
+                <p class="about-eyebrow">Identidad</p>
+                <h3>{{ businessName() || 'Nuestra joyería' }}</h3>
+              </div>
+            </div>
+            <div class="about-story__meta">
+              @if (address()) {
+                <div class="about-story__meta-item">
+                  <small>Ubicación</small>
+                  <span>{{ address() }}</span>
                 </div>
-              </section>
-            }
-            @if (vision(); as vision) {
-              <section class="about__pillar">
-                <span class="about__pillar-index" aria-hidden="true">02</span>
-                <div>
-                  <h2>Visión</h2>
-                  <p>{{ vision }}</p>
+              }
+              @if (rnc()) {
+                <div class="about-story__meta-item">
+                  <small>RNC</small>
+                  <span>{{ rnc() }}</span>
                 </div>
-              </section>
-            }
+              }
+            </div>
           </aside>
-        }
-      </section>
-
-      @if (about()?.gallery?.length) {
-        <section class="about__gallery" reveal variant="fade" aria-label="Galería">
-          @for (image of about()!.gallery; track image.id; let i = $index) {
-            <figure class="about__gallery-item" [class.is-offset]="i % 2 === 1">
-              <img
-                [src]="image.url | assetUrl"
-                [alt]="image.altText || (businessName() ? 'Acerca de ' + businessName() : 'Galería')"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-          }
         </section>
       }
 
-      <section class="about__contact" id="contacto" reveal variant="fade">
-        <div class="about__contact-main">
-          <p class="about__eyebrow">Hablemos</p>
-          <h2>¿Dudas o quieres una cotización?</h2>
-          <p class="about__contact-text">
+      @if (mission() || vision()) {
+        <section class="about-purpose" aria-labelledby="about-purpose-title">
+          <header class="about-section-head" reveal>
+            <p class="about-eyebrow">Propósito</p>
+            <h2 id="about-purpose-title">Lo que nos mueve</h2>
+          </header>
+
+          <div class="about-purpose__grid">
+            @if (mission(); as mission) {
+              <article class="about-purpose__card" reveal variant="left">
+                <span class="about-purpose__icon" aria-hidden="true">
+                  <app-icon name="sparkles" size="22"></app-icon>
+                </span>
+                <div class="about-purpose__copy">
+                  <span class="about-purpose__index" aria-hidden="true">01</span>
+                  <h3>Misión</h3>
+                  <p>{{ mission }}</p>
+                </div>
+              </article>
+            }
+            @if (vision(); as vision) {
+              <article class="about-purpose__card" reveal variant="right" [revealDelay]="80">
+                <span class="about-purpose__icon" aria-hidden="true">
+                  <app-icon name="eye" size="22"></app-icon>
+                </span>
+                <div class="about-purpose__copy">
+                  <span class="about-purpose__index" aria-hidden="true">02</span>
+                  <h3>Visión</h3>
+                  <p>{{ vision }}</p>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      @if (gallery().length) {
+        <section class="about-gallery" aria-labelledby="about-gallery-title">
+          <header class="about-section-head about-section-head--row" reveal>
+            <div>
+              <p class="about-eyebrow">Galería</p>
+              <h2 id="about-gallery-title">El taller en imágenes</h2>
+            </div>
+            <span class="about-gallery__count">
+              {{ gallery().length }} {{ gallery().length === 1 ? 'imagen' : 'imágenes' }}
+            </span>
+          </header>
+
+          <div
+            class="about-gallery__grid"
+            [class.about-gallery__grid--single]="gallery().length === 1"
+            reveal
+            variant="fade"
+          >
+            @for (image of gallery(); track image.id) {
+              <figure class="about-gallery__item">
+                <button
+                  type="button"
+                  class="about-gallery__trigger"
+                  [attr.aria-label]="'Ampliar imagen: ' + galleryAlt(image)"
+                  (click)="openLightbox(image)"
+                >
+                  <img
+                    [src]="image.url | assetUrl"
+                    [alt]="galleryAlt(image)"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="about-gallery__overlay" aria-hidden="true">
+                    <span class="about-gallery__tag">{{ sectionLabel(image.section) }}</span>
+                    <span class="about-gallery__zoom">
+                      <app-icon name="search" size="16"></app-icon>
+                      Ampliar
+                    </span>
+                  </span>
+                </button>
+              </figure>
+            }
+          </div>
+        </section>
+      }
+
+      <section
+        class="about-contact"
+        id="contacto"
+        aria-labelledby="about-contact-title"
+        reveal
+        variant="fade"
+      >
+        <span class="about-contact__glow" aria-hidden="true"></span>
+
+        <div class="about-contact__copy">
+          <p class="about-eyebrow">Hablemos</p>
+          <h2 id="about-contact-title">¿Dudas o quieres una cotización?</h2>
+          <p class="about-contact__text">
             Escríbenos y atenderemos tu pedido o pregunta de forma personalizada.
           </p>
-          <div class="about__contact-actions">
-            <a class="btn btn-gold" routerLink="/productos">Ver colecciones</a>
+          <div class="about-contact__actions">
+            <a class="btn btn-gold" routerLink="/productos">
+              Ver colecciones
+              <app-icon name="arrow-right" size="16"></app-icon>
+            </a>
             @if (whatsappHref(); as wa) {
-              <a class="btn btn-outline" [href]="wa" target="_blank" rel="noopener">
+              <a class="btn btn-whatsapp" [href]="wa" target="_blank" rel="noopener">
                 <app-icon name="whatsapp" size="18"></app-icon>
                 WhatsApp
               </a>
@@ -89,31 +218,93 @@
           </div>
         </div>
 
-        <address class="about__contact-details">
-          @if (contactEmail()) {
-            <a class="about__contact-link" [href]="'mailto:' + contactEmail()">
-              <span class="about__contact-icon" aria-hidden="true">
-                <app-icon name="mail" size="18"></app-icon>
-              </span>
-              <span class="about__contact-link-copy">
-                <small>Correo</small>
-                <strong>{{ contactEmail() }}</strong>
-              </span>
-            </a>
-          }
-          @if (contactPhone()) {
-            <a class="about__contact-link" [href]="'tel:' + contactPhone()">
-              <span class="about__contact-icon" aria-hidden="true">
-                <app-icon name="phone" size="18"></app-icon>
-              </span>
-              <span class="about__contact-link-copy">
-                <small>Teléfono</small>
-                <strong>{{ contactPhone() }}</strong>
-              </span>
-            </a>
-          }
-        </address>
+        @if (contactEmail() || contactPhone() || address()) {
+          <address class="about-contact__details">
+            @if (contactEmail()) {
+              <a class="about-contact__link" [href]="'mailto:' + contactEmail()">
+                <span class="about-contact__icon" aria-hidden="true">
+                  <app-icon name="mail" size="18"></app-icon>
+                </span>
+                <span class="about-contact__link-copy">
+                  <small>Correo</small>
+                  <strong>{{ contactEmail() }}</strong>
+                </span>
+              </a>
+            }
+            @if (contactPhone()) {
+              <a class="about-contact__link" [href]="'tel:' + contactPhone()">
+                <span class="about-contact__icon" aria-hidden="true">
+                  <app-icon name="phone" size="18"></app-icon>
+                </span>
+                <span class="about-contact__link-copy">
+                  <small>Teléfono</small>
+                  <strong>{{ contactPhone() }}</strong>
+                </span>
+              </a>
+            }
+            @if (address()) {
+              <div class="about-contact__link about-contact__link--static">
+                <span class="about-contact__icon" aria-hidden="true">
+                  <app-icon name="map-pin" size="18"></app-icon>
+                </span>
+                <span class="about-contact__link-copy">
+                  <small>Ubicación</small>
+                  <strong>{{ address() }}</strong>
+                </span>
+              </div>
+            }
+          </address>
+        }
       </section>
     }
   </div>
+
+  @if (lightboxImage(); as image) {
+    <div
+      class="about-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Galería ampliada"
+      (click)="closeLightbox()"
+    >
+      <button
+        type="button"
+        class="about-lightbox__close"
+        aria-label="Cerrar imagen"
+        (click)="closeLightbox()"
+      >
+        <app-icon name="close" size="20"></app-icon>
+      </button>
+
+      @if (gallery().length > 1) {
+        <button
+          type="button"
+          class="about-lightbox__nav about-lightbox__nav--prev"
+          aria-label="Imagen anterior"
+          (click)="stepImage(-1, $event)"
+        >
+          <app-icon name="chevron-left" size="22"></app-icon>
+        </button>
+        <button
+          type="button"
+          class="about-lightbox__nav about-lightbox__nav--next"
+          aria-label="Imagen siguiente"
+          (click)="stepImage(1, $event)"
+        >
+          <app-icon name="chevron-right" size="22"></app-icon>
+        </button>
+      }
+
+      <figure class="about-lightbox__figure" (click)="$event.stopPropagation()">
+        <img [src]="image.url | assetUrl" [alt]="galleryAlt(image)" />
+        <figcaption>
+          <span class="about-lightbox__tag">{{ sectionLabel(image.section) }}</span>
+          <span class="about-lightbox__caption">{{ galleryAlt(image) }}</span>
+          <span class="about-lightbox__counter">
+            {{ currentLightboxIndex() + 1 }} / {{ gallery().length }}
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+  }
 </div>

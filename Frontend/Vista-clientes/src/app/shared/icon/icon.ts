@@ -31,6 +31,7 @@ export type IconName =
   | 'printer'
   | 'download'
   | 'link'
+  | 'map-pin'
   | 'accessibility'
   | 'type';
 
@@ -170,6 +171,10 @@ const FILLED: ReadonlySet<IconName> = new Set(['facebook', 'instagram', 'youtube
         <path d="M4 7V4h16v3" />
         <path d="M9 20h6" />
         <path d="M12 4v16" />
+      }
+      @case ('map-pin') {
+        <path d="M20 10c0 4.9-8 11-8 11s-8-6.1-8-11a8 8 0 1 1 16 0" />
+        <circle cx="12" cy="10" r="3" />
       }
       @case ('facebook') {
         <path
