@@ -36,7 +36,7 @@ import { BrandingService } from '../../../core/services/branding.service';
       filter: drop-shadow(0 4px 14px rgba(var(--accent-rgb), 0.3));
     }
     .brand-name {
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--text-primary);
       white-space: nowrap;

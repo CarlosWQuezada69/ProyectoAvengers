@@ -12,8 +12,8 @@
 .site-header {
   --header-logo-mark: 44px;
   --header-logo-image: 54px;
-  --header-brand-top: 18px;
-  --header-brand-bottom: 15.5px;
+  --header-brand-top: 14px;
+  --header-brand-bottom: 12px;
   --header-pad: 11px;
 
   position: relative;
@@ -30,8 +30,8 @@
 .site-header.is-scrolled {
   --header-logo-mark: 37px;
   --header-logo-image: 45px;
-  --header-brand-top: 14.5px;
-  --header-brand-bottom: 12.5px;
+  --header-brand-top: 11.5px;
+  --header-brand-bottom: 10px;
   --header-pad: 7px;
 
   background: rgba(9, 9, 11, 0.93);
@@ -817,16 +817,16 @@
   .site-header {
     --header-logo-mark: 40px;
     --header-logo-image: 49px;
-    --header-brand-top: 15px;
-    --header-brand-bottom: 13px;
+    --header-brand-top: 12.5px;
+    --header-brand-bottom: 10.5px;
     --header-pad: 8px;
   }
 
   .site-header.is-scrolled {
     --header-logo-mark: 35px;
     --header-logo-image: 43px;
-    --header-brand-top: 12.5px;
-    --header-brand-bottom: 11px;
+    --header-brand-top: 10px;
+    --header-brand-bottom: 9px;
     --header-pad: 5px;
   }
 
