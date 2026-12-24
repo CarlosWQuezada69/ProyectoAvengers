@@ -7,6 +7,7 @@ public class AboutInfo
     public string History { get; private set; } = string.Empty;
     public string? Mission { get; private set; }
     public string? Vision { get; private set; }
+    public string? Values { get; private set; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; private set; }
 
@@ -14,22 +15,24 @@ public class AboutInfo
 
     private AboutInfo() { }
 
-    public AboutInfo(string title, string history, string? mission, string? vision)
+    public AboutInfo(string title, string history, string? mission, string? vision, string? values)
     {
         Id = Guid.NewGuid();
         Title = title;
         History = history;
         Mission = mission;
         Vision = vision;
+        Values = values;
         CreatedAt = DateTime.UtcNow;
     }
 
-    public void UpdateDetails(string title, string history, string? mission, string? vision)
+    public void UpdateDetails(string title, string history, string? mission, string? vision, string? values)
     {
         Title = title;
         History = history;
         Mission = mission;
         Vision = vision;
+        Values = values;
         UpdatedAt = DateTime.UtcNow;
     }
 

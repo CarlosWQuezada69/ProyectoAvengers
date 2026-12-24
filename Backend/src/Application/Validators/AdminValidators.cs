@@ -97,6 +97,7 @@ public class UpdateAboutInfoRequestValidator : AbstractValidator<UpdateAboutInfo
         RuleFor(x => x.History).NotEmpty().MaximumLength(20000);
         RuleFor(x => x.Mission).MaximumLength(5000);
         RuleFor(x => x.Vision).MaximumLength(5000);
+        RuleFor(x => x.Values).MaximumLength(5000);
     }
 }
 

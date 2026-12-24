@@ -111,13 +111,13 @@
           </svg>
         </span>
         <div class="form-section__heading">
-          <h3 class="form-section__title">Misión y visión</h3>
-          <p class="form-section__desc">Opcional. Se muestran junto a la historia.</p>
+          <h3 class="form-section__title">Misión, visión y valores</h3>
+          <p class="form-section__desc">Opcional. Se muestran como tarjetas junto a la historia.</p>
         </div>
       </header>
 
       <div class="form-section__body">
-        <div class="form-grid">
+        <div class="form-grid form-grid--3">
           <app-textarea
             formControlName="mission"
             label="Misión"
@@ -129,6 +129,13 @@
             formControlName="vision"
             label="Visión"
             placeholder="¿Hacia dónde quiere llegar la empresa?"
+            [rows]="5"
+            [optional]="true"
+          />
+          <app-textarea
+            formControlName="values"
+            label="Valores"
+            placeholder="Principios y compromisos que guían cada pieza"
             [rows]="5"
             [optional]="true"
           />

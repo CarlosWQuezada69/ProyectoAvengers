@@ -34,6 +34,10 @@ public class AboutInfoConfiguration : IEntityTypeConfiguration<AboutInfo>
             .HasColumnName("vision")
             .HasColumnType("text");
 
+        builder.Property(e => e.Values)
+            .HasColumnName("values")
+            .HasColumnType("text");
+
         builder.Property(e => e.CreatedAt)
             .HasColumnName("created_at")
             .HasDefaultValueSql("now()")

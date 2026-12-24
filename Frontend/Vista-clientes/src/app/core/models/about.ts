@@ -12,6 +12,7 @@ export interface AboutInfoDto {
   history: string;
   mission: string | null;
   vision: string | null;
+  values: string | null;
   createdAt?: string;
   updatedAt?: string | null;
   gallery: AboutGalleryDto[];

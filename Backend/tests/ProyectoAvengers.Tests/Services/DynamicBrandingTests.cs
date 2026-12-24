@@ -45,7 +45,8 @@ public class DynamicBrandingTests
                 "Acerca de The Avengers Joyeria",
                 "The Avengers Joyeria nació con una misión clara.",
                 "Misión de The Avengers Joyeria",
-                "Visión de The Avengers Joyeria"));
+                "Visión de The Avengers Joyeria",
+                "Valores de The Avengers Joyeria"));
             await context.SaveChangesAsync();
 
             var service = CreateSettingsService(context);
@@ -68,6 +69,7 @@ public class DynamicBrandingTests
         Assert.Equal("Mi Joyería nació con una misión clara.", about.History);
         Assert.Equal("Misión de Mi Joyería", about.Mission);
         Assert.Equal("Visión de Mi Joyería", about.Vision);
+        Assert.Equal("Valores de Mi Joyería", about.Values);
     }
 
     [Fact]

@@ -7,6 +7,7 @@ public class AboutInfoDto
     public string History { get; set; } = string.Empty;
     public string? Mission { get; set; }
     public string? Vision { get; set; }
+    public string? Values { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
     public List<AboutGalleryDto> Gallery { get; set; } = new();
@@ -27,6 +28,7 @@ public class UpdateAboutInfoRequest
     public string History { get; set; } = string.Empty;
     public string? Mission { get; set; }
     public string? Vision { get; set; }
+    public string? Values { get; set; }
 }
 
 public class UpdateGalleryOrderItem

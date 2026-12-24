@@ -97,6 +97,10 @@ namespace ProyectoAvengers.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
+                    b.Property<string>("Values")
+                        .HasColumnType("text")
+                        .HasColumnName("values");
+
                     b.Property<string>("Vision")
                         .HasColumnType("text")
                         .HasColumnName("vision");

@@ -47,14 +47,16 @@ public class AboutService : IAboutService
         {
             about = new AboutInfo(request.Title.Trim(), request.History.Trim(),
                 string.IsNullOrWhiteSpace(request.Mission) ? null : request.Mission.Trim(),
-                string.IsNullOrWhiteSpace(request.Vision) ? null : request.Vision.Trim());
+                string.IsNullOrWhiteSpace(request.Vision) ? null : request.Vision.Trim(),
+                string.IsNullOrWhiteSpace(request.Values) ? null : request.Values.Trim());
             _context.AboutInfos.Add(about);
         }
         else
         {
             about.UpdateDetails(request.Title.Trim(), request.History.Trim(),
                 string.IsNullOrWhiteSpace(request.Mission) ? null : request.Mission.Trim(),
-                string.IsNullOrWhiteSpace(request.Vision) ? null : request.Vision.Trim());
+                string.IsNullOrWhiteSpace(request.Vision) ? null : request.Vision.Trim(),
+                string.IsNullOrWhiteSpace(request.Values) ? null : request.Values.Trim());
         }
 
         await _context.SaveChangesAsync(ct);
@@ -77,7 +79,7 @@ public class AboutService : IAboutService
 
         if (about == null)
         {
-            about = new AboutInfo(string.Empty, string.Empty, null, null);
+            about = new AboutInfo(string.Empty, string.Empty, null, null, null);
             _context.AboutInfos.Add(about);
             await _context.SaveChangesAsync(ct);
         }

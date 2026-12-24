@@ -212,13 +212,15 @@ public class SettingsService : ISettingsService
         var history = ReplaceBrandName(about.History, previousName, newName) ?? about.History;
         var mission = ReplaceBrandName(about.Mission, previousName, newName);
         var vision = ReplaceBrandName(about.Vision, previousName, newName);
+        var values = ReplaceBrandName(about.Values, previousName, newName);
 
         if (!string.Equals(title, about.Title, StringComparison.Ordinal) ||
             !string.Equals(history, about.History, StringComparison.Ordinal) ||
             !string.Equals(mission, about.Mission, StringComparison.Ordinal) ||
-            !string.Equals(vision, about.Vision, StringComparison.Ordinal))
+            !string.Equals(vision, about.Vision, StringComparison.Ordinal) ||
+            !string.Equals(values, about.Values, StringComparison.Ordinal))
         {
-            about.UpdateDetails(title, history, mission, vision);
+            about.UpdateDetails(title, history, mission, vision, values);
         }
     }
 

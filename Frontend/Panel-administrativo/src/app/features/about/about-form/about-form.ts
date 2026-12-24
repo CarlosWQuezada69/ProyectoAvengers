@@ -43,6 +43,7 @@ export class AboutFormComponent implements OnInit {
     history: new FormControl(''),
     mission: new FormControl(''),
     vision: new FormControl(''),
+    values: new FormControl(''),
   });
 
   ngOnInit(): void {
@@ -63,6 +64,7 @@ export class AboutFormComponent implements OnInit {
           history: about.history ?? '',
           mission: about.mission ?? '',
           vision: about.vision ?? '',
+          values: about.values ?? '',
         });
         this.gallery.set(about.gallery ?? []);
         this.loading = false;
@@ -84,6 +86,7 @@ export class AboutFormComponent implements OnInit {
         history: raw.history ?? '',
         mission: raw.mission?.trim() ? raw.mission : null,
         vision: raw.vision?.trim() ? raw.vision : null,
+        values: raw.values?.trim() ? raw.values : null,
       })
       .subscribe({
         next: () => {

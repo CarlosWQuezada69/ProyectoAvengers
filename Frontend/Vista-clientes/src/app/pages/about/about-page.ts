@@ -6,12 +6,18 @@ import {
   inject,
   signal
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/services/catalog.service';
 import { AboutGalleryDto, AboutInfoDto } from '../../core/models/about';
 import { AssetUrlPipe } from '../../core/pipes/asset-url.pipe';
-import { IconComponent } from '../../shared/icon/icon';
+import { parseContactList } from '../../core/utils/contacts';
+import { parseSocialLinks, SocialLink } from '../../core/utils/social';
+import {
+  buildWhatsAppLink,
+  DEFAULT_WHATSAPP_MESSAGE,
+  resolveWhatsAppNumber
+} from '../../core/utils/whatsapp';
+import { IconComponent, IconName } from '../../shared/icon/icon';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 const FALLBACK_BUSINESS_NAME = 'Nuestra joyería';
@@ -28,6 +34,9 @@ const GALLERY_SECTIONS = [
   { key: 'employees', label: 'Equipo' },
   { key: 'location', label: 'Ubicación' }
 ] as const;
+
+const SOCIAL_ICONS = new Set(['facebook', 'instagram', 'youtube', 'whatsapp']);
+
 const FALLBACK_HISTORY = `nació en Santo Domingo de la unión entre la pasión por el cómic y la joyería de autor. Desde nuestros primeros talleres, cada pieza ha sido concebida como una edición limitada inspirada en los héroes más poderosos de la Tierra.
 
 Elaboramos a mano con oro de 18 quilates, plata esterlina y piedras seleccionadas, cuidando cada engaste, pulido y acabado para que el resultado tribute a la leyenda sin perder elegancia.
@@ -53,7 +62,7 @@ function formatBusinessName(raw: string | null | undefined): string {
 @Component({
   selector: 'app-about-page',
   standalone: true,
-  imports: [IconComponent, RouterLink, AssetUrlPipe, RevealDirective],
+  imports: [IconComponent, AssetUrlPipe, RevealDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './about-page.html',
   styleUrls: ['./about-page.scss']
@@ -78,28 +87,61 @@ export class AboutPageComponent {
   readonly story = computed(() => this.about()?.history?.trim() || this.fallbackHistory());
   readonly mission = computed(() => this.about()?.mission?.trim() || null);
   readonly vision = computed(() => this.about()?.vision?.trim() || null);
+  readonly values = computed(() => this.about()?.values?.trim() || null);
+  readonly purposeCount = computed(
+    () => [this.mission(), this.vision(), this.values()].filter(Boolean).length
+  );
   readonly paragraphs = computed(() =>
     this.story()
       .split(/\n\s*\n|\r\n\r\n/)
       .map((p) => p.trim())
       .filter(Boolean)
   );
-  readonly heroLead = computed(() => this.paragraphs()[0] ?? '');
-  readonly storyParagraphs = computed(() => this.paragraphs().slice(1));
+  readonly storyParagraphs = computed(() => this.paragraphs());
   readonly gallery = computed(() => this.about()?.gallery ?? []);
   readonly gallerySections = computed<AboutGallerySection[]>(() => {
     const images = this.gallery();
     return GALLERY_SECTIONS.map((section) => ({
       key: section.key,
       label: section.label,
-      images: images.filter((image) => this.normalizeSection(image.section) === section.key)
-    })).filter((section) => section.images.length > 0);
+      images: images
+        .filter((image) => this.normalizeSection(image.section) === section.key)
+        .sort((a, b) => a.displayOrder - b.displayOrder)
+    }));
   });
   readonly currentLightboxIndex = computed(() => {
     const current = this.lightboxImage();
     if (!current) return -1;
     return this.gallery().findIndex((item) => item.id === current.id);
   });
+
+  private readonly settings = computed(() => this.catalog.settings() ?? null);
+  readonly contactEmails = computed(() =>
+    parseContactList(this.settings()?.contact_emails, this.settings()?.contact_email).map(
+      (entry) => entry.value
+    )
+  );
+  readonly contactPhones = computed(() =>
+    parseContactList(this.settings()?.contact_phones, this.settings()?.contact_phone).map(
+      (entry) => entry.value
+    )
+  );
+  readonly contactWhatsapp = computed(() => this.settings()?.contact_whatsapp?.trim() || '');
+  readonly whatsappHref = computed(() => {
+    const number = resolveWhatsAppNumber(this.settings());
+    return number ? buildWhatsAppLink(number, DEFAULT_WHATSAPP_MESSAGE) : '';
+  });
+  readonly address = computed(() => this.settings()?.address?.trim() || '');
+  readonly socials = computed<SocialLink[]>(() =>
+    parseSocialLinks(this.settings()?.social_links ?? null)
+  );
+  readonly hasContactDetails = computed(
+    () =>
+      this.contactEmails().length > 0 ||
+      this.contactPhones().length > 0 ||
+      !!this.whatsappHref() ||
+      !!this.address()
+  );
 
   constructor() {
     this.catalog.getAbout().subscribe({
@@ -115,6 +157,11 @@ export class AboutPageComponent {
 
   protected sectionLabel(section: string | null | undefined): string {
     return this.sectionDefinition(section)?.label ?? 'General';
+  }
+
+  protected iconForSocial(name: string): IconName {
+    const key = name.toLowerCase();
+    return (SOCIAL_ICONS.has(key) ? key : 'link') as IconName;
   }
 
   private normalizeSection(section: string | null | undefined): string {

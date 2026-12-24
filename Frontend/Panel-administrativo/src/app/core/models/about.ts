@@ -4,6 +4,7 @@ export interface AboutInfo {
   history: string;
   mission: string | null;
   vision: string | null;
+  values: string | null;
   createdAt: string;
   updatedAt: string | null;
   gallery: AboutGallery[];
@@ -22,4 +23,5 @@ export interface UpdateAboutInfoRequest {
   history: string;
   mission: string | null;
   vision: string | null;
+  values: string | null;
 }

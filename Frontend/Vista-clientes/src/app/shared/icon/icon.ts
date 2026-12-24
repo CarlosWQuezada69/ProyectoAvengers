@@ -30,6 +30,7 @@ export type IconName =
   | 'eye'
   | 'printer'
   | 'download'
+  | 'map-pin'
   | 'link'
   | 'accessibility'
   | 'type';
@@ -155,6 +156,10 @@ const FILLED: ReadonlySet<IconName> = new Set(['facebook', 'instagram', 'youtube
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
         <path d="m7 10 5 5 5-5" />
         <path d="M12 15V3" />
+      }
+      @case ('map-pin') {
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+        <circle cx="12" cy="10" r="3" />
       }
       @case ('link') {
         <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />

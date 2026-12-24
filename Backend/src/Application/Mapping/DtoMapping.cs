@@ -121,6 +121,7 @@ public static class DtoMapping
         History = about.History,
         Mission = about.Mission,
         Vision = about.Vision,
+        Values = about.Values,
         CreatedAt = about.CreatedAt,
         UpdatedAt = about.UpdatedAt,
         Gallery = about.Galleries

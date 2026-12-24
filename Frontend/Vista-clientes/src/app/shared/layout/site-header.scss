@@ -54,7 +54,7 @@
 .site-header__logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 2px;
   flex-shrink: 0;
   min-width: 0;
 }
@@ -83,6 +83,7 @@
 .site-header__logo-image {
   width: auto;
   height: var(--header-logo-image);
+  margin-right: calc(var(--header-logo-image) * -0.14);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -835,7 +836,7 @@
   }
 
   .site-header__logo {
-    gap: 8px;
+    gap: 1px;
   }
 
   .site-header__logo-line--top {
