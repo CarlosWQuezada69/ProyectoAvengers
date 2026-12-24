@@ -24,7 +24,6 @@
             Explorar colecciones
             <app-icon name="arrow-right" size="16"></app-icon>
           </a>
-          <a class="btn btn-outline" href="#contacto">Contáctanos</a>
         </div>
       </div>
 
@@ -123,107 +122,50 @@
             </span>
           </header>
 
-          <div
-            class="about-gallery__grid"
-            [class.about-gallery__grid--single]="gallery().length === 1"
-            reveal
-            variant="fade"
-          >
-            @for (image of gallery(); track image.id) {
-              <figure class="about-gallery__item">
-                <button
-                  type="button"
-                  class="about-gallery__trigger"
-                  [attr.aria-label]="'Ampliar imagen: ' + galleryAlt(image)"
-                  (click)="openLightbox(image)"
+          <div class="about-gallery__sections">
+            @for (section of gallerySections(); track section.key) {
+              <section class="about-gallery__section" [attr.aria-labelledby]="'about-gallery-' + section.key">
+                <header class="about-gallery__section-head">
+                  <h3 [id]="'about-gallery-' + section.key">{{ section.label }}</h3>
+                  <span>{{ section.images.length }} {{ section.images.length === 1 ? 'imagen' : 'imágenes' }}</span>
+                </header>
+
+                <div
+                  class="about-gallery__grid"
+                  [class.about-gallery__grid--single]="section.images.length === 1"
+                  reveal
+                  variant="fade"
                 >
-                  <img
-                    [src]="image.url | assetUrl"
-                    [alt]="galleryAlt(image)"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span class="about-gallery__overlay" aria-hidden="true">
-                    <span class="about-gallery__tag">{{ sectionLabel(image.section) }}</span>
-                    <span class="about-gallery__zoom">
-                      <app-icon name="search" size="16"></app-icon>
-                      Ampliar
-                    </span>
-                  </span>
-                </button>
-              </figure>
+                  @for (image of section.images; track image.id) {
+                    <figure class="about-gallery__item">
+                      <button
+                        type="button"
+                        class="about-gallery__trigger"
+                        [attr.aria-label]="'Ampliar imagen de ' + section.label + ': ' + galleryAlt(image)"
+                        (click)="openLightbox(image)"
+                      >
+                        <img
+                          [src]="image.url | assetUrl"
+                          [alt]="galleryAlt(image)"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <span class="about-gallery__overlay" aria-hidden="true">
+                          <span class="about-gallery__tag">{{ section.label }}</span>
+                          <span class="about-gallery__zoom">
+                            <app-icon name="search" size="16"></app-icon>
+                            Ampliar
+                          </span>
+                        </span>
+                      </button>
+                    </figure>
+                  }
+                </div>
+              </section>
             }
           </div>
         </section>
       }
-
-      <section
-        class="about-contact"
-        id="contacto"
-        aria-labelledby="about-contact-title"
-        reveal
-        variant="fade"
-      >
-        <span class="about-contact__glow" aria-hidden="true"></span>
-
-        <div class="about-contact__copy">
-          <p class="about-eyebrow">Hablemos</p>
-          <h2 id="about-contact-title">¿Dudas o quieres una cotización?</h2>
-          <p class="about-contact__text">
-            Escríbenos y atenderemos tu pedido o pregunta de forma personalizada.
-          </p>
-          <div class="about-contact__actions">
-            <a class="btn btn-gold" routerLink="/productos">
-              Ver colecciones
-              <app-icon name="arrow-right" size="16"></app-icon>
-            </a>
-            @if (whatsappHref(); as wa) {
-              <a class="btn btn-whatsapp" [href]="wa" target="_blank" rel="noopener">
-                <app-icon name="whatsapp" size="18"></app-icon>
-                WhatsApp
-              </a>
-            }
-          </div>
-        </div>
-
-        @if (contactEmail() || contactPhone() || address()) {
-          <address class="about-contact__details">
-            @if (contactEmail()) {
-              <a class="about-contact__link" [href]="'mailto:' + contactEmail()">
-                <span class="about-contact__icon" aria-hidden="true">
-                  <app-icon name="mail" size="18"></app-icon>
-                </span>
-                <span class="about-contact__link-copy">
-                  <small>Correo</small>
-                  <strong>{{ contactEmail() }}</strong>
-                </span>
-              </a>
-            }
-            @if (contactPhone()) {
-              <a class="about-contact__link" [href]="'tel:' + contactPhone()">
-                <span class="about-contact__icon" aria-hidden="true">
-                  <app-icon name="phone" size="18"></app-icon>
-                </span>
-                <span class="about-contact__link-copy">
-                  <small>Teléfono</small>
-                  <strong>{{ contactPhone() }}</strong>
-                </span>
-              </a>
-            }
-            @if (address()) {
-              <div class="about-contact__link about-contact__link--static">
-                <span class="about-contact__icon" aria-hidden="true">
-                  <app-icon name="map-pin" size="18"></app-icon>
-                </span>
-                <span class="about-contact__link-copy">
-                  <small>Ubicación</small>
-                  <strong>{{ address() }}</strong>
-                </span>
-              </div>
-            }
-          </address>
-        }
-      </section>
     }
   </div>
 

@@ -11,14 +11,23 @@ import { RouterLink } from '@angular/router';
 import { CatalogService } from '../../core/services/catalog.service';
 import { AboutGalleryDto, AboutInfoDto } from '../../core/models/about';
 import { AssetUrlPipe } from '../../core/pipes/asset-url.pipe';
-import {
-  buildWhatsAppLink,
-  resolveWhatsAppNumber
-} from '../../core/utils/whatsapp';
 import { IconComponent } from '../../shared/icon/icon';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 const FALLBACK_BUSINESS_NAME = 'Nuestra joyería';
+
+interface AboutGallerySection {
+  key: string;
+  label: string;
+  images: AboutGalleryDto[];
+}
+
+const GALLERY_SECTIONS = [
+  { key: 'default', label: 'General' },
+  { key: 'founder', label: 'Fundador' },
+  { key: 'employees', label: 'Equipo' },
+  { key: 'location', label: 'Ubicación' }
+] as const;
 const FALLBACK_HISTORY = `nació en Santo Domingo de la unión entre la pasión por el cómic y la joyería de autor. Desde nuestros primeros talleres, cada pieza ha sido concebida como una edición limitada inspirada en los héroes más poderosos de la Tierra.
 
 Elaboramos a mano con oro de 18 quilates, plata esterlina y piedras seleccionadas, cuidando cada engaste, pulido y acabado para que el resultado tribute a la leyenda sin perder elegancia.
@@ -78,18 +87,18 @@ export class AboutPageComponent {
   readonly heroLead = computed(() => this.paragraphs()[0] ?? '');
   readonly storyParagraphs = computed(() => this.paragraphs().slice(1));
   readonly gallery = computed(() => this.about()?.gallery ?? []);
+  readonly gallerySections = computed<AboutGallerySection[]>(() => {
+    const images = this.gallery();
+    return GALLERY_SECTIONS.map((section) => ({
+      key: section.key,
+      label: section.label,
+      images: images.filter((image) => this.normalizeSection(image.section) === section.key)
+    })).filter((section) => section.images.length > 0);
+  });
   readonly currentLightboxIndex = computed(() => {
     const current = this.lightboxImage();
     if (!current) return -1;
     return this.gallery().findIndex((item) => item.id === current.id);
-  });
-
-  readonly address = computed(() => this.catalog.settings()?.address?.trim() || '');
-  readonly contactEmail = computed(() => this.catalog.settings()?.contact_email?.trim() || '');
-  readonly contactPhone = computed(() => this.catalog.settings()?.contact_phone?.trim() || '');
-  readonly whatsappHref = computed(() => {
-    const phone = resolveWhatsAppNumber(this.catalog.settings());
-    return phone ? buildWhatsAppLink(phone, 'Hola, me gustaría recibir más información.') : null;
   });
 
   constructor() {
@@ -105,16 +114,16 @@ export class AboutPageComponent {
   }
 
   protected sectionLabel(section: string | null | undefined): string {
-    switch ((section ?? '').toLowerCase()) {
-      case 'founder':
-        return 'Fundador';
-      case 'employees':
-        return 'Equipo';
-      case 'location':
-        return 'Ubicación';
-      default:
-        return 'Galería';
-    }
+    return this.sectionDefinition(section)?.label ?? 'General';
+  }
+
+  private normalizeSection(section: string | null | undefined): string {
+    return this.sectionDefinition(section)?.key ?? 'default';
+  }
+
+  private sectionDefinition(section: string | null | undefined): (typeof GALLERY_SECTIONS)[number] | undefined {
+    const normalized = (section ?? '').trim().toLowerCase();
+    return GALLERY_SECTIONS.find((item) => item.key === normalized);
   }
 
   protected galleryAlt(image: AboutGalleryDto): string {
