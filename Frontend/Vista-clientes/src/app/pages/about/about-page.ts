@@ -19,11 +19,11 @@ import { IconComponent } from '../../shared/icon/icon';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 const FALLBACK_BUSINESS_NAME = 'Nuestra joyería';
-const FALLBACK_HISTORY = `nació de la unión entre la pasión por el cómic y la joyería de autor.
+const FALLBACK_HISTORY = `nació en Santo Domingo de la unión entre la pasión por el cómic y la joyería de autor. Desde nuestros primeros talleres, cada pieza ha sido concebida como una edición limitada inspirada en los héroes más poderosos de la Tierra.
 
-Cada pieza es una edición limitada inspirada en los héroes más poderosos de la Tierra, elaborada a mano con materiales nobles y acabados que buscan tributar a la leyenda.
+Elaboramos a mano con oro de 18 quilates, plata esterlina y piedras seleccionadas, cuidando cada engaste, pulido y acabado para que el resultado tribute a la leyenda sin perder elegancia.
 
-Creemos que el poder también se lleva puesto: por eso diseñamos colecciones que combinan la estética oscura y premium con destellos de oro, tal y como merece un héroe.`;
+Creemos que el poder también se lleva puesto: por eso combinamos una estética oscura y premium con destellos dorados, creando colecciones para quienes valoran el diseño, la historia y el detalle.`;
 
 /** Si el nombre configurado está todo en mayúsculas, lo adapta a formato de título para los textos. */
 function formatBusinessName(raw: string | null | undefined): string {
@@ -85,7 +85,6 @@ export class AboutPageComponent {
   });
 
   readonly address = computed(() => this.catalog.settings()?.address?.trim() || '');
-  readonly rnc = computed(() => this.catalog.settings()?.rnc?.trim() || '');
   readonly contactEmail = computed(() => this.catalog.settings()?.contact_email?.trim() || '');
   readonly contactPhone = computed(() => this.catalog.settings()?.contact_phone?.trim() || '');
   readonly whatsappHref = computed(() => {

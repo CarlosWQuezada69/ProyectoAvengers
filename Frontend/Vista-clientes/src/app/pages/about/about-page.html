@@ -13,10 +13,6 @@
 
     <div class="container about-hero__grid">
       <div class="about-hero__copy" reveal>
-        <p class="about-eyebrow about-eyebrow--pill">
-          <span class="about-eyebrow__dot" aria-hidden="true"></span>
-          La marca
-        </p>
         <h1 id="about-title" class="about-hero__title">{{ title() }}</h1>
 
         @if (!loading() && heroLead()) {
@@ -40,7 +36,6 @@
               <app-icon name="gem" size="46"></app-icon>
             </span>
           </div>
-          <span class="about-hero__frame-caption">Joyería de edición limitada</span>
         </div>
       </div>
     </div>
@@ -49,15 +44,12 @@
   <div class="container about-body">
     @if (loading()) {
       <div class="about-skeleton" aria-hidden="true">
-        <div class="about-skeleton__grid">
-          <div class="about-skeleton__panel">
-            <div class="about-skeleton__line short"></div>
-            <div class="about-skeleton__line tall"></div>
-            <div class="about-skeleton__line"></div>
-            <div class="about-skeleton__line"></div>
-            <div class="about-skeleton__line medium"></div>
-          </div>
-          <div class="about-skeleton__aside"></div>
+        <div class="about-skeleton__panel">
+          <div class="about-skeleton__line short"></div>
+          <div class="about-skeleton__line tall"></div>
+          <div class="about-skeleton__line"></div>
+          <div class="about-skeleton__line"></div>
+          <div class="about-skeleton__line medium"></div>
         </div>
       </div>
     } @else {
@@ -65,7 +57,7 @@
         <section class="about-story" aria-labelledby="about-story-title">
           <div class="about-story__panel" reveal variant="left">
             <header class="about-section-head">
-              <p class="about-eyebrow">El origen</p>
+              <p class="about-eyebrow">Historia</p>
               <h2 id="about-story-title">Nuestra esencia</h2>
             </header>
 
@@ -76,45 +68,21 @@
                 </p>
               }
             </div>
-
           </div>
-
-          <aside class="about-story__aside" reveal variant="right" [revealDelay]="80">
-            <div class="about-story__aside-head">
-              <span class="about-story__mark" aria-hidden="true">
-                <app-icon name="shield-check" size="24"></app-icon>
-              </span>
-              <div>
-                <p class="about-eyebrow">Identidad</p>
-                <h3>{{ businessName() || 'Nuestra joyería' }}</h3>
-              </div>
-            </div>
-            <div class="about-story__meta">
-              @if (address()) {
-                <div class="about-story__meta-item">
-                  <small>Ubicación</small>
-                  <span>{{ address() }}</span>
-                </div>
-              }
-              @if (rnc()) {
-                <div class="about-story__meta-item">
-                  <small>RNC</small>
-                  <span>{{ rnc() }}</span>
-                </div>
-              }
-            </div>
-          </aside>
         </section>
       }
 
       @if (mission() || vision()) {
         <section class="about-purpose" aria-labelledby="about-purpose-title">
           <header class="about-section-head" reveal>
-            <p class="about-eyebrow">Propósito</p>
-            <h2 id="about-purpose-title">Lo que nos mueve</h2>
+            <p class="about-eyebrow">Misión y visión</p>
+            <h2 id="about-purpose-title">Nuestro propósito</h2>
           </header>
 
-          <div class="about-purpose__grid">
+          <div
+            class="about-purpose__grid"
+            [class.about-purpose__grid--single]="!mission() || !vision()"
+          >
             @if (mission(); as mission) {
               <article class="about-purpose__card" reveal variant="left">
                 <span class="about-purpose__icon" aria-hidden="true">
