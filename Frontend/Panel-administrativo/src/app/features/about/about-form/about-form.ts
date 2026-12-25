@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
 import { environment } from '../../../../environments/environment';
@@ -6,16 +6,26 @@ import { AboutService } from '../../../core/services/about.service';
 import { ButtonComponent } from '../../../shared/components/button/button';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { InputComponent } from '../../../shared/components/input/input';
-import { SelectComponent } from '../../../shared/components/select/select';
+import { ModalComponent } from '../../../shared/components/modal/modal';
 import { TextareaComponent } from '../../../shared/components/textarea/textarea';
 import { UploaderComponent } from '../../../shared/components/uploader/uploader';
 import { ToastService } from '../../../shared/services/toast.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import type { AboutGallery } from '../../../core/models/about';
 
+interface GallerySectionDefinition {
+  value: string;
+  label: string;
+  description: string;
+}
+
+interface GallerySectionGroup extends GallerySectionDefinition {
+  images: AboutGallery[];
+}
+
 @Component({
   selector: 'app-about-form',
-  imports: [ReactiveFormsModule, ButtonComponent, IconComponent, InputComponent, SelectComponent, TextareaComponent, UploaderComponent],
+  imports: [ReactiveFormsModule, ButtonComponent, IconComponent, InputComponent, ModalComponent, TextareaComponent, UploaderComponent],
   templateUrl: './about-form.html',
   styleUrl: './about-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,14 +39,45 @@ export class AboutFormComponent implements OnInit {
   protected loading = true;
   protected saving = false;
   protected gallery = signal<AboutGallery[]>([]);
-  protected gallerySectionControl = new FormControl('default', { nonNullable: true });
 
-  protected readonly gallerySections = [
-    { value: 'default', label: 'General' },
-    { value: 'founder', label: 'Fundador' },
-    { value: 'employees', label: 'Equipo' },
-    { value: 'location', label: 'Ubicación' },
+  protected framingImage = signal<AboutGallery | null>(null);
+  protected framingFocusX = signal(50);
+  protected framingFocusY = signal(50);
+  protected framingZoom = signal(100);
+  protected framingSaving = signal(false);
+
+  protected readonly gallerySections: readonly GallerySectionDefinition[] = [
+    {
+      value: 'default',
+      label: 'General',
+      description: 'Fotos generales del taller, las piezas y el proceso.',
+    },
+    {
+      value: 'founder',
+      label: 'Fundador',
+      description: 'Retrato y momentos del fundador de la joyería.',
+    },
+    {
+      value: 'employees',
+      label: 'Equipo',
+      description: 'Las personas que elaboran cada pieza.',
+    },
+    {
+      value: 'location',
+      label: 'Ubicación',
+      description: 'Fachada, interior y entorno de la tienda.',
+    },
   ];
+
+  protected readonly galleryGroups = computed<GallerySectionGroup[]>(() => {
+    const items = this.gallery();
+    return this.gallerySections.map(section => ({
+      ...section,
+      images: items
+        .filter(image => this.normalizeSection(image.section) === section.value)
+        .sort((a, b) => a.displayOrder - b.displayOrder),
+    }));
+  });
 
   protected form = new FormGroup({
     title: new FormControl(''),
@@ -102,14 +143,15 @@ export class AboutFormComponent implements OnInit {
       });
   }
 
-  protected onUpload(files: File[]): void {
+  protected onUpload(files: File[], section: string): void {
     const file = files[0];
     if (!file) return;
-    this.aboutService.uploadGallery(file, this.gallerySectionControl.value).subscribe({
+    const label = this.gallerySections.find(item => item.value === section)?.label ?? 'General';
+    this.aboutService.uploadGallery(file, section).subscribe({
       next: image => {
         this.gallery.update(items => [...items, image]);
         this.cdr.markForCheck();
-        this.toast.show('Imagen subida', 'success');
+        this.toast.show(`Imagen subida a ${label}`, 'success');
       },
       error: () => this.toast.show('Error al subir la imagen', 'error'),
     });
@@ -128,23 +170,106 @@ export class AboutFormComponent implements OnInit {
     });
   }
 
-  protected move(index: number, direction: -1 | 1): void {
-    const items = [...this.gallery()];
+  protected move(section: string, index: number, direction: -1 | 1): void {
+    const group = this.galleryGroups().find(item => item.value === section);
+    const items = group ? [...group.images] : [];
     const target = index + direction;
     if (target < 0 || target >= items.length) return;
 
-    const current = items[index];
-    items[index] = items[target];
-    items[target] = current;
-    this.gallery.set(items);
-    this.persistOrder();
+    [items[index], items[target]] = [items[target], items[index]];
+
+    const order = items.map((item, orderIndex) => ({ id: item.id, displayOrder: orderIndex }));
+    const orderById = new Map(order.map(item => [item.id, item.displayOrder]));
+    this.gallery.update(all =>
+      all.map(item =>
+        orderById.has(item.id)
+          ? { ...item, displayOrder: orderById.get(item.id)! }
+          : item,
+      ),
+    );
+    this.persistOrder(order);
   }
 
-  private persistOrder(): void {
-    const order = this.gallery().map((item, index) => ({ id: item.id, displayOrder: index }));
+  private persistOrder(order: { id: string; displayOrder: number }[]): void {
     this.aboutService.reorderGallery(order).subscribe({
       error: () => this.toast.show('Error al guardar el orden', 'error'),
     });
+  }
+
+  private normalizeSection(section: string | null | undefined): string {
+    const normalized = (section ?? '').trim().toLowerCase();
+    return this.gallerySections.some(item => item.value === normalized) ? normalized : 'default';
+  }
+
+  protected openFraming(image: AboutGallery): void {
+    this.framingImage.set(image);
+    this.framingFocusX.set(image.focusX ?? 50);
+    this.framingFocusY.set(image.focusY ?? 50);
+    this.framingZoom.set(image.zoom ?? 100);
+  }
+
+  protected closeFraming(): void {
+    if (this.framingSaving()) return;
+    this.framingImage.set(null);
+  }
+
+  protected resetFraming(): void {
+    this.framingFocusX.set(50);
+    this.framingFocusY.set(50);
+    this.framingZoom.set(100);
+  }
+
+  protected onFocusXInput(event: Event): void {
+    this.framingFocusX.set(this.rangeValue(event));
+  }
+
+  protected onFocusYInput(event: Event): void {
+    this.framingFocusY.set(this.rangeValue(event));
+  }
+
+  protected onZoomInput(event: Event): void {
+    this.framingZoom.set(this.rangeValue(event));
+  }
+
+  protected saveFraming(): void {
+    const image = this.framingImage();
+    if (!image || this.framingSaving()) return;
+    this.framingSaving.set(true);
+    this.aboutService
+      .updateGalleryFraming(image.id, {
+        focusX: this.framingFocusX(),
+        focusY: this.framingFocusY(),
+        zoom: this.framingZoom(),
+      })
+      .subscribe({
+        next: updated => {
+          this.framingSaving.set(false);
+          this.gallery.update(items =>
+            items.map(item => (item.id === updated.id ? { ...item, ...updated } : item)),
+          );
+          this.framingImage.set(null);
+          this.cdr.markForCheck();
+          this.toast.show('Encuadre guardado', 'success');
+        },
+        error: () => {
+          this.framingSaving.set(false);
+          this.cdr.markForCheck();
+          this.toast.error('No se pudo guardar el encuadre');
+        },
+      });
+  }
+
+  protected framePosition(image: AboutGallery): string {
+    return `${image.focusX ?? 50}% ${image.focusY ?? 50}%`;
+  }
+
+  protected frameScale(image: AboutGallery): string {
+    return `scale(${(image.zoom ?? 100) / 100})`;
+  }
+
+  private rangeValue(event: Event): number {
+    const value = Number((event.target as HTMLInputElement).value);
+    return Number.isFinite(value) ? value : 50;
   }
 
   protected toAbsolute(url: string): string {

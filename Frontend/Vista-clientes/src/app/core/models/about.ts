@@ -4,6 +4,9 @@ export interface AboutGalleryDto {
   altText: string | null;
   displayOrder: number;
   section: string;
+  focusX: number;
+  focusY: number;
+  zoom: number;
 }
 
 export interface AboutInfoDto {

@@ -38,6 +38,18 @@ public class AboutGalleryConfiguration : IEntityTypeConfiguration<AboutGallery>
             .HasMaxLength(50)
             .IsRequired();
 
+        builder.Property(e => e.FocusX)
+            .HasColumnName("focus_x")
+            .HasDefaultValue(50);
+
+        builder.Property(e => e.FocusY)
+            .HasColumnName("focus_y")
+            .HasDefaultValue(50);
+
+        builder.Property(e => e.Zoom)
+            .HasColumnName("zoom")
+            .HasDefaultValue(100);
+
         builder.HasIndex(e => e.AboutInfoId)
             .HasDatabaseName("ix_about_gallery_about_info_id");
 

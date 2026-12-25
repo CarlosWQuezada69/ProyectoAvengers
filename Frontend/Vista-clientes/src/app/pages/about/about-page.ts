@@ -107,7 +107,7 @@ export class AboutPageComponent {
       images: images
         .filter((image) => this.normalizeSection(image.section) === section.key)
         .sort((a, b) => a.displayOrder - b.displayOrder)
-    }));
+    })).filter((section) => section.images.length > 0);
   });
   readonly currentLightboxIndex = computed(() => {
     const current = this.lightboxImage();

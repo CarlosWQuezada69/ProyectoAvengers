@@ -29,9 +29,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 2px;
   height: var(--topbar-height);
-  padding: 0 20px;
+  padding: 0 16px 0 14px;
   overflow: hidden;
 }
 
@@ -39,8 +39,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   color: var(--accent);
   flex-shrink: 0;
   filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.3));

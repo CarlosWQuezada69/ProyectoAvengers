@@ -102,14 +102,22 @@ public class AboutService : IAboutService
         _context.AboutGalleries.Add(image);
         await _context.SaveChangesAsync(ct);
 
-        return new AboutGalleryDto
-        {
-            Id = image.Id,
-            Url = image.Url,
-            AltText = image.AltText,
-            DisplayOrder = image.DisplayOrder,
-            Section = image.Section
-        };
+        return image.ToDto();
+    }
+
+    public async Task<AboutGalleryDto?> UpdateFramingAsync(
+        Guid id, UpdateGalleryFramingRequest request, CancellationToken ct = default)
+    {
+        var image = await _context.AboutGalleries
+            .AsTracking()
+            .FirstOrDefaultAsync(i => i.Id == id, ct);
+
+        if (image == null)
+            return null;
+
+        image.UpdateFraming(request.FocusX, request.FocusY, request.Zoom);
+        await _context.SaveChangesAsync(ct);
+        return image.ToDto();
     }
 
     public async Task<bool> DeleteImageAsync(Guid id, CancellationToken ct = default)

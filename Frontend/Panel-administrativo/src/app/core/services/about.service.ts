@@ -1,7 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import type { AboutInfo, AboutGallery, UpdateAboutInfoRequest } from '../models/about';
+import type {
+  AboutInfo,
+  AboutGallery,
+  UpdateAboutInfoRequest,
+  UpdateGalleryFramingRequest,
+} from '../models/about';
 
 @Injectable({ providedIn: 'root' })
 export class AboutService {
@@ -29,5 +34,9 @@ export class AboutService {
 
   reorderGallery(order: { id: string; displayOrder: number }[]) {
     return this.http.put(`${environment.apiUrl}/admin/about/gallery/order`, order);
+  }
+
+  updateGalleryFraming(id: string, data: UpdateGalleryFramingRequest) {
+    return this.http.put<AboutGallery>(`${environment.apiUrl}/admin/about/gallery/${id}/framing`, data);
   }
 }

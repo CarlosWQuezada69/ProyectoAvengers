@@ -331,7 +331,6 @@ export class QuotePdfService {
         : clean(line.product.name);
 
       return [
-        clean(line.product.sku || `[SKU ${index + 1}]`),
         description,
         String(line.quantity),
         'UND',
@@ -344,7 +343,7 @@ export class QuotePdfService {
 
     const tableOptions: UserOptions = {
       startY: tableStart,
-      head: [['Código', 'Descripción', 'Cant.', 'Unidad', 'P. unitario', 'Desc.', 'ITBIS', 'Importe']],
+      head: [['Descripción', 'Cant.', 'Unidad', 'P. unitario', 'Desc.', 'ITBIS', 'Importe']],
       body,
       theme: 'grid',
       margin: { left: MARGIN, right: MARGIN, top: 30 },
@@ -366,14 +365,13 @@ export class QuotePdfService {
       },
       alternateRowStyles: { fillColor: [250, 248, 243] },
       columnStyles: {
-        0: { cellWidth: 20 },
-        1: { cellWidth: 61.9 },
-        2: { cellWidth: 12, halign: 'right' },
-        3: { cellWidth: 15, halign: 'center' },
-        4: { cellWidth: 25, halign: 'right' },
+        0: { cellWidth: 81.9 },
+        1: { cellWidth: 12, halign: 'right' },
+        2: { cellWidth: 15, halign: 'center' },
+        3: { cellWidth: 25, halign: 'right' },
+        4: { cellWidth: 14, halign: 'right' },
         5: { cellWidth: 14, halign: 'right' },
-        6: { cellWidth: 14, halign: 'right' },
-        7: { cellWidth: 26, halign: 'right' }
+        6: { cellWidth: 26, halign: 'right' }
       }
     };
 

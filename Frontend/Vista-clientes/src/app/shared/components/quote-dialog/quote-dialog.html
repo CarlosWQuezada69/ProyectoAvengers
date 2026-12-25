@@ -278,8 +278,7 @@
                 <div class="quote-item__product">
                   <strong>{{ item.line.product.name }}</strong>
                   <span>
-                    {{ item.line.product.sku || 'Sin SKU' }} · {{ item.line.quantity }} ×
-                    {{ money(item.computed.unitPrice) }}
+                    {{ item.line.quantity }} × {{ money(item.computed.unitPrice) }}
                   </span>
                 </div>
 

@@ -17,7 +17,7 @@
   <div class="uploader-content" (click)="fileInput.click()">
     <span class="upload-icon">↑</span>
     @if (compact()) {
-      <p>Subir imagen</p>
+      <p>{{ label() || 'Subir imagen' }}</p>
       <span class="upload-hint">Arrastra o haz clic · máx. {{ maxSizeMb() }} MB</span>
     } @else {
       <p>Arrastra archivos aquí o haz clic para seleccionar</p>

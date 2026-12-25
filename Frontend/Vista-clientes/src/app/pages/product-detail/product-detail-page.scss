@@ -72,10 +72,11 @@
 
 .detail__grid {
   display: grid;
-  grid-template-columns: minmax(0, clamp(250px, 48vh, 390px)) minmax(0, 500px);
-  justify-content: center;
-  gap: clamp(18px, 2.2vw, 30px);
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(16px, 2vw, 26px);
+  max-width: 980px;
+  margin-inline: auto;
 }
 
 /* =========================================================
@@ -83,6 +84,8 @@
    ========================================================= */
 
 .gallery {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
 }
@@ -196,12 +199,18 @@
    ========================================================= */
 
 .detail__info {
+  display: flex;
+  align-items: flex-start;
   min-width: 0;
   width: 100%;
 }
 
 .detail__panel {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 4 / 5;
   padding: clamp(12px, 1.1vw, 16px);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -235,12 +244,6 @@
 .detail__category:hover {
   border-color: rgba(var(--color-gold-rgb), 0.6);
   background: rgba(var(--color-gold-rgb), 0.12);
-}
-
-.detail__sku {
-  color: var(--color-text-faint);
-  font-size: 9.5px;
-  letter-spacing: 0.4px;
 }
 
 .detail__title {
@@ -412,7 +415,7 @@
 /* Datos técnicos: una sola tira de 4 columnas en escritorio */
 .detail__facts {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
   gap: 8px 12px;
   margin: 10px 0 0;
   padding-top: 9px;
@@ -543,9 +546,9 @@
 
 .detail-skeleton {
   display: grid;
-  grid-template-columns: minmax(0, clamp(250px, 48vh, 390px)) minmax(0, 500px);
-  justify-content: center;
-  gap: clamp(18px, 2.2vw, 30px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(16px, 2vw, 26px);
   max-width: 980px;
   padding-block: clamp(10px, 2vh, 18px) clamp(20px, 4vh, 36px);
 }
@@ -563,6 +566,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: 100%;
+  aspect-ratio: 4 / 5;
   padding: 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -609,13 +614,13 @@
 
   .gallery {
     width: 100%;
-    max-width: min(420px, 68vh);
+    max-width: 480px;
     margin-inline: auto;
   }
 
   .detail__info {
     width: 100%;
-    max-width: 560px;
+    max-width: 480px;
     margin-inline: auto;
   }
 
@@ -629,8 +634,10 @@
     max-width: 680px;
   }
 
-  .detail-skeleton__media {
-    max-width: min(420px, 68vh);
+  .detail-skeleton__media,
+  .detail-skeleton__info {
+    width: 100%;
+    max-width: 480px;
     margin-inline: auto;
   }
 
@@ -678,7 +685,7 @@
   }
 
   .gallery__stage {
-    aspect-ratio: 4 / 4.5;
+    aspect-ratio: 4 / 5;
     border-radius: var(--radius-md);
   }
 
@@ -696,10 +703,6 @@
     flex-basis: 44px;
     width: 44px;
     height: 44px;
-  }
-
-  .detail__info {
-    max-width: 100%;
   }
 
   .detail__panel {

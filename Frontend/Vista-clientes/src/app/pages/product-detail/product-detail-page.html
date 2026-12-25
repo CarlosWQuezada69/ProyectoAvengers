@@ -78,8 +78,8 @@
 
         <section class="detail__info" reveal variant="right" [revealDelay]="80">
           <div class="detail__panel">
-            <div class="detail__meta">
-              @if (product.categoryName) {
+            @if (product.categoryName) {
+              <div class="detail__meta">
                 <a
                   class="detail__category"
                   routerLink="/productos"
@@ -88,9 +88,8 @@
                   <app-icon name="gem" size="13"></app-icon>
                   {{ product.categoryName }}
                 </a>
-              }
-              <span class="detail__sku">SKU {{ product.sku }}</span>
-            </div>
+              </div>
+            }
 
             <h1 class="detail__title">{{ product.name }}</h1>
 
@@ -165,10 +164,6 @@
             </div>
 
             <dl class="detail__facts">
-              <div class="detail__fact">
-                <dt>Referencia</dt>
-                <dd>{{ product.sku }}</dd>
-              </div>
               @if (product.categoryName) {
                 <div class="detail__fact">
                   <dt>Colección</dt>

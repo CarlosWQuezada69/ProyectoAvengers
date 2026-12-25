@@ -12,6 +12,7 @@ export class UploaderComponent {
   readonly multiple = input(false);
   readonly maxSizeMb = input(5);
   readonly compact = input(false);
+  readonly label = input('');
   readonly filesChange = output<File[]>();
 
   protected dragging = false;

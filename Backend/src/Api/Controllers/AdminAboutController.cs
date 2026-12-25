@@ -71,4 +71,13 @@ public class AdminAboutController : AdminBaseController
         await _aboutService.UpdateOrderAsync(order);
         return NoContent();
     }
+
+    [HttpPut("about/gallery/{id:guid}/framing")]
+    [RequirePermission("about.update")]
+    public async Task<ActionResult<AboutGalleryDto>> UpdateFraming(
+        Guid id, [FromBody] UpdateGalleryFramingRequest request)
+    {
+        var updated = await _aboutService.UpdateFramingAsync(id, request);
+        return updated == null ? NotFound() : Ok(updated);
+    }
 }

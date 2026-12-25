@@ -126,13 +126,18 @@ public static class DtoMapping
         UpdatedAt = about.UpdatedAt,
         Gallery = about.Galleries
             .OrderBy(g => g.DisplayOrder)
-            .Select(g => new AboutGalleryDto
-            {
-                Id = g.Id,
-                Url = g.Url,
-                AltText = g.AltText,
-                DisplayOrder = g.DisplayOrder,
-                Section = g.Section
-            }).ToList()
+            .Select(g => g.ToDto()).ToList()
+    };
+
+    public static AboutGalleryDto ToDto(this AboutGallery gallery) => new()
+    {
+        Id = gallery.Id,
+        Url = gallery.Url,
+        AltText = gallery.AltText,
+        DisplayOrder = gallery.DisplayOrder,
+        Section = gallery.Section,
+        FocusX = gallery.FocusX,
+        FocusY = gallery.FocusY,
+        Zoom = gallery.Zoom
     };
 }

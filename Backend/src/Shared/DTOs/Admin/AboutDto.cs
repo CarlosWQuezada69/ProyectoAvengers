@@ -20,6 +20,9 @@ public class AboutGalleryDto
     public string? AltText { get; set; }
     public int DisplayOrder { get; set; }
     public string Section { get; set; } = string.Empty;
+    public int FocusX { get; set; } = 50;
+    public int FocusY { get; set; } = 50;
+    public int Zoom { get; set; } = 100;
 }
 
 public class UpdateAboutInfoRequest
@@ -35,4 +38,11 @@ public class UpdateGalleryOrderItem
 {
     public Guid Id { get; set; }
     public int DisplayOrder { get; set; }
+}
+
+public class UpdateGalleryFramingRequest
+{
+    public int FocusX { get; set; } = 50;
+    public int FocusY { get; set; } = 50;
+    public int Zoom { get; set; } = 100;
 }

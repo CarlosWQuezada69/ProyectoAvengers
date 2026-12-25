@@ -78,7 +78,7 @@ export class ProductDetailPageComponent {
     return `product-img-${slug.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   });
 
-  /** Enlace a WhatsApp con el producto, su precio y SKU ya escritos en el mensaje. */
+  /** Enlace a WhatsApp con el producto y su precio ya escritos en el mensaje. */
   readonly whatsappHref = computed(() => {
     const product = this.product();
     if (!product) return null;
@@ -89,7 +89,6 @@ export class ProductDetailPageComponent {
     const productUrl = `${window.location.origin}/productos/${product.slug}`;
     const message = [
       `Hola, me interesa esta pieza: ${product.name}`,
-      `SKU: ${product.sku}`,
       `Precio: ${formatPrice(product.price)}`,
       productUrl
     ].join('\n');

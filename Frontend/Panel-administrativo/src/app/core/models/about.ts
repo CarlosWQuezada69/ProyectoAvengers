@@ -16,6 +16,15 @@ export interface AboutGallery {
   altText: string | null;
   displayOrder: number;
   section: string;
+  focusX: number;
+  focusY: number;
+  zoom: number;
+}
+
+export interface UpdateGalleryFramingRequest {
+  focusX: number;
+  focusY: number;
+  zoom: number;
 }
 
 export interface UpdateAboutInfoRequest {

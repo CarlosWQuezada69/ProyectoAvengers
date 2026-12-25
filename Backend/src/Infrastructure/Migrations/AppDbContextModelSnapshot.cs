@@ -45,6 +45,18 @@ namespace ProyectoAvengers.Infrastructure.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("display_order");
 
+                    b.Property<int>("FocusX")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(50)
+                        .HasColumnName("focus_x");
+
+                    b.Property<int>("FocusY")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(50)
+                        .HasColumnName("focus_y");
+
                     b.Property<string>("Section")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -55,6 +67,12 @@ namespace ProyectoAvengers.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("url");
+
+                    b.Property<int>("Zoom")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(100)
+                        .HasColumnName("zoom");
 
                     b.HasKey("Id");
 

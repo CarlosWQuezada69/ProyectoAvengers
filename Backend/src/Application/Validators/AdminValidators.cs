@@ -109,6 +109,16 @@ public class UpdateGalleryOrderItemValidator : AbstractValidator<UpdateGalleryOr
     }
 }
 
+public class UpdateGalleryFramingRequestValidator : AbstractValidator<UpdateGalleryFramingRequest>
+{
+    public UpdateGalleryFramingRequestValidator()
+    {
+        RuleFor(x => x.FocusX).InclusiveBetween(0, 100);
+        RuleFor(x => x.FocusY).InclusiveBetween(0, 100);
+        RuleFor(x => x.Zoom).InclusiveBetween(100, 300);
+    }
+}
+
 public class CreateCategoryRequestValidator : AbstractValidator<CreateCategoryRequest>
 {
     public CreateCategoryRequestValidator()

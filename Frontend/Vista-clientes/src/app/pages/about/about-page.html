@@ -20,12 +20,20 @@
     } @else {
       @if (storyParagraphs().length) {
         <section class="about-story" aria-labelledby="about-story-title">
-          <div class="about-story__panel" reveal variant="left">
+          <div class="about-story__intro" reveal variant="left">
             <header class="about-section-head">
-              <p class="about-eyebrow">Historia</p>
+              <p class="about-eyebrow">
+                <span class="about-eyebrow__num">01</span>
+                Historia
+              </p>
               <h2 id="about-story-title">Nuestra esencia</h2>
             </header>
+            @if (businessName()) {
+              <p class="about-story__brand">{{ businessName() }}</p>
+            }
+          </div>
 
+          <div class="about-story__panel" reveal variant="right" [revealDelay]="80">
             <div class="about-story__copy">
               @for (paragraph of storyParagraphs(); track $index) {
                 <p class="about-story__paragraph" [class.about-story__paragraph--lead]="$index === 0">
@@ -39,8 +47,11 @@
 
       @if (mission() || vision() || values()) {
         <section class="about-purpose" aria-labelledby="about-purpose-title">
-          <header class="about-section-head" reveal>
-            <p class="about-eyebrow">Misión, visión y valores</p>
+          <header class="about-section-head about-section-head--center" reveal>
+            <p class="about-eyebrow">
+              <span class="about-eyebrow__num">02</span>
+              Misión, visión y valores
+            </p>
             <h2 id="about-purpose-title">Nuestro propósito</h2>
           </header>
 
@@ -50,68 +61,79 @@
             [class.about-purpose__grid--pair]="purposeCount() === 2"
           >
             @if (mission(); as mission) {
-              <article class="about-purpose__card" reveal variant="left">
-                <span class="about-purpose__icon" aria-hidden="true">
-                  <app-icon name="sparkles" size="22"></app-icon>
-                </span>
-                <div class="about-purpose__copy">
+              <article class="about-purpose__card" reveal variant="up">
+                <div class="about-purpose__top">
+                  <span class="about-purpose__icon" aria-hidden="true">
+                    <app-icon name="sparkles" size="22"></app-icon>
+                  </span>
                   <span class="about-purpose__index" aria-hidden="true">01</span>
-                  <h3>Misión</h3>
-                  <p>{{ mission }}</p>
                 </div>
+                <h3>Misión</h3>
+                <span class="about-purpose__line" aria-hidden="true"></span>
+                <p>{{ mission }}</p>
               </article>
             }
             @if (vision(); as vision) {
-              <article class="about-purpose__card" reveal variant="fade" [revealDelay]="80">
-                <span class="about-purpose__icon" aria-hidden="true">
-                  <app-icon name="eye" size="22"></app-icon>
-                </span>
-                <div class="about-purpose__copy">
+              <article class="about-purpose__card" reveal variant="up" [revealDelay]="90">
+                <div class="about-purpose__top">
+                  <span class="about-purpose__icon" aria-hidden="true">
+                    <app-icon name="eye" size="22"></app-icon>
+                  </span>
                   <span class="about-purpose__index" aria-hidden="true">02</span>
-                  <h3>Visión</h3>
-                  <p>{{ vision }}</p>
                 </div>
+                <h3>Visión</h3>
+                <span class="about-purpose__line" aria-hidden="true"></span>
+                <p>{{ vision }}</p>
               </article>
             }
             @if (values(); as values) {
-              <article class="about-purpose__card" reveal variant="right" [revealDelay]="160">
-                <span class="about-purpose__icon" aria-hidden="true">
-                  <app-icon name="shield-check" size="22"></app-icon>
-                </span>
-                <div class="about-purpose__copy">
+              <article class="about-purpose__card" reveal variant="up" [revealDelay]="180">
+                <div class="about-purpose__top">
+                  <span class="about-purpose__icon" aria-hidden="true">
+                    <app-icon name="shield-check" size="22"></app-icon>
+                  </span>
                   <span class="about-purpose__index" aria-hidden="true">03</span>
-                  <h3>Valores</h3>
-                  <p>{{ values }}</p>
                 </div>
+                <h3>Valores</h3>
+                <span class="about-purpose__line" aria-hidden="true"></span>
+                <p>{{ values }}</p>
               </article>
             }
           </div>
         </section>
       }
 
-      <section class="about-gallery" aria-labelledby="about-gallery-title">
-        <header class="about-section-head about-section-head--row" reveal>
-          <div>
-            <p class="about-eyebrow">Galería</p>
-            <h2 id="about-gallery-title">El taller en imágenes</h2>
-          </div>
-          <span class="about-gallery__count">
-            {{ gallery().length }} {{ gallery().length === 1 ? 'imagen' : 'imágenes' }}
-          </span>
-        </header>
+      @if (gallerySections().length) {
+        <section class="about-gallery" aria-labelledby="about-gallery-title">
+          <header class="about-section-head about-section-head--row" reveal>
+            <div>
+              <p class="about-eyebrow">
+                <span class="about-eyebrow__num">03</span>
+                Galería
+              </p>
+              <h2 id="about-gallery-title">El taller en imágenes</h2>
+            </div>
+            <span class="about-gallery__count">
+              {{ gallery().length }} {{ gallery().length === 1 ? 'imagen' : 'imágenes' }}
+            </span>
+          </header>
 
-        <div class="about-gallery__sections">
-          @for (section of gallerySections(); track section.key) {
-            <section class="about-gallery__section" [attr.aria-labelledby]="'about-gallery-' + section.key">
-              <header class="about-gallery__section-head">
-                <h3 [id]="'about-gallery-' + section.key">{{ section.label }}</h3>
-                <span>{{ section.images.length }} {{ section.images.length === 1 ? 'imagen' : 'imágenes' }}</span>
-              </header>
+          <div class="about-gallery__sections">
+            @for (section of gallerySections(); track section.key) {
+              <section class="about-gallery__section" [attr.aria-labelledby]="'about-gallery-' + section.key">
+                <header class="about-gallery__section-head">
+                  <div class="about-gallery__section-title">
+                    <span class="about-gallery__bullet" aria-hidden="true"></span>
+                    <h3 [id]="'about-gallery-' + section.key">{{ section.label }}</h3>
+                  </div>
+                  <span>{{ section.images.length }} {{ section.images.length === 1 ? 'imagen' : 'imágenes' }}</span>
+                </header>
 
-              @if (section.images.length) {
                 <div
                   class="about-gallery__grid"
                   [class.about-gallery__grid--single]="section.images.length === 1"
+                  [class.about-gallery__grid--pair]="section.images.length === 2"
+                  [class.about-gallery__grid--trio]="section.images.length === 3"
                   reveal
                   variant="fade"
                 >
@@ -126,6 +148,9 @@
                         <img
                           [src]="image.url | assetUrl"
                           [alt]="galleryAlt(image)"
+                          [style.--focus-x]="(image.focusX ?? 50) + '%'"
+                          [style.--focus-y]="(image.focusY ?? 50) + '%'"
+                          [style.--img-zoom]="(image.zoom ?? 100) / 100"
                           loading="lazy"
                           decoding="async"
                         />
@@ -140,16 +165,11 @@
                     </figure>
                   }
                 </div>
-              } @else {
-                <p class="about-gallery__empty" reveal variant="fade">
-                  <app-icon name="gem" size="18"></app-icon>
-                  Aún no hay imágenes en esta sección.
-                </p>
-              }
-            </section>
-          }
-        </div>
-      </section>
+              </section>
+            }
+          </div>
+        </section>
+      }
 
       <section
         class="about-contact"
@@ -162,7 +182,10 @@
         <span class="about-contact__glow" aria-hidden="true"></span>
 
         <div class="about-contact__copy">
-          <p class="about-eyebrow">Contacto</p>
+          <p class="about-eyebrow">
+            <span class="about-eyebrow__num">04</span>
+            Contacto
+          </p>
           <h2 id="about-contact-title">Hablemos de tu próxima pieza</h2>
           <p class="about-contact__text">
             Escríbenos por el canal que prefieras. Te atenderemos de forma personalizada para resolver dudas o preparar una cotización.
