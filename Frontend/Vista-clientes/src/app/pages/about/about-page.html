@@ -120,56 +120,120 @@
 
           <div class="about-gallery__sections">
             @for (section of gallerySections(); track section.key) {
-              <section class="about-gallery__section" [attr.aria-labelledby]="'about-gallery-' + section.key">
-                <header class="about-gallery__section-head">
-                  <div class="about-gallery__section-title">
-                    <span class="about-gallery__bullet" aria-hidden="true"></span>
-                    <h3 [id]="'about-gallery-' + section.key">{{ section.label }}</h3>
-                  </div>
-                  <span>{{ section.images.length }} {{ section.images.length === 1 ? 'imagen' : 'imágenes' }}</span>
-                </header>
-
-                @if (section.key === 'founder' && founderDescription(); as founderText) {
-                  <p class="about-gallery__founder-desc">{{ founderText }}</p>
-                }
-
-                <div
-                  class="about-gallery__grid"
-                  [class.about-gallery__grid--single]="section.images.length === 1"
-                  [class.about-gallery__grid--pair]="section.images.length === 2"
-                  [class.about-gallery__grid--trio]="section.images.length === 3"
-                  reveal
-                  variant="fade"
+              @if (section.key === 'founder' && founderDescription(); as founderText) {
+                <section
+                  class="about-gallery__section about-gallery__section--founder"
+                  [attr.aria-labelledby]="'about-gallery-' + section.key"
                 >
-                  @for (image of section.images; track image.id) {
-                    <figure class="about-gallery__item">
-                      <button
-                        type="button"
-                        class="about-gallery__trigger"
-                        [attr.aria-label]="'Ampliar imagen de ' + section.label + ': ' + galleryAlt(image)"
-                        (click)="openLightbox(image)"
-                      >
-                        <img
-                          [src]="image.url | assetUrl"
-                          [alt]="galleryAlt(image)"
-                          [style.--focus-x]="(image.focusX ?? 50) + '%'"
-                          [style.--focus-y]="(image.focusY ?? 50) + '%'"
-                          [style.--img-zoom]="(image.zoom ?? 100) / 100"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <span class="about-gallery__overlay" aria-hidden="true">
-                          <span class="about-gallery__tag">{{ section.label }}</span>
-                          <span class="about-gallery__zoom">
-                            <app-icon name="search" size="16"></app-icon>
-                            Ampliar
-                          </span>
+                  <article class="about-founder" reveal variant="up">
+                    <span class="about-founder__glow" aria-hidden="true"></span>
+
+                    <div
+                      class="about-founder__media"
+                      [class.about-founder__media--multiple]="section.images.length > 1"
+                    >
+                      @for (image of section.images; track image.id) {
+                        <figure class="about-gallery__item about-founder__item">
+                          <button
+                            type="button"
+                            class="about-gallery__trigger"
+                            [attr.aria-label]="'Ampliar imagen de ' + section.label + ': ' + galleryAlt(image)"
+                            (click)="openLightbox(image)"
+                          >
+                            <img
+                              [src]="image.url | assetUrl"
+                              [alt]="galleryAlt(image)"
+                              [style.--focus-x]="(image.focusX ?? 50) + '%'"
+                              [style.--focus-y]="(image.focusY ?? 50) + '%'"
+                              [style.--img-zoom]="(image.zoom ?? 100) / 100"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                            <span class="about-gallery__overlay" aria-hidden="true">
+                              <span class="about-gallery__tag">{{ section.label }}</span>
+                              <span class="about-gallery__zoom">
+                                <app-icon name="search" size="16"></app-icon>
+                                Ampliar
+                              </span>
+                            </span>
+                          </button>
+                        </figure>
+                      }
+                    </div>
+
+                    <div class="about-founder__panel">
+                      <p class="about-founder__eyebrow" [id]="'about-gallery-' + section.key">
+                        <span class="about-gallery__bullet" aria-hidden="true"></span>
+                        {{ section.label }}
+                        <span class="about-founder__count">
+                          {{ section.images.length }} {{ section.images.length === 1 ? 'imagen' : 'imágenes' }}
                         </span>
-                      </button>
-                    </figure>
-                  }
-                </div>
-              </section>
+                      </p>
+
+                      <h3 class="about-founder__title">Detrás de cada pieza</h3>
+                      <span class="about-founder__rule" aria-hidden="true"></span>
+                      <p class="about-founder__quote">{{ founderText }}</p>
+
+                      @if (businessName(); as brand) {
+                        <footer class="about-founder__signature">
+                          <span class="about-founder__signature-line" aria-hidden="true"></span>
+                          <span class="about-founder__signature-copy">
+                            <small>Hecho a mano por</small>
+                            <strong>{{ brand }}</strong>
+                          </span>
+                        </footer>
+                      }
+                    </div>
+                  </article>
+                </section>
+              } @else {
+                <section class="about-gallery__section" [attr.aria-labelledby]="'about-gallery-' + section.key">
+                  <header class="about-gallery__section-head">
+                    <div class="about-gallery__section-title">
+                      <span class="about-gallery__bullet" aria-hidden="true"></span>
+                      <h3 [id]="'about-gallery-' + section.key">{{ section.label }}</h3>
+                    </div>
+                    <span>{{ section.images.length }} {{ section.images.length === 1 ? 'imagen' : 'imágenes' }}</span>
+                  </header>
+
+                  <div
+                    class="about-gallery__grid"
+                    [class.about-gallery__grid--single]="section.images.length === 1"
+                    [class.about-gallery__grid--pair]="section.images.length === 2"
+                    [class.about-gallery__grid--trio]="section.images.length === 3"
+                    reveal
+                    variant="fade"
+                  >
+                    @for (image of section.images; track image.id) {
+                      <figure class="about-gallery__item">
+                        <button
+                          type="button"
+                          class="about-gallery__trigger"
+                          [attr.aria-label]="'Ampliar imagen de ' + section.label + ': ' + galleryAlt(image)"
+                          (click)="openLightbox(image)"
+                        >
+                          <img
+                            [src]="image.url | assetUrl"
+                            [alt]="galleryAlt(image)"
+                            [style.--focus-x]="(image.focusX ?? 50) + '%'"
+                            [style.--focus-y]="(image.focusY ?? 50) + '%'"
+                            [style.--img-zoom]="(image.zoom ?? 100) / 100"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                          <span class="about-gallery__overlay" aria-hidden="true">
+                            <span class="about-gallery__tag">{{ section.label }}</span>
+                            <span class="about-gallery__zoom">
+                              <app-icon name="search" size="16"></app-icon>
+                              Ampliar
+                            </span>
+                          </span>
+                        </button>
+                      </figure>
+                    }
+                  </div>
+                </section>
+              }
             }
           </div>
         </section>
