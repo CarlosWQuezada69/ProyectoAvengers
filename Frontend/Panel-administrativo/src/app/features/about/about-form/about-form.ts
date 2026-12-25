@@ -81,11 +81,33 @@ export class AboutFormComponent implements OnInit {
 
   protected form = new FormGroup({
     title: new FormControl(''),
+    heroEyebrow: new FormControl(''),
     history: new FormControl(''),
+    historyEyebrow: new FormControl(''),
+    historyTitle: new FormControl(''),
     mission: new FormControl(''),
+    missionTitle: new FormControl(''),
     vision: new FormControl(''),
+    visionTitle: new FormControl(''),
     values: new FormControl(''),
+    valuesTitle: new FormControl(''),
+    purposeEyebrow: new FormControl(''),
+    purposeTitle: new FormControl(''),
+    galleryEyebrow: new FormControl(''),
+    galleryTitle: new FormControl(''),
+    generalTitle: new FormControl(''),
+    generalDescription: new FormControl(''),
+    founderLabel: new FormControl(''),
+    founderHeading: new FormControl(''),
     founderDescription: new FormControl(''),
+    founderSignature: new FormControl(''),
+    teamTitle: new FormControl(''),
+    teamDescription: new FormControl(''),
+    locationTitle: new FormControl(''),
+    locationDescription: new FormControl(''),
+    contactEyebrow: new FormControl(''),
+    contactTitle: new FormControl(''),
+    contactText: new FormControl(''),
   });
 
   ngOnInit(): void {
@@ -103,11 +125,33 @@ export class AboutFormComponent implements OnInit {
       next: about => {
         this.form.patchValue({
           title: about.title ?? '',
+          heroEyebrow: about.heroEyebrow ?? '',
           history: about.history ?? '',
+          historyEyebrow: about.historyEyebrow ?? '',
+          historyTitle: about.historyTitle ?? '',
           mission: about.mission ?? '',
+          missionTitle: about.missionTitle ?? '',
           vision: about.vision ?? '',
+          visionTitle: about.visionTitle ?? '',
           values: about.values ?? '',
+          valuesTitle: about.valuesTitle ?? '',
+          purposeEyebrow: about.purposeEyebrow ?? '',
+          purposeTitle: about.purposeTitle ?? '',
+          galleryEyebrow: about.galleryEyebrow ?? '',
+          galleryTitle: about.galleryTitle ?? '',
+          generalTitle: about.generalTitle ?? '',
+          generalDescription: about.generalDescription ?? '',
+          founderLabel: about.founderLabel ?? '',
+          founderHeading: about.founderHeading ?? '',
           founderDescription: about.founderDescription ?? '',
+          founderSignature: about.founderSignature ?? '',
+          teamTitle: about.teamTitle ?? '',
+          teamDescription: about.teamDescription ?? '',
+          locationTitle: about.locationTitle ?? '',
+          locationDescription: about.locationDescription ?? '',
+          contactEyebrow: about.contactEyebrow ?? '',
+          contactTitle: about.contactTitle ?? '',
+          contactText: about.contactText ?? '',
         });
         this.gallery.set(about.gallery ?? []);
         this.loading = false;
@@ -122,15 +166,40 @@ export class AboutFormComponent implements OnInit {
 
   protected save(): void {
     const raw = this.form.getRawValue();
+    const clean = (value: string | null | undefined): string | null =>
+      value?.trim() ? value.trim() : null;
+
     this.saving = true;
     this.aboutService
       .updateAbout({
         title: raw.title ?? '',
         history: raw.history ?? '',
-        mission: raw.mission?.trim() ? raw.mission : null,
-        vision: raw.vision?.trim() ? raw.vision : null,
-        values: raw.values?.trim() ? raw.values : null,
-        founderDescription: raw.founderDescription?.trim() ? raw.founderDescription : null,
+        mission: clean(raw.mission),
+        vision: clean(raw.vision),
+        values: clean(raw.values),
+        founderDescription: clean(raw.founderDescription),
+        heroEyebrow: clean(raw.heroEyebrow),
+        historyEyebrow: clean(raw.historyEyebrow),
+        historyTitle: clean(raw.historyTitle),
+        purposeEyebrow: clean(raw.purposeEyebrow),
+        purposeTitle: clean(raw.purposeTitle),
+        missionTitle: clean(raw.missionTitle),
+        visionTitle: clean(raw.visionTitle),
+        valuesTitle: clean(raw.valuesTitle),
+        galleryEyebrow: clean(raw.galleryEyebrow),
+        galleryTitle: clean(raw.galleryTitle),
+        generalTitle: clean(raw.generalTitle),
+        generalDescription: clean(raw.generalDescription),
+        founderLabel: clean(raw.founderLabel),
+        founderHeading: clean(raw.founderHeading),
+        founderSignature: clean(raw.founderSignature),
+        teamTitle: clean(raw.teamTitle),
+        teamDescription: clean(raw.teamDescription),
+        locationTitle: clean(raw.locationTitle),
+        locationDescription: clean(raw.locationDescription),
+        contactEyebrow: clean(raw.contactEyebrow),
+        contactTitle: clean(raw.contactTitle),
+        contactText: clean(raw.contactText),
       })
       .subscribe({
         next: () => {

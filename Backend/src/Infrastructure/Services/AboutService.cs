@@ -43,28 +43,55 @@ public class AboutService : IAboutService
             .Include(a => a.Galleries)
             .FirstOrDefaultAsync(ct);
 
+        var content = ToContent(request);
+
         if (about == null)
         {
-            about = new AboutInfo(request.Title.Trim(), request.History.Trim(),
-                string.IsNullOrWhiteSpace(request.Mission) ? null : request.Mission.Trim(),
-                string.IsNullOrWhiteSpace(request.Vision) ? null : request.Vision.Trim(),
-                string.IsNullOrWhiteSpace(request.Values) ? null : request.Values.Trim(),
-                string.IsNullOrWhiteSpace(request.FounderDescription) ? null : request.FounderDescription.Trim());
+            about = new AboutInfo(content);
             _context.AboutInfos.Add(about);
         }
         else
         {
-            about.UpdateDetails(request.Title.Trim(), request.History.Trim(),
-                string.IsNullOrWhiteSpace(request.Mission) ? null : request.Mission.Trim(),
-                string.IsNullOrWhiteSpace(request.Vision) ? null : request.Vision.Trim(),
-                string.IsNullOrWhiteSpace(request.Values) ? null : request.Values.Trim(),
-                string.IsNullOrWhiteSpace(request.FounderDescription) ? null : request.FounderDescription.Trim());
+            about.UpdateDetails(content);
         }
 
         await _context.SaveChangesAsync(ct);
 
         return about.ToDto();
     }
+
+    private static string? Clean(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static AboutContent ToContent(UpdateAboutInfoRequest request) => new(
+        Title: request.Title.Trim(),
+        History: request.History.Trim(),
+        Mission: Clean(request.Mission),
+        Vision: Clean(request.Vision),
+        Values: Clean(request.Values),
+        FounderDescription: Clean(request.FounderDescription),
+        HeroEyebrow: Clean(request.HeroEyebrow),
+        HistoryEyebrow: Clean(request.HistoryEyebrow),
+        HistoryTitle: Clean(request.HistoryTitle),
+        PurposeEyebrow: Clean(request.PurposeEyebrow),
+        PurposeTitle: Clean(request.PurposeTitle),
+        MissionTitle: Clean(request.MissionTitle),
+        VisionTitle: Clean(request.VisionTitle),
+        ValuesTitle: Clean(request.ValuesTitle),
+        GalleryEyebrow: Clean(request.GalleryEyebrow),
+        GalleryTitle: Clean(request.GalleryTitle),
+        GeneralTitle: Clean(request.GeneralTitle),
+        GeneralDescription: Clean(request.GeneralDescription),
+        FounderLabel: Clean(request.FounderLabel),
+        FounderHeading: Clean(request.FounderHeading),
+        FounderSignature: Clean(request.FounderSignature),
+        TeamTitle: Clean(request.TeamTitle),
+        TeamDescription: Clean(request.TeamDescription),
+        LocationTitle: Clean(request.LocationTitle),
+        LocationDescription: Clean(request.LocationDescription),
+        ContactEyebrow: Clean(request.ContactEyebrow),
+        ContactTitle: Clean(request.ContactTitle),
+        ContactText: Clean(request.ContactText));
 
     public async Task<AboutGalleryDto> UploadImageAsync(string section, FileUpload file, CancellationToken ct = default)
     {

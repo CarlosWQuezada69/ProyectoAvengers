@@ -4,43 +4,162 @@
       <span class="page-eyebrow">Contenido</span>
       <h2>Acerca de</h2>
       <p class="page-header__desc">
-        Presenta la historia de la joyería y su galería. Este contenido se muestra en la página
-        «Acerca de» de la tienda.
+        Edita todos los textos de la página «Acerca de» de la tienda: presentación, propósito,
+        galería y contacto. Los textos genéricos usan un valor por defecto si los dejas vacíos.
       </p>
     </div>
   </header>
 
   <form [formGroup]="form" (ngSubmit)="save()" [hidden]="loading" class="about-form">
     <section class="form-section">
-          <header class="form-section__head">
-            <span class="form-section__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-              </svg>
-            </span>
-            <div class="form-section__heading">
-              <h3 class="form-section__title">Presentación</h3>
-              <p class="form-section__desc">Título e historia que encabezan la página.</p>
-            </div>
-          </header>
+      <header class="form-section__head">
+        <span class="form-section__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </span>
+        <div class="form-section__heading">
+          <h3 class="form-section__title">Presentación</h3>
+          <p class="form-section__desc">Etiqueta, título e historia que encabezan la página.</p>
+        </div>
+      </header>
 
-          <div class="form-section__body">
+      <div class="form-section__body">
+        <div class="form-grid">
+          <app-input
+            formControlName="heroEyebrow"
+            label="Etiqueta superior"
+            placeholder="Acerca de"
+            [optional]="true"
+            hint="Texto pequeño sobre el título principal. Vacío: «Acerca de»."
+          />
+          <app-input
+            formControlName="title"
+            label="Título"
+            placeholder="Acerca de Mi Joyería"
+            hint="Encabezado principal de la página. Si lo dejas vacío, se usa el nombre del negocio."
+          />
+        </div>
+
+        <div class="form-grid">
+          <app-input
+            formControlName="historyEyebrow"
+            label="Etiqueta de Historia"
+            placeholder="Historia"
+            [optional]="true"
+            hint="Texto pequeño junto a «01». Vacío: «Historia»."
+          />
+          <app-input
+            formControlName="historyTitle"
+            label="Título de Historia"
+            placeholder="Nuestra esencia"
+            [optional]="true"
+            hint="Encabezado de la sección de historia. Vacío: «Nuestra esencia»."
+          />
+        </div>
+
+        <app-textarea
+          formControlName="history"
+          label="Historia"
+          placeholder="Cuenta cómo nació la joyería, su trayectoria y lo que la hace única."
+          [rows]="7"
+          hint="Separa los párrafos con una línea en blanco. Si la dejas vacía, se muestra un texto inicial con el nombre del negocio."
+        />
+      </div>
+    </section>
+
+    <section class="form-section">
+      <header class="form-section__head">
+        <span class="form-section__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="6"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+        </span>
+        <div class="form-section__heading">
+          <h3 class="form-section__title">Propósito</h3>
+          <p class="form-section__desc">Encabezado de la sección y tarjetas de Misión, Visión y Valores.</p>
+        </div>
+      </header>
+
+      <div class="form-section__body">
+        <div class="form-grid">
+          <app-input
+            formControlName="purposeEyebrow"
+            label="Etiqueta de la sección"
+            placeholder="Misión, visión y valores"
+            [optional]="true"
+            hint="Texto pequeño junto a «02». Vacío: «Misión, visión y valores»."
+          />
+          <app-input
+            formControlName="purposeTitle"
+            label="Título de la sección"
+            placeholder="Nuestro propósito"
+            [optional]="true"
+            hint="Vacío: «Nuestro propósito»."
+          />
+        </div>
+
+        <div class="form-grid form-grid--3 purpose-fields">
+          <div class="purpose-field">
             <app-input
-              formControlName="title"
-              label="Título"
-              placeholder="Acerca de Mi Joyería"
-              hint="Encabezado principal de la página. Si lo dejas vacío, se usa el nombre del negocio."
+              formControlName="missionTitle"
+              label="Título de la tarjeta 1"
+              placeholder="Misión"
+              [optional]="true"
+              hint="Vacío: «Misión»."
             />
-
             <app-textarea
-              formControlName="history"
-              label="Historia"
-              placeholder="Cuenta cómo nació la joyería, su trayectoria y lo que la hace única."
-              [rows]="7"
-              hint="Separa los párrafos con una línea en blanco. Si la dejas vacía, se muestra un texto inicial con el nombre del negocio."
+              formControlName="mission"
+              label="Texto de Misión"
+              placeholder="¿Qué hace la empresa cada día y para quién?"
+              [rows]="5"
+              [optional]="true"
             />
           </div>
+
+          <div class="purpose-field">
+            <app-input
+              formControlName="visionTitle"
+              label="Título de la tarjeta 2"
+              placeholder="Visión"
+              [optional]="true"
+              hint="Vacío: «Visión»."
+            />
+            <app-textarea
+              formControlName="vision"
+              label="Texto de Visión"
+              placeholder="¿Hacia dónde quiere llegar la empresa?"
+              [rows]="5"
+              [optional]="true"
+            />
+          </div>
+
+          <div class="purpose-field">
+            <app-input
+              formControlName="valuesTitle"
+              label="Título de la tarjeta 3"
+              placeholder="Valores"
+              [optional]="true"
+              hint="Vacío: «Valores»."
+            />
+            <app-textarea
+              formControlName="values"
+              label="Texto de Valores"
+              placeholder="Principios y compromisos que guían cada pieza"
+              [rows]="5"
+              [optional]="true"
+            />
+          </div>
+        </div>
+
+        <p class="form-hint">
+          Cada tarjeta se muestra en la tienda solo cuando su texto tiene contenido. El orden es
+          siempre Misión, Visión y Valores.
+        </p>
+      </div>
     </section>
 
     <section class="form-section gallery-section">
@@ -55,8 +174,7 @@
         <div class="form-section__heading">
           <h3 class="form-section__title">Galería</h3>
           <p class="form-section__desc">
-            Sube las fotos en la sección donde deben aparecer. Cada sección se muestra como un
-            bloque independiente en la página «Acerca de».
+            Títulos, descripciones, fotos y encuadre de cada bloque de la galería.
           </p>
         </div>
         <span class="gallery-total">
@@ -65,14 +183,27 @@
       </header>
 
       <div class="form-section__body">
-        <app-textarea
-          formControlName="founderDescription"
-          label="Descripción del fundador"
-          placeholder="Cuéntanos quién está detrás de la joyería: su trayectoria, su pasión por el oficio y lo que le inspira a crear cada pieza."
-          [rows]="4"
-          [optional]="true"
-          hint="Se muestra en la sección «Fundador» de la galería cuando esa sección tiene fotos. Se guarda con «Guardar contenido»."
-        />
+        <div class="form-grid">
+          <app-input
+            formControlName="galleryEyebrow"
+            label="Etiqueta de la galería"
+            placeholder="Galería"
+            [optional]="true"
+            hint="Texto pequeño junto a «03». Vacío: «Galería»."
+          />
+          <app-input
+            formControlName="galleryTitle"
+            label="Título de la galería"
+            placeholder="El taller en imágenes"
+            [optional]="true"
+            hint="Vacío: «El taller en imágenes»."
+          />
+        </div>
+
+        <p class="form-hint">
+          Cada bloque aparece en la tienda solo cuando tiene fotos. Los títulos y descripciones se
+          guardan con «Guardar contenido»; las fotos y su encuadre se guardan al momento.
+        </p>
 
         <div class="gallery-groups">
           @for (group of galleryGroups(); track group.value; let sectionIndex = $index) {
@@ -91,6 +222,95 @@
                   {{ group.images.length }} {{ group.images.length === 1 ? 'foto' : 'fotos' }}
                 </span>
               </header>
+
+              <div class="gallery-group__fields">
+                @switch (group.value) {
+                  @case ('founder') {
+                    <div class="form-grid">
+                      <app-input
+                        formControlName="founderLabel"
+                        label="Etiqueta del bloque"
+                        placeholder="Fundador"
+                        [optional]="true"
+                        hint="Vacío: «Fundador»."
+                      />
+                      <app-input
+                        formControlName="founderHeading"
+                        label="Título destacado"
+                        placeholder="Detrás de cada pieza"
+                        [optional]="true"
+                        hint="Vacío: «Detrás de cada pieza»."
+                      />
+                    </div>
+                    <app-textarea
+                      formControlName="founderDescription"
+                      label="Descripción del fundador"
+                      placeholder="Cuéntanos quién está detrás de la joyería: su trayectoria, su pasión por el oficio y lo que le inspira a crear cada pieza."
+                      [rows]="4"
+                      [optional]="true"
+                      hint="Se muestra en el bloque del fundador. Si la dejas vacía, solo se ven el título y la firma."
+                    />
+                    <app-input
+                      formControlName="founderSignature"
+                      label="Firma"
+                      placeholder="Hecho a mano por"
+                      [optional]="true"
+                      hint="Texto pequeño sobre el nombre del negocio. Vacío: «Hecho a mano por». El nombre se edita en Configuración."
+                    />
+                  }
+                  @case ('default') {
+                    <app-input
+                      formControlName="generalTitle"
+                      label="Título del bloque"
+                      placeholder="General"
+                      [optional]="true"
+                      hint="Vacío: «General»."
+                    />
+                    <app-textarea
+                      formControlName="generalDescription"
+                      label="Descripción del bloque"
+                      placeholder="Fotos generales del taller, las piezas y el proceso."
+                      [rows]="3"
+                      [optional]="true"
+                      hint="Opcional. Se muestra debajo del título cuando el bloque tiene fotos."
+                    />
+                  }
+                  @case ('employees') {
+                    <app-input
+                      formControlName="teamTitle"
+                      label="Título del bloque"
+                      placeholder="Equipo"
+                      [optional]="true"
+                      hint="Vacío: «Equipo»."
+                    />
+                    <app-textarea
+                      formControlName="teamDescription"
+                      label="Descripción del bloque"
+                      placeholder="Las personas que elaboran cada pieza."
+                      [rows]="3"
+                      [optional]="true"
+                      hint="Opcional. Se muestra debajo del título cuando el bloque tiene fotos."
+                    />
+                  }
+                  @case ('location') {
+                    <app-input
+                      formControlName="locationTitle"
+                      label="Título del bloque"
+                      placeholder="Ubicación"
+                      [optional]="true"
+                      hint="Vacío: «Ubicación»."
+                    />
+                    <app-textarea
+                      formControlName="locationDescription"
+                      label="Descripción del bloque"
+                      placeholder="Fachada, interior y entorno de la tienda."
+                      [rows]="3"
+                      [optional]="true"
+                      hint="Opcional. Se muestra debajo del título cuando el bloque tiene fotos."
+                    />
+                  }
+                }
+              </div>
 
               <app-uploader
                 [compact]="true"
@@ -145,8 +365,7 @@
 
         <p class="form-hint">
           Cada foto se sube directamente a su sección y se añade al final de esa sección. Con
-          «Encuadre» eliges qué parte de cada foto se ve en la tienda; los cambios de imágenes y
-          encuadre se guardan al momento.
+          «Encuadre» eliges qué parte de cada foto se ve en la tienda.
         </p>
       </div>
     </section>
@@ -155,46 +374,52 @@
       <header class="form-section__head">
         <span class="form-section__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <circle cx="12" cy="12" r="6"/>
-            <circle cx="12" cy="12" r="2"/>
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
           </svg>
         </span>
         <div class="form-section__heading">
-          <h3 class="form-section__title">Misión, visión y valores</h3>
-          <p class="form-section__desc">Opcional. Se muestran como tarjetas junto a la historia.</p>
+          <h3 class="form-section__title">Contacto</h3>
+          <p class="form-section__desc">Encabezado y texto de invitación del bloque de contacto.</p>
         </div>
       </header>
 
       <div class="form-section__body">
-        <div class="form-grid form-grid--3">
-          <app-textarea
-            formControlName="mission"
-            label="Misión"
-            placeholder="¿Qué hace la empresa cada día y para quién?"
-            [rows]="5"
+        <div class="form-grid">
+          <app-input
+            formControlName="contactEyebrow"
+            label="Etiqueta de la sección"
+            placeholder="Contacto"
             [optional]="true"
+            hint="Texto pequeño junto a «04». Vacío: «Contacto»."
           />
-          <app-textarea
-            formControlName="vision"
-            label="Visión"
-            placeholder="¿Hacia dónde quiere llegar la empresa?"
-            [rows]="5"
+          <app-input
+            formControlName="contactTitle"
+            label="Título de la sección"
+            placeholder="Hablemos de tu próxima pieza"
             [optional]="true"
-          />
-          <app-textarea
-            formControlName="values"
-            label="Valores"
-            placeholder="Principios y compromisos que guían cada pieza"
-            [rows]="5"
-            [optional]="true"
+            hint="Vacío: «Hablemos de tu próxima pieza»."
           />
         </div>
+
+        <app-textarea
+          formControlName="contactText"
+          label="Texto de invitación"
+          placeholder="Escríbenos por el canal que prefieras. Te atenderemos de forma personalizada para resolver dudas o preparar una cotización."
+          [rows]="3"
+          [optional]="true"
+          hint="Vacío: se muestra el texto genérico de invitación."
+        />
+
+        <p class="form-hint">
+          Los correos, teléfonos, WhatsApp, dirección y redes sociales se editan en
+          Configuración → Datos de contacto. Aquí solo se cambian los textos de esta sección.
+        </p>
       </div>
     </section>
 
     <footer class="form-actions-bar">
-      <span class="form-actions-bar__hint">Las imágenes y su encuadre se guardan al momento; el texto se guarda con este botón.</span>
+      <span class="form-actions-bar__hint">Las imágenes y su encuadre se guardan al momento; los textos se guardan con este botón.</span>
       <app-btn type="submit" [loading]="saving">Guardar contenido</app-btn>
     </footer>
   </form>

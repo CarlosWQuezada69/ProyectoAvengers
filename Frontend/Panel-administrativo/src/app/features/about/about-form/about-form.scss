@@ -6,6 +6,24 @@
   gap: 14px;
 }
 
+.purpose-fields {
+  align-items: start;
+}
+
+.purpose-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gallery-group__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
 .gallery-section .img-action {
   width: 28px;
   height: 28px;

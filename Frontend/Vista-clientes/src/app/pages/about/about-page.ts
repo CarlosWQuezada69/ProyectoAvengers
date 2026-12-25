@@ -25,8 +25,14 @@ const FALLBACK_BUSINESS_NAME = 'Nuestra joyería';
 interface AboutGallerySection {
   key: string;
   label: string;
+  heading: string;
+  description: string | null;
+  signature: string;
   images: AboutGalleryDto[];
 }
+
+const DEFAULT_CONTACT_TEXT =
+  'Escríbenos por el canal que prefieras. Te atenderemos de forma personalizada para resolver dudas o preparar una cotización.';
 
 const GALLERY_SECTIONS = [
   { key: 'default', label: 'General' },
@@ -91,6 +97,31 @@ export class AboutPageComponent {
   readonly founderDescription = computed(
     () => this.about()?.founderDescription?.trim() || null
   );
+  readonly heroEyebrow = computed(() => this.about()?.heroEyebrow?.trim() || 'Acerca de');
+  readonly historyEyebrow = computed(() => this.about()?.historyEyebrow?.trim() || 'Historia');
+  readonly historyTitle = computed(
+    () => this.about()?.historyTitle?.trim() || 'Nuestra esencia'
+  );
+  readonly purposeEyebrow = computed(
+    () => this.about()?.purposeEyebrow?.trim() || 'Misión, visión y valores'
+  );
+  readonly purposeTitle = computed(
+    () => this.about()?.purposeTitle?.trim() || 'Nuestro propósito'
+  );
+  readonly missionTitle = computed(() => this.about()?.missionTitle?.trim() || 'Misión');
+  readonly visionTitle = computed(() => this.about()?.visionTitle?.trim() || 'Visión');
+  readonly valuesTitle = computed(() => this.about()?.valuesTitle?.trim() || 'Valores');
+  readonly galleryEyebrow = computed(() => this.about()?.galleryEyebrow?.trim() || 'Galería');
+  readonly galleryTitle = computed(
+    () => this.about()?.galleryTitle?.trim() || 'El taller en imágenes'
+  );
+  readonly contactEyebrow = computed(() => this.about()?.contactEyebrow?.trim() || 'Contacto');
+  readonly contactTitle = computed(
+    () => this.about()?.contactTitle?.trim() || 'Hablemos de tu próxima pieza'
+  );
+  readonly contactText = computed(
+    () => this.about()?.contactText?.trim() || DEFAULT_CONTACT_TEXT
+  );
   readonly purposeCount = computed(
     () => [this.mission(), this.vision(), this.values()].filter(Boolean).length
   );
@@ -104,9 +135,40 @@ export class AboutPageComponent {
   readonly gallery = computed(() => this.about()?.gallery ?? []);
   readonly gallerySections = computed<AboutGallerySection[]>(() => {
     const images = this.gallery();
+    const about = this.about();
+    const content: Record<
+      string,
+      { label: string; heading: string; description: string | null; signature: string }
+    > = {
+      default: {
+        label: about?.generalTitle?.trim() || 'General',
+        heading: '',
+        description: about?.generalDescription?.trim() || null,
+        signature: ''
+      },
+      founder: {
+        label: about?.founderLabel?.trim() || 'Fundador',
+        heading: about?.founderHeading?.trim() || 'Detrás de cada pieza',
+        description: this.founderDescription(),
+        signature: about?.founderSignature?.trim() || 'Hecho a mano por'
+      },
+      employees: {
+        label: about?.teamTitle?.trim() || 'Equipo',
+        heading: '',
+        description: about?.teamDescription?.trim() || null,
+        signature: ''
+      },
+      location: {
+        label: about?.locationTitle?.trim() || 'Ubicación',
+        heading: '',
+        description: about?.locationDescription?.trim() || null,
+        signature: ''
+      }
+    };
+
     return GALLERY_SECTIONS.map((section) => ({
       key: section.key,
-      label: section.label,
+      ...content[section.key],
       images: images
         .filter((image) => this.normalizeSection(image.section) === section.key)
         .sort((a, b) => a.displayOrder - b.displayOrder)

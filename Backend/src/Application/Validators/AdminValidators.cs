@@ -99,6 +99,28 @@ public class UpdateAboutInfoRequestValidator : AbstractValidator<UpdateAboutInfo
         RuleFor(x => x.Vision).MaximumLength(5000);
         RuleFor(x => x.Values).MaximumLength(5000);
         RuleFor(x => x.FounderDescription).MaximumLength(5000);
+        RuleFor(x => x.HeroEyebrow).MaximumLength(80);
+        RuleFor(x => x.HistoryEyebrow).MaximumLength(80);
+        RuleFor(x => x.HistoryTitle).MaximumLength(200);
+        RuleFor(x => x.PurposeEyebrow).MaximumLength(120);
+        RuleFor(x => x.PurposeTitle).MaximumLength(200);
+        RuleFor(x => x.MissionTitle).MaximumLength(100);
+        RuleFor(x => x.VisionTitle).MaximumLength(100);
+        RuleFor(x => x.ValuesTitle).MaximumLength(100);
+        RuleFor(x => x.GalleryEyebrow).MaximumLength(80);
+        RuleFor(x => x.GalleryTitle).MaximumLength(200);
+        RuleFor(x => x.GeneralTitle).MaximumLength(100);
+        RuleFor(x => x.GeneralDescription).MaximumLength(5000);
+        RuleFor(x => x.FounderLabel).MaximumLength(100);
+        RuleFor(x => x.FounderHeading).MaximumLength(200);
+        RuleFor(x => x.FounderSignature).MaximumLength(120);
+        RuleFor(x => x.TeamTitle).MaximumLength(100);
+        RuleFor(x => x.TeamDescription).MaximumLength(5000);
+        RuleFor(x => x.LocationTitle).MaximumLength(100);
+        RuleFor(x => x.LocationDescription).MaximumLength(5000);
+        RuleFor(x => x.ContactEyebrow).MaximumLength(80);
+        RuleFor(x => x.ContactTitle).MaximumLength(200);
+        RuleFor(x => x.ContactText).MaximumLength(2000);
     }
 }
 

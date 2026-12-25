@@ -90,6 +90,18 @@ namespace ProyectoAvengers.Infrastructure.Migrations
                         .HasColumnName("id")
                         .HasDefaultValueSql("gen_random_uuid()");
 
+                    b.Property<string>("ContactEyebrow")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_eyebrow");
+
+                    b.Property<string>("ContactText")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_text");
+
+                    b.Property<string>("ContactTitle")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_title");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -100,14 +112,82 @@ namespace ProyectoAvengers.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("founder_description");
 
+                    b.Property<string>("FounderHeading")
+                        .HasColumnType("text")
+                        .HasColumnName("founder_heading");
+
+                    b.Property<string>("FounderLabel")
+                        .HasColumnType("text")
+                        .HasColumnName("founder_label");
+
+                    b.Property<string>("FounderSignature")
+                        .HasColumnType("text")
+                        .HasColumnName("founder_signature");
+
+                    b.Property<string>("GalleryEyebrow")
+                        .HasColumnType("text")
+                        .HasColumnName("gallery_eyebrow");
+
+                    b.Property<string>("GalleryTitle")
+                        .HasColumnType("text")
+                        .HasColumnName("gallery_title");
+
+                    b.Property<string>("GeneralDescription")
+                        .HasColumnType("text")
+                        .HasColumnName("general_description");
+
+                    b.Property<string>("GeneralTitle")
+                        .HasColumnType("text")
+                        .HasColumnName("general_title");
+
+                    b.Property<string>("HeroEyebrow")
+                        .HasColumnType("text")
+                        .HasColumnName("hero_eyebrow");
+
                     b.Property<string>("History")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("history");
 
+                    b.Property<string>("HistoryEyebrow")
+                        .HasColumnType("text")
+                        .HasColumnName("history_eyebrow");
+
+                    b.Property<string>("HistoryTitle")
+                        .HasColumnType("text")
+                        .HasColumnName("history_title");
+
+                    b.Property<string>("LocationDescription")
+                        .HasColumnType("text")
+                        .HasColumnName("location_description");
+
+                    b.Property<string>("LocationTitle")
+                        .HasColumnType("text")
+                        .HasColumnName("location_title");
+
                     b.Property<string>("Mission")
                         .HasColumnType("text")
                         .HasColumnName("mission");
+
+                    b.Property<string>("MissionTitle")
+                        .HasColumnType("text")
+                        .HasColumnName("mission_title");
+
+                    b.Property<string>("PurposeEyebrow")
+                        .HasColumnType("text")
+                        .HasColumnName("purpose_eyebrow");
+
+                    b.Property<string>("PurposeTitle")
+                        .HasColumnType("text")
+                        .HasColumnName("purpose_title");
+
+                    b.Property<string>("TeamDescription")
+                        .HasColumnType("text")
+                        .HasColumnName("team_description");
+
+                    b.Property<string>("TeamTitle")
+                        .HasColumnType("text")
+                        .HasColumnName("team_title");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -123,9 +203,17 @@ namespace ProyectoAvengers.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("values");
 
+                    b.Property<string>("ValuesTitle")
+                        .HasColumnType("text")
+                        .HasColumnName("values_title");
+
                     b.Property<string>("Vision")
                         .HasColumnType("text")
                         .HasColumnName("vision");
+
+                    b.Property<string>("VisionTitle")
+                        .HasColumnType("text")
+                        .HasColumnName("vision_title");
 
                     b.HasKey("Id");
 

@@ -1,7 +1,7 @@
 <div class="about">
   <section class="about-hero" aria-labelledby="about-title">
     <div class="container about-hero__inner">
-      <p class="about-eyebrow" reveal>Acerca de</p>
+      <p class="about-eyebrow" reveal>{{ heroEyebrow() }}</p>
       <h1 id="about-title" class="about-hero__title" reveal>{{ title() }}</h1>
     </div>
   </section>
@@ -24,9 +24,9 @@
             <header class="about-section-head">
               <p class="about-eyebrow">
                 <span class="about-eyebrow__num">01</span>
-                Historia
+                {{ historyEyebrow() }}
               </p>
-              <h2 id="about-story-title">Nuestra esencia</h2>
+              <h2 id="about-story-title">{{ historyTitle() }}</h2>
             </header>
             @if (businessName()) {
               <p class="about-story__brand">{{ businessName() }}</p>
@@ -50,9 +50,9 @@
           <header class="about-section-head about-section-head--center" reveal>
             <p class="about-eyebrow">
               <span class="about-eyebrow__num">02</span>
-              Misión, visión y valores
+              {{ purposeEyebrow() }}
             </p>
-            <h2 id="about-purpose-title">Nuestro propósito</h2>
+            <h2 id="about-purpose-title">{{ purposeTitle() }}</h2>
           </header>
 
           <div
@@ -68,7 +68,7 @@
                   </span>
                   <span class="about-purpose__index" aria-hidden="true">01</span>
                 </div>
-                <h3>Misión</h3>
+                <h3>{{ missionTitle() }}</h3>
                 <span class="about-purpose__line" aria-hidden="true"></span>
                 <p>{{ mission }}</p>
               </article>
@@ -81,7 +81,7 @@
                   </span>
                   <span class="about-purpose__index" aria-hidden="true">02</span>
                 </div>
-                <h3>Visión</h3>
+                <h3>{{ visionTitle() }}</h3>
                 <span class="about-purpose__line" aria-hidden="true"></span>
                 <p>{{ vision }}</p>
               </article>
@@ -94,7 +94,7 @@
                   </span>
                   <span class="about-purpose__index" aria-hidden="true">03</span>
                 </div>
-                <h3>Valores</h3>
+                <h3>{{ valuesTitle() }}</h3>
                 <span class="about-purpose__line" aria-hidden="true"></span>
                 <p>{{ values }}</p>
               </article>
@@ -109,9 +109,9 @@
             <div>
               <p class="about-eyebrow">
                 <span class="about-eyebrow__num">03</span>
-                Galería
+                {{ galleryEyebrow() }}
               </p>
-              <h2 id="about-gallery-title">El taller en imágenes</h2>
+              <h2 id="about-gallery-title">{{ galleryTitle() }}</h2>
             </div>
             <span class="about-gallery__count">
               {{ gallery().length }} {{ gallery().length === 1 ? 'imagen' : 'imágenes' }}
@@ -120,7 +120,7 @@
 
           <div class="about-gallery__sections">
             @for (section of gallerySections(); track section.key) {
-              @if (section.key === 'founder' && founderDescription(); as founderText) {
+              @if (section.key === 'founder') {
                 <section
                   class="about-gallery__section about-gallery__section--founder"
                   [attr.aria-labelledby]="'about-gallery-' + section.key"
@@ -170,15 +170,17 @@
                         </span>
                       </p>
 
-                      <h3 class="about-founder__title">Detrás de cada pieza</h3>
+                      <h3 class="about-founder__title">{{ section.heading }}</h3>
                       <span class="about-founder__rule" aria-hidden="true"></span>
-                      <p class="about-founder__quote">{{ founderText }}</p>
+                      @if (section.description; as founderText) {
+                        <p class="about-founder__quote">{{ founderText }}</p>
+                      }
 
                       @if (businessName(); as brand) {
                         <footer class="about-founder__signature">
                           <span class="about-founder__signature-line" aria-hidden="true"></span>
                           <span class="about-founder__signature-copy">
-                            <small>Hecho a mano por</small>
+                            <small>{{ section.signature }}</small>
                             <strong>{{ brand }}</strong>
                           </span>
                         </footer>
@@ -195,6 +197,10 @@
                     </div>
                     <span>{{ section.images.length }} {{ section.images.length === 1 ? 'imagen' : 'imágenes' }}</span>
                   </header>
+
+                  @if (section.description; as sectionText) {
+                    <p class="about-gallery__section-desc">{{ sectionText }}</p>
+                  }
 
                   <div
                     class="about-gallery__grid"
@@ -252,12 +258,10 @@
         <div class="about-contact__copy">
           <p class="about-eyebrow">
             <span class="about-eyebrow__num">04</span>
-            Contacto
+            {{ contactEyebrow() }}
           </p>
-          <h2 id="about-contact-title">Hablemos de tu próxima pieza</h2>
-          <p class="about-contact__text">
-            Escríbenos por el canal que prefieras. Te atenderemos de forma personalizada para resolver dudas o preparar una cotización.
-          </p>
+          <h2 id="about-contact-title">{{ contactTitle() }}</h2>
+          <p class="about-contact__text">{{ contactText() }}</p>
 
           @if (socials().length) {
             <nav class="about-contact__socials" aria-label="Redes sociales">
