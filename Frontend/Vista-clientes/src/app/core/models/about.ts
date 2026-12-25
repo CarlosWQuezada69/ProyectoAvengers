@@ -16,6 +16,7 @@ export interface AboutInfoDto {
   mission: string | null;
   vision: string | null;
   values: string | null;
+  founderDescription?: string | null;
   createdAt?: string;
   updatedAt?: string | null;
   gallery: AboutGalleryDto[];

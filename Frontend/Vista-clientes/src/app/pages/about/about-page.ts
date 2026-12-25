@@ -88,6 +88,9 @@ export class AboutPageComponent {
   readonly mission = computed(() => this.about()?.mission?.trim() || null);
   readonly vision = computed(() => this.about()?.vision?.trim() || null);
   readonly values = computed(() => this.about()?.values?.trim() || null);
+  readonly founderDescription = computed(
+    () => this.about()?.founderDescription?.trim() || null
+  );
   readonly purposeCount = computed(
     () => [this.mission(), this.vision(), this.values()].filter(Boolean).length
   );

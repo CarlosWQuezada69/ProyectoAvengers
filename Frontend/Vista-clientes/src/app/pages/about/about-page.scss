@@ -436,6 +436,16 @@
   white-space: nowrap;
 }
 
+.about-gallery__founder-desc {
+  max-width: 78ch;
+  margin: -2px 0 16px;
+  color: var(--color-text-muted);
+  font-size: clamp(13px, 1.1vw, 14.5px);
+  line-height: 1.7;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+
 .about-gallery__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

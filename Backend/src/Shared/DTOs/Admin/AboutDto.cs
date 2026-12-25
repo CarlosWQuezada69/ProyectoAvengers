@@ -8,6 +8,7 @@ public class AboutInfoDto
     public string? Mission { get; set; }
     public string? Vision { get; set; }
     public string? Values { get; set; }
+    public string? FounderDescription { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
     public List<AboutGalleryDto> Gallery { get; set; } = new();
@@ -32,6 +33,7 @@ public class UpdateAboutInfoRequest
     public string? Mission { get; set; }
     public string? Vision { get; set; }
     public string? Values { get; set; }
+    public string? FounderDescription { get; set; }
 }
 
 public class UpdateGalleryOrderItem

@@ -48,7 +48,8 @@ public class AboutService : IAboutService
             about = new AboutInfo(request.Title.Trim(), request.History.Trim(),
                 string.IsNullOrWhiteSpace(request.Mission) ? null : request.Mission.Trim(),
                 string.IsNullOrWhiteSpace(request.Vision) ? null : request.Vision.Trim(),
-                string.IsNullOrWhiteSpace(request.Values) ? null : request.Values.Trim());
+                string.IsNullOrWhiteSpace(request.Values) ? null : request.Values.Trim(),
+                string.IsNullOrWhiteSpace(request.FounderDescription) ? null : request.FounderDescription.Trim());
             _context.AboutInfos.Add(about);
         }
         else
@@ -56,7 +57,8 @@ public class AboutService : IAboutService
             about.UpdateDetails(request.Title.Trim(), request.History.Trim(),
                 string.IsNullOrWhiteSpace(request.Mission) ? null : request.Mission.Trim(),
                 string.IsNullOrWhiteSpace(request.Vision) ? null : request.Vision.Trim(),
-                string.IsNullOrWhiteSpace(request.Values) ? null : request.Values.Trim());
+                string.IsNullOrWhiteSpace(request.Values) ? null : request.Values.Trim(),
+                string.IsNullOrWhiteSpace(request.FounderDescription) ? null : request.FounderDescription.Trim());
         }
 
         await _context.SaveChangesAsync(ct);

@@ -65,6 +65,15 @@
       </header>
 
       <div class="form-section__body">
+        <app-textarea
+          formControlName="founderDescription"
+          label="Descripción del fundador"
+          placeholder="Cuéntanos quién está detrás de la joyería: su trayectoria, su pasión por el oficio y lo que le inspira a crear cada pieza."
+          [rows]="4"
+          [optional]="true"
+          hint="Se muestra en la sección «Fundador» de la galería cuando esa sección tiene fotos. Se guarda con «Guardar contenido»."
+        />
+
         <div class="gallery-groups">
           @for (group of galleryGroups(); track group.value; let sectionIndex = $index) {
             <section class="gallery-group" [attr.aria-labelledby]="'gallery-group-' + group.value">

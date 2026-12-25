@@ -129,6 +129,10 @@
                   <span>{{ section.images.length }} {{ section.images.length === 1 ? 'imagen' : 'imágenes' }}</span>
                 </header>
 
+                @if (section.key === 'founder' && founderDescription(); as founderText) {
+                  <p class="about-gallery__founder-desc">{{ founderText }}</p>
+                }
+
                 <div
                   class="about-gallery__grid"
                   [class.about-gallery__grid--single]="section.images.length === 1"

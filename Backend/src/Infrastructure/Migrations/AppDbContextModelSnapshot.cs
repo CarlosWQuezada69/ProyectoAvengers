@@ -96,6 +96,10 @@ namespace ProyectoAvengers.Infrastructure.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
+                    b.Property<string>("FounderDescription")
+                        .HasColumnType("text")
+                        .HasColumnName("founder_description");
+
                     b.Property<string>("History")
                         .IsRequired()
                         .HasColumnType("text")
