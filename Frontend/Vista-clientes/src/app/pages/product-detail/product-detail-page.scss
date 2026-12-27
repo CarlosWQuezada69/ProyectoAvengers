@@ -25,8 +25,8 @@
 
 .detail {
   position: relative;
-  max-width: 980px;
-  padding-block: clamp(10px, 2vh, 18px) clamp(20px, 4vh, 36px);
+  max-width: 1400px;
+  padding-block: clamp(8px, 1.4vh, 14px) clamp(10px, 1.6vh, 18px);
 }
 
 /* Migas */
@@ -35,7 +35,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 5px;
-  margin: 0 0 clamp(8px, 1.4vh, 12px);
+  margin: 0 0 clamp(6px, 1vh, 10px);
   font-size: 10px;
   letter-spacing: 0.2px;
   color: var(--color-text-faint);
@@ -71,11 +71,12 @@
    ========================================================= */
 
 .detail__grid {
+  /* Ambas tarjetas comparten tamano: formato apaisado (anchas y bajas). */
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: clamp(16px, 2vw, 26px);
-  max-width: 980px;
+  gap: clamp(18px, 2vw, 28px);
+  max-width: 1360px;
   margin-inline: auto;
 }
 
@@ -88,16 +89,24 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  height: 100%;
 }
 
 .gallery__stage {
   position: relative;
-  aspect-ratio: 4 / 5;
+  flex: 1 1 auto;
+  min-height: 0;
+  --pf-object-fit: contain;
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-bg-soft);
   box-shadow: var(--shadow-card);
+}
+
+.gallery__stage > .gallery__image {
+  position: absolute;
+  inset: 0;
 }
 
 .gallery__image {
@@ -200,18 +209,19 @@
 
 .detail__info {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   min-width: 0;
   width: 100%;
+  height: 100%;
 }
 
 .detail__panel {
   position: relative;
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  padding: clamp(12px, 1.1vw, 16px);
+  padding: clamp(14px, 1.2vw, 18px);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-bg-soft);
@@ -412,6 +422,40 @@
   display: none;
 }
 
+/* Escritorio ancho: compra en una sola fila para acortar el panel */
+@media (min-width: 1180px) {
+  .detail__purchase {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .qty-field {
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+
+  .detail__actions {
+    flex: 1 1 auto;
+    flex-direction: row;
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .detail__cta,
+  .detail__whatsapp {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    padding-inline: 4px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+}
+
 /* Datos técnicos: una sola tira de 4 columnas en escritorio */
 .detail__facts {
   display: grid;
@@ -547,15 +591,16 @@
 .detail-skeleton {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(16px, 2vw, 26px);
-  max-width: 980px;
-  padding-block: clamp(10px, 2vh, 18px) clamp(20px, 4vh, 36px);
+  align-items: stretch;
+  gap: clamp(18px, 2vw, 28px);
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-block: clamp(8px, 1.4vh, 14px) clamp(10px, 1.6vh, 18px);
 }
 
 .detail-skeleton__media {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  min-height: 360px;
   border-radius: var(--radius-lg);
   background: linear-gradient(110deg, #121215 8%, #1c1c20 18%, #121215 33%);
   background-size: 200% 100%;
@@ -567,7 +612,7 @@
   flex-direction: column;
   gap: 8px;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  min-height: 360px;
   padding: 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -615,13 +660,25 @@
   .gallery {
     width: 100%;
     max-width: 480px;
+    height: auto;
     margin-inline: auto;
+  }
+
+  .gallery__stage {
+    flex: none;
+    aspect-ratio: 4 / 5;
+    --pf-object-fit: cover;
   }
 
   .detail__info {
     width: 100%;
+    height: auto;
     max-width: 480px;
     margin-inline: auto;
+  }
+
+  .detail__panel {
+    min-height: 0;
   }
 
   .detail__facts {
@@ -634,10 +691,18 @@
     max-width: 680px;
   }
 
-  .detail-skeleton__media,
+  .detail-skeleton__media {
+    width: 100%;
+    max-width: 480px;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+    margin-inline: auto;
+  }
+
   .detail-skeleton__info {
     width: 100%;
     max-width: 480px;
+    min-height: 340px;
     margin-inline: auto;
   }
 
