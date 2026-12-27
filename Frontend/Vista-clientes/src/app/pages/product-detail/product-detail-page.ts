@@ -7,7 +7,8 @@ import { CartService } from '../../core/services/cart.service';
 import { ProductActionBarService } from '../../core/services/product-action-bar.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ProductDto, ProductListDto } from '../../core/models/product';
-import { IconComponent } from '../../shared/icon/icon';
+import { IconComponent, type IconName } from '../../shared/icon/icon';
+import { parseTrustBadges, type TrustBadgeKey } from '../../core/utils/trust-badges';
 import { ProductImageFallbackComponent } from '../../shared/components/product-image-fallback/product-image-fallback';
 import { formatPrice } from '../../core/utils/format';
 import { formatTaxRate, resolveTaxRate } from '../../core/utils/quote-calc';
@@ -102,6 +103,27 @@ export class ProductDetailPageComponent {
     image: this.product()?.images[this.selectedImageIndex()] ?? null,
     count: this.product()?.images.length ?? 0
   }));
+
+  /** Sellos de confianza visibles: activos globalmente y permitidos en el producto. */
+  readonly trustBadges = computed(() => {
+    const product = this.product();
+    if (!product) return [];
+
+    const productFlags: Record<TrustBadgeKey, boolean> = {
+      shipping: product.showSecureShipping,
+      limited: product.showLimitedEdition,
+      materials: product.showNobleMaterials
+    };
+    const icons: Record<TrustBadgeKey, IconName> = {
+      shipping: 'truck',
+      limited: 'shield-check',
+      materials: 'gem'
+    };
+
+    return parseTrustBadges(this.catalog.settings()?.product_trust_badges)
+      .filter(badge => badge.enabled && productFlags[badge.key] && !!badge.title)
+      .map(badge => ({ ...badge, icon: icons[badge.key] }));
+  });
 
   constructor() {
     effect(() => {

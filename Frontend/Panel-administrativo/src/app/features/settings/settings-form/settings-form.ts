@@ -62,6 +62,41 @@ const KNOWN_SOCIALS: ReadonlyArray<readonly [string, SocialKey, QuoteSocialKey]>
   ['youtube', 'social_youtube', 'quote_youtube'],
 ];
 
+interface TrustBadgeMeta {
+  key: 'shipping' | 'limited' | 'materials';
+  name: string;
+  defaultTitle: string;
+  defaultSubtitle: string;
+}
+
+const TRUST_BADGES: ReadonlyArray<TrustBadgeMeta> = [
+  {
+    key: 'shipping',
+    name: 'Envío asegurado',
+    defaultTitle: 'Envío asegurado',
+    defaultSubtitle: 'Cuidado en cada detalle',
+  },
+  {
+    key: 'limited',
+    name: 'Edición limitada',
+    defaultTitle: 'Edición limitada',
+    defaultSubtitle: 'Pieza numerada',
+  },
+  {
+    key: 'materials',
+    name: 'Materiales nobles',
+    defaultTitle: 'Materiales nobles',
+    defaultSubtitle: 'Acabados premium',
+  },
+];
+
+type TrustBadgeGroup = FormGroup<{
+  key: FormControl<string>;
+  enabled: FormControl<boolean>;
+  title: FormControl<string>;
+  subtitle: FormControl<string>;
+}>;
+
 type ContactGroup = FormGroup<{
   value: FormControl<string>;
   showOnQuote: FormControl<boolean>;
@@ -120,6 +155,12 @@ export class SettingsFormComponent implements OnInit {
   /** Redes adicionales definidas por el negocio (Pinterest, X, Threads…). */
   protected customLinks = new FormArray<CustomLinkGroup>([]);
 
+  /** Sellos de confianza de la ficha de producto (visibilidad y textos editables). */
+  protected readonly trustBadgeMeta = TRUST_BADGES;
+  protected trustBadges = new FormArray<TrustBadgeGroup>(
+    TRUST_BADGES.map(meta => this.createTrustBadge(meta))
+  );
+
   ngOnInit(): void {
     this.loadSettings();
     setTimeout(() => {
@@ -172,6 +213,13 @@ export class SettingsFormComponent implements OnInit {
         if (!this.emails.length) this.emails.push(this.createContact('', true));
         if (!this.phones.length) this.phones.push(this.createContact('', true));
 
+        this.trustBadges.clear();
+        for (const badge of this.parseTrustBadges(values.get('product_trust_badges') ?? '')) {
+          this.trustBadges.push(
+            this.createTrustBadge(badge.meta, badge.enabled, badge.title, badge.subtitle)
+          );
+        }
+
         this.loading = false;
         this.cdr.detectChanges();
       },
@@ -183,7 +231,7 @@ export class SettingsFormComponent implements OnInit {
   }
 
   protected save(): void {
-    if (this.saving) return;
+    if (this.saving || this.form.invalid || this.trustBadges.invalid) return;
 
     const emails = this.collectContacts(this.emails);
     const phones = this.collectContacts(this.phones);
@@ -209,12 +257,20 @@ export class SettingsFormComponent implements OnInit {
       this.settingsService.update(key, String(this.form.controls[key].value ?? '').trim())
     );
 
+    const trustBadges = this.trustBadges.getRawValue().map(badge => ({
+      key: badge.key,
+      enabled: badge.enabled,
+      title: badge.title.trim(),
+      subtitle: badge.subtitle.trim(),
+    }));
+
     updates.push(
       this.settingsService.update('contact_email', emails[0]?.value ?? ''),
       this.settingsService.update('contact_phone', phones[0]?.value ?? ''),
       this.settingsService.update('contact_emails', JSON.stringify(emails)),
       this.settingsService.update('contact_phones', JSON.stringify(phones)),
-      this.settingsService.update('social_links', this.buildSocialLinks())
+      this.settingsService.update('social_links', this.buildSocialLinks()),
+      this.settingsService.update('product_trust_badges', JSON.stringify(trustBadges))
     );
 
     this.saving = true;
@@ -316,6 +372,64 @@ export class SettingsFormComponent implements OnInit {
       name: new FormControl(name, { nonNullable: true }),
       url: new FormControl(url, { nonNullable: true }),
       showOnQuote: new FormControl(showOnQuote, { nonNullable: true }),
+    });
+  }
+
+  private createTrustBadge(
+    meta: TrustBadgeMeta,
+    enabled = true,
+    title = meta.defaultTitle,
+    subtitle = meta.defaultSubtitle
+  ): TrustBadgeGroup {
+    return new FormGroup({
+      key: new FormControl<string>(meta.key, { nonNullable: true }),
+      enabled: new FormControl(enabled, { nonNullable: true }),
+      title: new FormControl(title, {
+        nonNullable: true,
+        validators: [Validators.required, Validators.maxLength(80)],
+      }),
+      subtitle: new FormControl(subtitle, {
+        nonNullable: true,
+        validators: [Validators.maxLength(120)],
+      }),
+    });
+  }
+
+  private parseTrustBadges(raw: string): Array<{
+    meta: TrustBadgeMeta;
+    enabled: boolean;
+    title: string;
+    subtitle: string;
+  }> {
+    const stored = new Map<string, Record<string, unknown>>();
+    const trimmed = (raw ?? '').trim();
+
+    if (trimmed) {
+      try {
+        const parsed: unknown = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          for (const item of parsed) {
+            if (!item || typeof item !== 'object') continue;
+            const record = item as Record<string, unknown>;
+            if (typeof record['key'] === 'string') stored.set(record['key'], record);
+          }
+        }
+      } catch {
+        /* configuración corrupta: se usan los valores por defecto */
+      }
+    }
+
+    return TRUST_BADGES.map(meta => {
+      const record = stored.get(meta.key);
+      const rawEnabled = record?.['enabled'];
+      const rawTitle = record?.['title'];
+      const rawSubtitle = record?.['subtitle'];
+      return {
+        meta,
+        enabled: typeof rawEnabled === 'boolean' ? rawEnabled : true,
+        title: typeof rawTitle === 'string' && rawTitle.trim() ? rawTitle.trim() : meta.defaultTitle,
+        subtitle: typeof rawSubtitle === 'string' ? rawSubtitle.trim() : meta.defaultSubtitle,
+      };
     });
   }
 

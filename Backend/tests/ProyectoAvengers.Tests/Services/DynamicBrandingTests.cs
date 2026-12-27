@@ -99,6 +99,35 @@ public class DynamicBrandingTests
     }
 
     [Fact]
+    public async Task UpdateProductTrustBadges_PersistsValidListAndRejectsUnknownKey()
+    {
+        var databaseName = $"TrustBadges_{Guid.NewGuid()}";
+        const string value = """[{"key":"shipping","enabled":true,"title":"Envío asegurado","subtitle":"Cuidado en cada detalle"},{"key":"limited","enabled":false,"title":"Edición limitada","subtitle":"Pieza numerada"},{"key":"materials","enabled":true,"title":"Materiales nobles","subtitle":"Acabados premium"}]""";
+
+        await using (var context = CreateContext(databaseName))
+        {
+            var service = CreateSettingsService(context);
+            var saved = await service.UpdateSettingAsync(
+                "product_trust_badges", new UpdateSiteSettingRequest { Value = value }, null);
+            Assert.Equal("product_trust_badges", saved.Key);
+
+            var ex = await Assert.ThrowsAsync<ProyectoAvengers.Domain.Exceptions.BusinessRuleException>(() =>
+                service.UpdateSettingAsync(
+                    "product_trust_badges",
+                    new UpdateSiteSettingRequest { Value = """[{"key":"otro","enabled":true,"title":"X"}]""" },
+                    null));
+            Assert.Equal(400, ex.StatusCode);
+        }
+
+        await using var verify = CreateContext(databaseName);
+        var stored = await verify.SiteSettings
+            .Where(s => s.Key == "product_trust_badges")
+            .Select(s => s.Value)
+            .SingleAsync();
+        Assert.Equal(value, stored);
+    }
+
+    [Fact]
     public async Task ChangeEmailRequest_UsesConfiguredNameAndLogo()
     {
         var databaseName = $"AccountBranding_{Guid.NewGuid()}";

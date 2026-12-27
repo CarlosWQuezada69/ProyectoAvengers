@@ -167,6 +167,66 @@
             </div>
           </div>
         </section>
+
+        <section class="form-section">
+          <header class="form-section__head">
+            <span class="form-section__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </span>
+            <div class="form-section__heading">
+              <h3 class="form-section__title">Sellos de confianza de la ficha</h3>
+              <p class="form-section__desc">
+                Activa, desactiva y edita los sellos que se muestran debajo de la información de cada producto.
+              </p>
+            </div>
+          </header>
+
+          <div class="form-section__body">
+            <div class="trust-list" formArrayName="trustBadges">
+              @for (badge of trustBadges.controls; track badge; let i = $index) {
+                <div class="trust-editor" [formGroup]="badge">
+                  <div class="trust-editor__head">
+                    <label class="checkbox">
+                      <input type="checkbox" formControlName="enabled" />
+                      <span>Mostrar «{{ trustBadgeMeta[i].name }}»</span>
+                    </label>
+                    <span class="form-hint">Sello {{ i + 1 }} de {{ trustBadges.length }}</span>
+                  </div>
+                  <div class="trust-editor__fields">
+                    <app-input
+                      formControlName="title"
+                      label="Título"
+                      [placeholder]="trustBadgeMeta[i].defaultTitle"
+                      [maxlength]="80"
+                      [required]="true"
+                    />
+                    <app-input
+                      formControlName="subtitle"
+                      label="Subtítulo"
+                      [placeholder]="trustBadgeMeta[i].defaultSubtitle"
+                      [maxlength]="120"
+                    />
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="form-note">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              <span>
+                Los sellos desactivados aquí se ocultan en todos los productos. Cada producto también puede ocultarlos
+                individualmente desde <strong>Productos → Publicación</strong>.
+              </span>
+            </div>
+          </div>
+        </section>
       </div>
 
       <div class="form-layout__side">

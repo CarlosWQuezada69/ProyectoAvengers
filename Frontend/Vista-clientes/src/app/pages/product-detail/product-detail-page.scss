@@ -525,8 +525,8 @@
 
 /* Confianza: tira compacta en una fila */
 .detail__trust {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 5px;
   margin-top: 9px;
   padding-top: 9px;
@@ -535,6 +535,7 @@
 
 .detail__trust-item {
   display: flex;
+  flex: 1 1 140px;
   flex-direction: row;
   align-items: center;
   gap: 7px;
@@ -819,12 +820,13 @@
   }
 
   .detail__trust {
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
     gap: 5px;
     padding-top: 9px;
   }
 
   .detail__trust-item {
+    flex: 0 0 auto;
     padding: 6px 9px;
   }
 }

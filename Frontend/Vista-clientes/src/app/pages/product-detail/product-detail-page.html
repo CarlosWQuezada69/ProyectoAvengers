@@ -195,38 +195,18 @@
               </div>
             }
 
-            @if (product.showSecureShipping || product.showLimitedEdition || product.showNobleMaterials) {
+            @if (trustBadges().length > 0) {
               <div class="detail__trust">
-                @if (product.showSecureShipping) {
+                @for (badge of trustBadges(); track badge.key) {
                   <div class="detail__trust-item">
                     <span class="detail__trust-icon">
-                      <app-icon name="truck" size="18"></app-icon>
+                      <app-icon [name]="badge.icon" size="18"></app-icon>
                     </span>
                     <span class="detail__trust-copy">
-                      <strong>Envío asegurado</strong>
-                      <small>Cuidado en cada detalle</small>
-                    </span>
-                  </div>
-                }
-                @if (product.showLimitedEdition) {
-                  <div class="detail__trust-item">
-                    <span class="detail__trust-icon">
-                      <app-icon name="shield-check" size="18"></app-icon>
-                    </span>
-                    <span class="detail__trust-copy">
-                      <strong>Edición limitada</strong>
-                      <small>Pieza numerada</small>
-                    </span>
-                  </div>
-                }
-                @if (product.showNobleMaterials) {
-                  <div class="detail__trust-item">
-                    <span class="detail__trust-icon">
-                      <app-icon name="gem" size="18"></app-icon>
-                    </span>
-                    <span class="detail__trust-copy">
-                      <strong>Materiales nobles</strong>
-                      <small>Acabados premium</small>
+                      <strong>{{ badge.title }}</strong>
+                      @if (badge.subtitle) {
+                        <small>{{ badge.subtitle }}</small>
+                      }
                     </span>
                   </div>
                 }

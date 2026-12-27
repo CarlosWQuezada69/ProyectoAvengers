@@ -23,12 +23,17 @@ public class SettingsService : ISettingsService
         "logo_url", "business_name", "copyright_text", "rnc", "address",
         "contact_email", "contact_phone", "contact_whatsapp", "social_links",
         "contact_emails", "contact_phones", "seo_title", "seo_description", "seo_keywords",
-        "seo_image"
+        "seo_image", "product_trust_badges"
     };
 
     private static readonly HashSet<string> JsonListKeys = new(StringComparer.OrdinalIgnoreCase)
     {
-        "social_links", "contact_emails", "contact_phones"
+        "social_links", "contact_emails", "contact_phones", "product_trust_badges"
+    };
+
+    private static readonly HashSet<string> TrustBadgeKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "shipping", "limited", "materials"
     };
 
     private static readonly Regex EmailRegex = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
@@ -144,6 +149,40 @@ public class SettingsService : ISettingsService
                             urlElement.ValueKind == JsonValueKind.String &&
                             !IsSafeLink(urlElement.GetString()))
                             throw new BusinessRuleException("Una URL de red social no es válida.", 400);
+                    }
+                }
+
+                if (key == "product_trust_badges")
+                {
+                    foreach (var item in doc.RootElement.EnumerateArray())
+                    {
+                        if (item.ValueKind != JsonValueKind.Object ||
+                            !item.TryGetProperty("key", out var keyElement) ||
+                            keyElement.ValueKind != JsonValueKind.String ||
+                            !TrustBadgeKeys.Contains(keyElement.GetString() ?? string.Empty))
+                        {
+                            throw new BusinessRuleException("Uno de los sellos de confianza no es válido.", 400);
+                        }
+
+                        if (item.TryGetProperty("title", out var titleElement) &&
+                            titleElement.ValueKind == JsonValueKind.String &&
+                            (titleElement.GetString() ?? string.Empty).Trim().Length > 80)
+                        {
+                            throw new BusinessRuleException("El título de un sello de confianza supera el máximo de 80 caracteres.", 400);
+                        }
+
+                        if (item.TryGetProperty("subtitle", out var subtitleElement) &&
+                            subtitleElement.ValueKind == JsonValueKind.String &&
+                            (subtitleElement.GetString() ?? string.Empty).Trim().Length > 120)
+                        {
+                            throw new BusinessRuleException("El subtítulo de un sello de confianza supera el máximo de 120 caracteres.", 400);
+                        }
+
+                        if (item.TryGetProperty("enabled", out var enabledElement) &&
+                            enabledElement.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                        {
+                            throw new BusinessRuleException("El estado de un sello de confianza no es válido.", 400);
+                        }
                     }
                 }
             }

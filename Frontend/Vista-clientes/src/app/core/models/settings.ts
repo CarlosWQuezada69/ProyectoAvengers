@@ -14,4 +14,5 @@ export interface PublicSettings {
   seo_description?: string;
   seo_keywords?: string;
   seo_image?: string;
+  product_trust_badges?: string;
 }
