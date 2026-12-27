@@ -22,7 +22,8 @@ public class SettingsService : ISettingsService
     {
         "logo_url", "business_name", "copyright_text", "rnc", "address",
         "contact_email", "contact_phone", "contact_whatsapp", "social_links",
-        "contact_emails", "contact_phones", "seo_title", "seo_description", "seo_keywords"
+        "contact_emails", "contact_phones", "seo_title", "seo_description", "seo_keywords",
+        "seo_image"
     };
 
     private static readonly HashSet<string> JsonListKeys = new(StringComparer.OrdinalIgnoreCase)
@@ -111,6 +112,7 @@ public class SettingsService : ISettingsService
             "seo_title" => 200,
             "seo_description" => 1000,
             "seo_keywords" => 500,
+            "seo_image" => 500,
             _ => 5000
         };
 
@@ -123,8 +125,8 @@ public class SettingsService : ISettingsService
         if (key == "contact_email" && !string.IsNullOrWhiteSpace(value) && !EmailRegex.IsMatch(value))
             throw new BusinessRuleException("El correo de contacto no es válido.", 400);
 
-        if (key == "logo_url" && !string.IsNullOrWhiteSpace(value) && !IsSafeLogoUrl(value))
-            throw new BusinessRuleException("La URL del logo no es válida.", 400);
+        if ((key == "logo_url" || key == "seo_image") && !string.IsNullOrWhiteSpace(value) && !IsSafeLogoUrl(value))
+            throw new BusinessRuleException("La URL de la imagen no es válida.", 400);
 
         if (JsonListKeys.Contains(key) && !string.IsNullOrWhiteSpace(value))
         {
@@ -266,7 +268,15 @@ public class SettingsService : ISettingsService
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
-    public async Task<SiteSettingDto> UploadLogoAsync(FileUpload file, Guid? userId, CancellationToken ct = default)
+    public Task<SiteSettingDto> UploadLogoAsync(FileUpload file, Guid? userId, CancellationToken ct = default)
+        => UploadImageSettingAsync(file, "logo_url", "logo", "logo", userId, ct);
+
+    public Task<SiteSettingDto> UploadSeoImageAsync(FileUpload file, Guid? userId, CancellationToken ct = default)
+        => UploadImageSettingAsync(file, "seo_image", "seo", "seo", userId, ct);
+
+    private async Task<SiteSettingDto> UploadImageSettingAsync(
+        FileUpload file, string settingKey, string folder, string baseName,
+        Guid? userId, CancellationToken ct)
     {
         if (!file.HasFile)
             throw new BusinessRuleException("Archivo vacío.", 400);
@@ -278,15 +288,16 @@ public class SettingsService : ISettingsService
             maxSizeBytes: 2 * 1024 * 1024, ct);
 
         await using var validatedStream = new MemoryStream(validated.Bytes);
-        var url = await _fileStorage.SaveAsync(validatedStream, $"logo.{validated.Extension}", "logo", ct);
+        var url = await _fileStorage.SaveAsync(
+            validatedStream, $"{baseName}.{validated.Extension}", folder, ct);
 
         var setting = await _context.SiteSettings
             .AsTracking()
-            .FirstOrDefaultAsync(s => s.Key == "logo_url", ct);
+            .FirstOrDefaultAsync(s => s.Key == settingKey, ct);
 
         if (setting == null)
         {
-            setting = new SiteSetting("logo_url", url, userId);
+            setting = new SiteSetting(settingKey, url, userId);
             _context.SiteSettings.Add(setting);
         }
         else

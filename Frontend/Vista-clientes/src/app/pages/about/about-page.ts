@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 
 import { CatalogService } from '../../core/services/catalog.service';
+import { SeoService } from '../../core/services/seo.service';
 import { AboutGalleryDto, AboutInfoDto } from '../../core/models/about';
 import { AssetUrlPipe } from '../../core/pipes/asset-url.pipe';
 import { parseContactList } from '../../core/utils/contacts';
@@ -75,6 +76,7 @@ function formatBusinessName(raw: string | null | undefined): string {
 })
 export class AboutPageComponent {
   private readonly catalog = inject(CatalogService);
+  private readonly seo = inject(SeoService);
 
   readonly about = signal<AboutInfoDto | null>(null);
   readonly loading = signal(true);
@@ -209,11 +211,30 @@ export class AboutPageComponent {
   );
 
   constructor() {
+    this.seo.setPage({
+      title: 'Acerca de',
+      description:
+        'Conoce la historia, el propósito, el taller y el equipo detrás de nuestra joyería de edición limitada.',
+      path: '/acerca'
+    });
+
     this.catalog.getAbout().subscribe({
       next: (about) => {
         if (about && (about.title?.trim() || about.history?.trim())) {
           this.about.set(about);
         }
+        const founderImage =
+          about?.gallery?.find((item) => (item.section ?? '').toLowerCase() === 'founder')?.url ??
+          about?.gallery?.[0]?.url ??
+          null;
+        this.seo.setPage({
+          title: 'Acerca de',
+          description:
+            about?.history?.trim() ||
+            'Conoce la historia, el propósito, el taller y el equipo detrás de nuestra joyería de edición limitada.',
+          image: founderImage,
+          path: '/acerca'
+        });
         this.loading.set(false);
       },
       error: () => this.loading.set(false)

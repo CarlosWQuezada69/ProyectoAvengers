@@ -61,6 +61,13 @@
                   "maximumError": "16kB"
                 }
               ],
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                }
+              },
               "outputHashing": "all"
             },
             "development": {
@@ -73,6 +80,14 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "headers": {
+              "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://localhost:5167; font-src 'self' data:; connect-src 'self' http://localhost:5167 ws://localhost:4200; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+              "Referrer-Policy": "strict-origin-when-cross-origin",
+              "X-Content-Type-Options": "nosniff",
+              "X-Frame-Options": "DENY"
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "admin-panel:build:production"

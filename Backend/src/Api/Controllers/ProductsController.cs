@@ -223,21 +223,22 @@ public class ProductsController : ControllerBase
             .Select(i => i.Url)
             .FirstOrDefault();
 
-        var structured = new
+        // Diccionario explícito: las propiedades anónimas con prefijo @ pierden la @ al serializarse.
+        var structured = new Dictionary<string, object?>
         {
-            @context = "https://schema.org",
-            @type = "Product",
-            name = product.Name,
-            description = product.Description,
-            sku = product.Sku,
-            image = primaryImage,
-            offers = new
+            ["@context"] = "https://schema.org",
+            ["@type"] = "Product",
+            ["name"] = product.Name,
+            ["description"] = product.Description,
+            ["sku"] = product.Sku,
+            ["image"] = primaryImage,
+            ["offers"] = new Dictionary<string, object?>
             {
-                @type = "Offer",
-                price = product.Price,
-                priceCurrency = "DOP",
-                availability = product.Stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-                url = $"/productos/{product.Slug}"
+                ["@type"] = "Offer",
+                ["price"] = product.Price,
+                ["priceCurrency"] = "DOP",
+                ["availability"] = product.Stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                ["url"] = $"/productos/{product.Slug}"
             }
         };
 

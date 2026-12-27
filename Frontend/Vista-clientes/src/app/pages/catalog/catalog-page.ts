@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { CatalogService } from '../../core/services/catalog.service';
 import { CartService } from '../../core/services/cart.service';
+import { SeoService } from '../../core/services/seo.service';
 import { CategoryDto } from '../../core/models/category';
 import { PagedResult } from '../../core/models/paged-result';
 import { ProductListDto } from '../../core/models/product';
@@ -55,6 +56,7 @@ export class CatalogPageComponent {
   private readonly cart = inject(CartService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly seo = inject(SeoService);
 
   readonly sortOptions = SORT_OPTIONS;
   readonly priceRanges = PRICE_RANGES;
@@ -108,7 +110,11 @@ export class CatalogPageComponent {
   private requestedPageRequest = 0;
 
   constructor() {
-    this.catalog.getCategories().subscribe((cats) => this.categories.set(cats));
+    this.seo.setPage({ title: 'Colecciones', path: '/productos' });
+    this.catalog.getCategories().subscribe((cats) => {
+      this.categories.set(cats);
+      this.updateSeo();
+    });
 
     this.route.queryParams.pipe(takeUntilDestroyed()).subscribe((params) => {
       const nextSearch = (params['q'] as string | undefined) ?? '';
@@ -131,7 +137,33 @@ export class CatalogPageComponent {
       }
       if (nextPage !== this.page()) this.page.set(nextPage);
 
+      this.updateSeo();
       this.load();
+    });
+  }
+
+  private updateSeo(): void {
+    const category = this.flatCategories().find((item) => item.id === this.categoryId()) ?? null;
+    const canonicalParams = new URLSearchParams();
+    if (category) canonicalParams.set('cat', category.id);
+    if (this.page() > 1) canonicalParams.set('page', String(this.page()));
+    const query = canonicalParams.toString();
+
+    const searchTerm = this.search().trim();
+    const hasInteractiveFilters =
+      !!searchTerm ||
+      this.minPrice() != null ||
+      this.maxPrice() != null ||
+      this.onlyAvailable() ||
+      this.sort() !== 'newest';
+
+    this.seo.setPage({
+      title: category ? category.name : 'Colecciones',
+      description:
+        category?.description?.trim() ||
+        'Explora todas las piezas de joyería de edición limitada: anillos, cadenas, pulseras, pendientes y más.',
+      path: query ? `/productos?${query}` : '/productos',
+      robots: hasInteractiveFilters ? 'noindex, follow' : null
     });
   }
 

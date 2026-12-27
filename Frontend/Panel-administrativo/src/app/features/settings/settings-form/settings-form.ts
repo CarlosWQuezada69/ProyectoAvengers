@@ -6,6 +6,7 @@ import { BrandingService } from '../../../core/services/branding.service';
 import { environment } from '../../../../environments/environment';
 import { ButtonComponent } from '../../../shared/components/button/button';
 import { InputComponent } from '../../../shared/components/input/input';
+import { TextareaComponent } from '../../../shared/components/textarea/textarea';
 import { UploaderComponent } from '../../../shared/components/uploader/uploader';
 import { ToastService } from '../../../shared/services/toast.service';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
@@ -15,7 +16,10 @@ type SettingKey =
   | 'copyright_text'
   | 'rnc'
   | 'address'
-  | 'contact_whatsapp';
+  | 'contact_whatsapp'
+  | 'seo_title'
+  | 'seo_description'
+  | 'seo_keywords';
 
 type SocialKey =
   | 'social_instagram'
@@ -35,6 +39,9 @@ const SETTING_KEYS: ReadonlyArray<SettingKey> = [
   'rnc',
   'address',
   'contact_whatsapp',
+  'seo_title',
+  'seo_description',
+  'seo_keywords',
 ];
 
 interface SocialEntry {
@@ -68,7 +75,7 @@ type CustomLinkGroup = FormGroup<{
 
 @Component({
   selector: 'app-settings-form',
-  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, UploaderComponent, RevealDirective],
+  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, TextareaComponent, UploaderComponent, RevealDirective],
   templateUrl: './settings-form.html',
   styleUrl: './settings-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,7 +89,9 @@ export class SettingsFormComponent implements OnInit {
   protected loading = true;
   protected saving = false;
   protected uploadingLogo = false;
+  protected uploadingSeoImage = false;
   protected logoUrl = '';
+  protected seoImageUrl = '';
   private loadedBusinessName = '';
 
   protected form = new FormGroup({
@@ -91,6 +100,9 @@ export class SettingsFormComponent implements OnInit {
     rnc: new FormControl('', { nonNullable: true }),
     address: new FormControl('', { nonNullable: true }),
     contact_whatsapp: new FormControl('', { nonNullable: true }),
+    seo_title: new FormControl('', { nonNullable: true }),
+    seo_description: new FormControl('', { nonNullable: true }),
+    seo_keywords: new FormControl('', { nonNullable: true }),
     social_instagram: new FormControl('', { nonNullable: true }),
     social_facebook: new FormControl('', { nonNullable: true }),
     social_tiktok: new FormControl('', { nonNullable: true }),
@@ -128,6 +140,7 @@ export class SettingsFormComponent implements OnInit {
         }
 
         this.logoUrl = this.toAbsolute(values.get('logo_url') ?? '');
+        this.seoImageUrl = this.toAbsolute(values.get('seo_image') ?? '');
         this.loadedBusinessName = (values.get('business_name') ?? '').trim();
 
         const socials = this.parseSocialLinks(values.get('social_links') ?? '');
@@ -238,6 +251,25 @@ export class SettingsFormComponent implements OnInit {
         this.uploadingLogo = false;
         this.cdr.markForCheck();
         this.toast.show('Error al subir el logo', 'error');
+      },
+    });
+  }
+
+  protected onSeoImageUpload(files: File[]): void {
+    if (!files[0] || this.uploadingSeoImage) return;
+    this.uploadingSeoImage = true;
+    this.settingsService.uploadSeoImage(files[0]).subscribe({
+      next: res => {
+        this.seoImageUrl = this.toAbsolute(res.value ?? '');
+        this.branding.refresh();
+        this.uploadingSeoImage = false;
+        this.cdr.markForCheck();
+        this.toast.show('Imagen para compartir actualizada', 'success');
+      },
+      error: () => {
+        this.uploadingSeoImage = false;
+        this.cdr.markForCheck();
+        this.toast.show('Error al subir la imagen para compartir', 'error');
       },
     });
   }

@@ -1,0 +1,22 @@
+{
+  "/api": {
+    "target": "http://localhost:5167",
+    "secure": false,
+    "changeOrigin": false
+  },
+  "/uploads": {
+    "target": "http://localhost:5167",
+    "secure": false,
+    "changeOrigin": false
+  },
+  "/robots.txt": {
+    "target": "http://localhost:5167",
+    "secure": false,
+    "changeOrigin": false
+  },
+  "/sitemap.xml": {
+    "target": "http://localhost:5167",
+    "secure": false,
+    "changeOrigin": false
+  }
+}

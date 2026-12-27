@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CatalogService } from '../../core/services/catalog.service';
 import { CartService } from '../../core/services/cart.service';
 import { ProductActionBarService } from '../../core/services/product-action-bar.service';
+import { SeoService } from '../../core/services/seo.service';
 import { ProductDto, ProductListDto } from '../../core/models/product';
 import { IconComponent } from '../../shared/icon/icon';
 import { ProductImageFallbackComponent } from '../../shared/components/product-image-fallback/product-image-fallback';
@@ -29,6 +30,7 @@ export class ProductDetailPageComponent {
   private readonly cart = inject(CartService);
   private readonly mobileBar = inject(ProductActionBarService);
   private readonly route = inject(ActivatedRoute);
+  private readonly seo = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly mobileBarOwner = Symbol('product-detail-mobile-bar');
   private readonly handleMobileAdd = (): void => this.addToCart();
@@ -140,13 +142,111 @@ export class ProductDetailPageComponent {
       next: (product) => {
         this.product.set(product);
         this.loading.set(false);
+        this.applySeo(product);
         this.catalog.trackView(product.id).subscribe();
       },
       error: () => {
         this.product.set(null);
         this.loading.set(false);
+        this.seo.setPage({
+          title: 'Producto no encontrado',
+          description: 'La pieza que buscas no está disponible o fue retirada del catálogo.',
+          robots: 'noindex, follow'
+        });
       }
     });
+  }
+
+  private applySeo(product: ProductDto): void {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const productPath = `/productos/${product.slug}`;
+    const productUrl = `${origin}${productPath}`;
+    const primaryImage =
+      product.images.find((image) => image.isPrimary)?.url ?? product.images[0]?.url ?? null;
+    const absoluteImage = primaryImage
+      ? new URL(primaryImage, `${origin}/`).toString()
+      : null;
+
+    const productLd = this.buildProductJsonLd(product, productUrl, absoluteImage);
+    const crumbs = [
+      { name: 'Inicio', item: `${origin}/` },
+      { name: 'Colecciones', item: `${origin}/productos` }
+    ];
+    if (product.categoryName) {
+      crumbs.push({
+        name: product.categoryName,
+        item: product.categoryId
+          ? `${origin}/productos?cat=${product.categoryId}`
+          : `${origin}/productos`
+      });
+    }
+    crumbs.push({ name: product.name, item: productUrl });
+
+    const breadcrumbLd: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((crumb, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: crumb.name,
+        item: crumb.item
+      }))
+    };
+
+    this.seo.setPage({
+      title: product.name,
+      description:
+        product.description?.trim() ||
+        `${product.name}: pieza de joyería de edición limitada con acabados premium.`,
+      image: primaryImage,
+      path: productPath,
+      type: 'product',
+      jsonLd: [productLd, breadcrumbLd]
+    });
+  }
+
+  private buildProductJsonLd(
+    product: ProductDto,
+    productUrl: string,
+    absoluteImage: string | null
+  ): Record<string, unknown> {
+    let data: Record<string, unknown> | null = null;
+    if (product.structuredData) {
+      try {
+        data = JSON.parse(product.structuredData) as Record<string, unknown>;
+      } catch {
+        data = null;
+      }
+    }
+
+    if (!data) {
+      data = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        description: product.description,
+        sku: product.sku
+      };
+    }
+
+    data['url'] = productUrl;
+    if (absoluteImage) data['image'] = absoluteImage;
+    if (product.categoryName) data['category'] = product.categoryName;
+    if (product.sku) data['sku'] = product.sku;
+
+    const offers =
+      data['offers'] && typeof data['offers'] === 'object'
+        ? (data['offers'] as Record<string, unknown>)
+        : {};
+    offers['@type'] = 'Offer';
+    offers['url'] = productUrl;
+    offers['price'] = product.price;
+    offers['priceCurrency'] = (offers['priceCurrency'] as string) || 'DOP';
+    offers['availability'] =
+      product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock';
+    data['offers'] = offers;
+
+    return data;
   }
 
   protected addToCart(): void {

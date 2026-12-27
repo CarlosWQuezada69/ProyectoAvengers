@@ -126,7 +126,7 @@ public class DatabaseSeeder : IDatabaseSeeder
             ("contact_email", "hola@avengersjoyero.com"),
             ("contact_phone", "+1 809 000 0000"),
             ("contact_whatsapp", "+18090000000"),
-            ("seo_title", "The Avengers Joyero · Joyería de edición limitada"),
+            ("seo_title", "The Avengers Joyería · Joyería de edición limitada"),
             ("seo_description", "Joyería inspirada en superhéroes. Piezas de edición limitada en República Dominicana."),
             ("seo_keywords", "joyería, edición limitada, avengers, colecciones")
         };

@@ -19,6 +19,7 @@
             <app-product-image-fallback
               [product]="slide.productRef"
               [imageUrl]="slide.imageUrl"
+              [eager]="slide.id === currentSlide().id"
             />
           } @else {
             <div class="hero__scene">

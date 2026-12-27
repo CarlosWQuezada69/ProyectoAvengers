@@ -59,4 +59,35 @@ public class AdminSettingsController : AdminBaseController
             });
         }
     }
+
+    [HttpPost("settings/seo-image")]
+    [RequirePermission("settings.update")]
+    public async Task<ActionResult<SiteSettingDto>> UploadSeoImage(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest(new ProblemDetails { Title = "Archivo vacío", Status = 400 });
+
+        var upload = new FileUpload
+        {
+            Content = file.OpenReadStream(),
+            FileName = file.FileName,
+            ContentType = file.ContentType,
+            Length = file.Length
+        };
+
+        try
+        {
+            var dto = await _settingsService.UploadSeoImageAsync(upload, _currentUser.GetUserId());
+            return Ok(dto);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Archivo no válido",
+                Status = 400,
+                Detail = ex.Message
+            });
+        }
+    }
 }

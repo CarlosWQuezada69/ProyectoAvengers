@@ -89,6 +89,12 @@ Acceso admin: `admin@example.com` / `Admin123!`
 - El CHANGELOG mantiene el historial de sesiones por fecha.
 - Detalles técnicos del backend en [`Backend/README.md`](Backend/README.md).
 
+## SEO y cabeceras de seguridad
+- La tienda usa un proxy de desarrollo (`Frontend/Vista-clientes/proxy.conf.json`) para publicar `/api`, `/uploads`, `/robots.txt` y `/sitemap.xml` en el mismo origen (`http://localhost:4201`). En producción, el reverse proxy debe enrutar esas rutas al backend en el mismo dominio de la tienda (ver [`deploy/nginx.conf.example`](deploy/nginx.conf.example)).
+- `SeoService` actualiza por ruta el título, la descripción, la URL canónica, Open Graph/Twitter y los datos estructurados JSON-LD (`Organization`, `Product` y `BreadcrumbList`). Los textos SEO globales y la imagen para compartir se editan en **Panel → Configuración**.
+- La CSP y las demás cabeceras de seguridad se envían por cabecera HTTP, no mediante `<meta>`: en desarrollo las define `angular.json` (`serve.headers`) y en producción se configuran en el reverse proxy (ejemplo en `deploy/nginx.conf.example`, incluye `frame-ancestors 'none'`). El backend confía en `X-Forwarded-Proto`, `X-Forwarded-Host` y `X-Forwarded-For` para generar URLs absolutas del sitemap.
+- **Limitación conocida (SPA):** los metadatos por ruta (title, description, canonical, Open Graph y JSON-LD) se actualizan en el cliente; `index.html` ya incluye etiquetas base para rastreadores que no ejecutan JavaScript, pero el Open Graph específico por producto requiere evaluar prerender/SSR en una fase posterior. El rendimiento web se apoya en lazy loading general, carga prioritaria (`eager`/`fetchpriority="high"`) de la imagen LCP en hero y ficha de producto, y carga dinámica de librerías pesadas (PDF/QR).
+
 ## Nota: implementación pendiente de normas ISO/IEC
 
 > **Antes de la implementación de las ISO**, se deja constancia de la auditoría inicial en [`AUDITORIA-2026-12-20.md`](AUDITORIA-2026-12-20.md). Las normas que se van a implementar son:

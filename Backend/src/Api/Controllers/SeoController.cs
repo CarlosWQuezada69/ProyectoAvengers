@@ -43,27 +43,33 @@ public class SeoController : ControllerBase
             .Select(p => new { p.Slug, p.UpdatedAt })
             .ToListAsync();
 
-        var categories = await _context.Categories
-            .AsNoTracking()
-            .Where(c => c.IsActive)
-            .Select(c => new { c.Slug })
-            .ToListAsync();
-
         var urls = new List<XElement>
         {
             new(ns + "url",
                 new XElement(ns + "loc", $"{baseUrl}/"),
                 new XElement(ns + "changefreq", "daily"),
                 new XElement(ns + "priority", "1.0")),
+            new(ns + "url",
+                new XElement(ns + "loc", $"{baseUrl}/productos"),
+                new XElement(ns + "changefreq", "daily"),
+                new XElement(ns + "priority", "0.8")),
+            new(ns + "url",
+                new XElement(ns + "loc", $"{baseUrl}/acerca"),
+                new XElement(ns + "changefreq", "monthly"),
+                new XElement(ns + "priority", "0.6")),
+            new(ns + "url",
+                new XElement(ns + "loc", $"{baseUrl}/aviso-legal"),
+                new XElement(ns + "changefreq", "yearly"),
+                new XElement(ns + "priority", "0.3")),
+            new(ns + "url",
+                new XElement(ns + "loc", $"{baseUrl}/privacidad"),
+                new XElement(ns + "changefreq", "yearly"),
+                new XElement(ns + "priority", "0.3")),
+            new(ns + "url",
+                new XElement(ns + "loc", $"{baseUrl}/cookies"),
+                new XElement(ns + "changefreq", "yearly"),
+                new XElement(ns + "priority", "0.3")),
         };
-
-        foreach (var category in categories)
-        {
-            urls.Add(new(ns + "url",
-                new XElement(ns + "loc", $"{baseUrl}/categorias/{category.Slug}"),
-                new XElement(ns + "changefreq", "weekly"),
-                new XElement(ns + "priority", "0.8")));
-        }
 
         foreach (var product in products)
         {
@@ -75,6 +81,7 @@ public class SeoController : ControllerBase
         }
 
         var xml = new XDocument(
+            new XDeclaration("1.0", "utf-8", null),
             new XElement(ns + "urlset", urls));
 
         return Content(xml.ToString(), "application/xml", Encoding.UTF8);

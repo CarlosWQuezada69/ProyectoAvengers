@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { SeoService } from '../../core/services/seo.service';
 import { IconComponent } from '../../shared/icon/icon';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 
@@ -12,4 +13,14 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
   templateUrl: './not-found-page.html',
   styleUrls: ['./not-found-page.scss']
 })
-export class NotFoundPageComponent {}
+export class NotFoundPageComponent {
+  private readonly seo = inject(SeoService);
+
+  constructor() {
+    this.seo.setPage({
+      title: 'Página no encontrada',
+      description: 'La página que buscas no existe o fue movida.',
+      robots: 'noindex, follow'
+    });
+  }
+}

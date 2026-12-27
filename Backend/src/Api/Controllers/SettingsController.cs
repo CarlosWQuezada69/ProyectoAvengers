@@ -17,7 +17,7 @@ public class SettingsController : ControllerBase
         "rnc", "address",
         "contact_email", "contact_phone", "contact_whatsapp", "social_links",
         "contact_emails", "contact_phones",
-        "seo_title", "seo_description", "seo_keywords"
+        "seo_title", "seo_description", "seo_keywords", "seo_image"
     };
 
     private readonly AppDbContext _context;

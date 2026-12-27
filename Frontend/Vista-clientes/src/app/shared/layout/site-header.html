@@ -9,7 +9,7 @@
     >
       @if (logoUrl(); as url) {
         <span class="site-header__logo-mark site-header__logo-image">
-          <img [src]="url | assetUrl" [alt]="businessName() || 'Logo'" />
+          <img [src]="url | assetUrl" [alt]="businessName() || 'Logo'" decoding="async" />
         </span>
       } @else {
         <span class="site-header__logo-mark" aria-hidden="true">

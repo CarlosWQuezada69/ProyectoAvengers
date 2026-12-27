@@ -378,7 +378,7 @@
       }
 
       <figure class="about-lightbox__figure" (click)="$event.stopPropagation()">
-        <img [src]="image.url | assetUrl" [alt]="galleryAlt(image)" />
+        <img [src]="image.url | assetUrl" [alt]="galleryAlt(image)" decoding="async" />
         <figcaption>
           <span class="about-lightbox__tag">{{ sectionLabel(image.section) }}</span>
           <span class="about-lightbox__caption">{{ galleryAlt(image) }}</span>

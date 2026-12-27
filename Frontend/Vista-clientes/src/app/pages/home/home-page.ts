@@ -11,6 +11,7 @@ import { IconComponent } from '../../shared/icon/icon';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card';
 import { ProductImageFallbackComponent } from '../../shared/components/product-image-fallback/product-image-fallback';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
+import { SeoService } from '../../core/services/seo.service';
 
 const DEFAULT_SLIDE_DESCRIPTION =
   'Piezas seleccionadas a mano, con certificado de calidad, envío asegurado y garantía de por vida.';
@@ -160,6 +161,7 @@ export class HomePageComponent {
   private readonly router = inject(Router);
   private readonly a11y = inject(AccessibilityService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly seo = inject(SeoService);
 
   readonly slides = signal<HeroSlide[]>(FALLBACK_SLIDES);
   readonly current = signal(0);
@@ -180,6 +182,7 @@ export class HomePageComponent {
   private motionInitialized = false;
 
   constructor() {
+    this.seo.setPage({ path: '/', type: 'website' });
     this.destroyRef.onDestroy(() => this.clearTimer());
 
     if (!this.reduceMotion) {

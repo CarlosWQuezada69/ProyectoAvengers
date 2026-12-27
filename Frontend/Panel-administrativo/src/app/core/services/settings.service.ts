@@ -24,4 +24,10 @@ export class SettingsService {
     fd.append('file', file);
     return this.http.post<SiteSetting>(`${environment.apiUrl}/admin/settings/logo`, fd);
   }
+
+  uploadSeoImage(file: File) {
+    const fd = new FormData();
+    fd.append('file', file);
+    return this.http.post<SiteSetting>(`${environment.apiUrl}/admin/settings/seo-image`, fd);
+  }
 }

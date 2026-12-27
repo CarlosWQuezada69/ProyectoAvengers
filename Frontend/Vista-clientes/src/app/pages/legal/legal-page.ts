@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/services/catalog.service';
 import { ConsentService } from '../../core/services/consent.service';
+import { SeoService } from '../../core/services/seo.service';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 type LegalKind = 'aviso-legal' | 'privacidad' | 'cookies';
@@ -139,6 +140,21 @@ export class LegalPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly catalog = inject(CatalogService);
   private readonly consent = inject(ConsentService);
+  private readonly seo = inject(SeoService);
+
+  constructor() {
+    const descriptions: Record<LegalKind, string> = {
+      'aviso-legal': 'Aviso legal y condiciones de uso del sitio web.',
+      privacidad: 'Política de privacidad y tratamiento de datos personales.',
+      cookies: 'Política de cookies y analítica del sitio web.'
+    };
+    this.seo.setPage({
+      title: this.title(),
+      description: descriptions[this.kind],
+      path: `/${this.kind}`,
+      type: 'article'
+    });
+  }
 
   protected readonly kind = (this.route.snapshot.data['kind'] as LegalKind) ?? 'aviso-legal';
 

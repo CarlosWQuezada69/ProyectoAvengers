@@ -69,6 +69,7 @@ export class App {
         takeUntilDestroyed()
       )
       .subscribe(() => {
+        this.seo.resetPage();
         if (typeof document !== 'undefined') {
           document.documentElement.classList.add('route-scroll-reset');
         }

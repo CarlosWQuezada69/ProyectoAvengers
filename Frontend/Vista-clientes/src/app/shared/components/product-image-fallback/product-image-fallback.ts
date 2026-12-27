@@ -32,7 +32,9 @@ let uid = 0;
       <img
         [src]="imageUrl() | assetUrl"
         [alt]="alt()"
-        loading="lazy"
+        [attr.loading]="eager() ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="eager() ? 'high' : null"
+        decoding="async"
         [class.is-loaded]="loaded()"
         (load)="loaded.set(true)"
         (error)="onError()"
@@ -118,6 +120,8 @@ export class ProductImageFallbackComponent {
   readonly product = input.required<{ name: string }>();
   readonly imageUrl = input<string | null>(null);
   readonly alt = input<string>('');
+  /** Imagen principal visible de inmediato (LCP): carga prioritaria en lugar de lazy. */
+  readonly eager = input(false);
 
   readonly theme = computed(() => themeFor(this.product().name));
   readonly gradientId = `ph-gradient-${++uid}`;
