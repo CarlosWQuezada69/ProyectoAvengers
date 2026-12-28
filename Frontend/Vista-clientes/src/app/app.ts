@@ -49,6 +49,8 @@ export class App {
   private wasAtTop = true;
   private wasAtBottom = false;
   private suppressEdgeBounceUntil = 0;
+  /** Margen para rearmar el rebote de borde tras salir del tope/final. */
+  private static readonly EDGE_REARM_MARGIN = 24;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
@@ -149,14 +151,21 @@ export class App {
       return;
     }
 
+    const margin = App.EDGE_REARM_MARGIN;
+
     if (atTop && !this.wasAtTop) {
+      this.wasAtTop = true;
       this.playEdgeBounce('top');
-    } else if (atBottom && !this.wasAtBottom) {
-      this.playEdgeBounce('bottom');
+    } else if (!atTop && y > margin) {
+      this.wasAtTop = false;
     }
 
-    this.wasAtTop = atTop;
-    this.wasAtBottom = atBottom;
+    if (atBottom && !this.wasAtBottom) {
+      this.wasAtBottom = true;
+      this.playEdgeBounce('bottom');
+    } else if (!atBottom && y < maxScroll - margin) {
+      this.wasAtBottom = false;
+    }
   }
 
   private playEdgeBounce(edge: 'top' | 'bottom'): void {

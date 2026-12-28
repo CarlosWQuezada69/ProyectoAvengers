@@ -122,9 +122,21 @@ export class SiteHeaderComponent {
     }, 680);
   }
 
+  // Histéresis: el header solo se encoge/expande al cruzar umbrales separados.
+  // Así el cambio de altura del header (que desplaza el documento) no realimenta
+  // el scroll anchoring y no provoca un rebote/parpadeo continuo cerca del tope.
+  private static readonly SCROLL_SHRINK_AT = 28;
+  private static readonly SCROLL_EXPAND_AT = 4;
+
   @HostListener('window:scroll')
   protected onScroll(): void {
-    this.scrolled.set((window.scrollY ?? 0) > 8);
+    const y = window.scrollY ?? 0;
+    const scrolled = this.scrolled();
+    if (!scrolled && y > SiteHeaderComponent.SCROLL_SHRINK_AT) {
+      this.scrolled.set(true);
+    } else if (scrolled && y < SiteHeaderComponent.SCROLL_EXPAND_AT) {
+      this.scrolled.set(false);
+    }
   }
 
   /** Cierra el dropdown de colecciones si se hace clic fuera de él. */
