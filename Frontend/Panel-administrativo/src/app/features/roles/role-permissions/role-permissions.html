@@ -1,10 +1,10 @@
 <div class="permissions-page page-stack">
-  <header class="section-header">
+  <header class="section-header" reveal variant="fade">
     <h2>Permisos: {{ role()?.name }}</h2>
   </header>
 
-  @for (group of groupedPermissions(); track group.module) {
-      <div class="perm-section">
+  @for (group of groupedPermissions(); track group.module; let i = $index) {
+      <div class="perm-section" reveal [revealDelay]="i * 60">
         <h3>{{ group.module }}</h3>
         <div class="perm-grid">
           @for (perm of group.perms; track perm.id) {
@@ -24,7 +24,7 @@
       </div>
     }
 
-    <div class="form-actions">
+    <div class="form-actions" reveal variant="fade">
       @if (selectedIds().length === 0) {
         <span class="perm-required-hint">Selecciona al menos un permiso.</span>
       }

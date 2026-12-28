@@ -11,6 +11,7 @@ import { TextareaComponent } from '../../../shared/components/textarea/textarea'
 import { UploaderComponent } from '../../../shared/components/uploader/uploader';
 import { ToastService } from '../../../shared/services/toast.service';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
+import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import type { AboutGallery } from '../../../core/models/about';
 
 interface GallerySectionDefinition {
@@ -25,7 +26,7 @@ interface GallerySectionGroup extends GallerySectionDefinition {
 
 @Component({
   selector: 'app-about-form',
-  imports: [ReactiveFormsModule, ButtonComponent, IconComponent, InputComponent, ModalComponent, TextareaComponent, UploaderComponent],
+  imports: [ReactiveFormsModule, ButtonComponent, IconComponent, InputComponent, ModalComponent, TextareaComponent, UploaderComponent, RevealDirective],
   templateUrl: './about-form.html',
   styleUrl: './about-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

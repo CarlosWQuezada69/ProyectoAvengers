@@ -1,5 +1,5 @@
 <div class="user-form-page form-page">
-  <header class="page-header">
+  <header class="page-header" reveal variant="fade">
     <div class="page-header__text">
       <span class="page-eyebrow">Usuarios</span>
       <h2>{{ editMode ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
@@ -17,7 +17,7 @@
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
     <div class="form-layout">
       <div class="form-layout__main">
-        <section class="form-section">
+        <section class="form-section" reveal>
           <header class="form-section__head">
             <span class="form-section__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -50,7 +50,7 @@
           </div>
         </section>
 
-        <section class="form-section">
+        <section class="form-section" reveal [revealDelay]="70">
           <header class="form-section__head">
             <span class="form-section__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -98,7 +98,7 @@
       </div>
 
       <div class="form-layout__side">
-        <section class="form-section">
+        <section class="form-section" reveal [revealDelay]="60">
           <header class="form-section__head">
             <span class="form-section__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -142,7 +142,7 @@
       </div>
     </div>
 
-    <footer class="form-actions-bar">
+    <footer class="form-actions-bar" reveal variant="fade">
       <span class="form-actions-bar__hint">Los campos con <strong>*</strong> son obligatorios.</span>
       <app-btn variant="secondary" type="button" routerLink="/users">Cancelar</app-btn>
       <app-btn type="submit" [loading]="saving()" [disabled]="form.invalid || selectedRoleIds().length === 0 || saving()">

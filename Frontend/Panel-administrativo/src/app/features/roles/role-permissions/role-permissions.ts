@@ -4,13 +4,14 @@ import { ActivatedRoute } from '@angular/router';
 import { RolesService, PermissionsService } from '../../../core/services/roles.service';
 import { ButtonComponent } from '../../../shared/components/button/button';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
+import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { ToastService } from '../../../shared/services/toast.service';
 import type { Role } from '../../../core/models/role';
 import type { Permission } from '../../../core/models/permission';
 
 @Component({
   selector: 'app-role-permissions',
-  imports: [FormsModule, ButtonComponent],
+  imports: [FormsModule, ButtonComponent, RevealDirective],
   templateUrl: './role-permissions.html',
   styleUrl: './role-permissions.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,5 +1,5 @@
 <div class="roles-page page-stack">
-  <header class="section-header">
+  <header class="section-header" reveal variant="fade">
     <h2>Roles</h2>
     <div class="header-actions" *hasPermission="'roles.create'">
       <app-btn (click)="openCreateModal()">Nuevo rol</app-btn>
@@ -7,7 +7,7 @@
   </header>
 
   @if (currentUser(); as me) {
-    <div class="access-card">
+    <div class="access-card" reveal variant="fade">
       <h3 class="access-title">Mis roles y accesos</h3>
       <p class="access-user">{{ me.firstName }} {{ me.lastName }} · {{ me.email }}</p>
       <div class="access-group">
@@ -29,7 +29,7 @@
     </div>
   }
 
-  <div class="table-card">
+  <div class="table-card" reveal [revealDelay]="80">
     @if (loading()) {
       <div class="table-loading" role="status" aria-label="Cargando roles">
         <div class="spinner"></div>

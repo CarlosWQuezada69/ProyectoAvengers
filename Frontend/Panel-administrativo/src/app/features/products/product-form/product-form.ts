@@ -14,13 +14,14 @@ import { UploaderComponent } from '../../../shared/components/uploader/uploader'
 import { ProductImageEditorComponent } from '../product-image-editor/product-image-editor';
 import { ToastService } from '../../../shared/services/toast.service';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
+import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { AssetUrlPipe } from '../../../core/pipes/asset-url.pipe';
 import type { Product, ProductImage, ProductRestriction, RestrictionType } from '../../../core/models/product';
 import type { Category } from '../../../core/models/category';
 
 @Component({
   selector: 'app-product-form',
-  imports: [ReactiveFormsModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextareaComponent, BadgeComponent, IconComponent, ModalComponent, UploaderComponent, ProductImageEditorComponent, HasPermissionDirective, AssetUrlPipe],
+  imports: [ReactiveFormsModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextareaComponent, BadgeComponent, IconComponent, ModalComponent, UploaderComponent, ProductImageEditorComponent, HasPermissionDirective, RevealDirective, AssetUrlPipe],
   templateUrl: './product-form.html',
   styleUrl: './product-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

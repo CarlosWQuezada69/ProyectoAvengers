@@ -1,5 +1,5 @@
 <div class="about-page form-page">
-  <header class="page-header">
+  <header class="page-header" reveal variant="fade">
     <div class="page-header__text">
       <span class="page-eyebrow">Contenido</span>
       <h2>Acerca de</h2>
@@ -11,7 +11,7 @@
   </header>
 
   <form [formGroup]="form" (ngSubmit)="save()" [hidden]="loading" class="about-form">
-    <section class="form-section">
+    <section class="form-section" reveal>
       <header class="form-section__head">
         <span class="form-section__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -69,7 +69,7 @@
       </div>
     </section>
 
-    <section class="form-section">
+    <section class="form-section" reveal [revealDelay]="70">
       <header class="form-section__head">
         <span class="form-section__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -162,7 +162,7 @@
       </div>
     </section>
 
-    <section class="form-section gallery-section">
+    <section class="form-section gallery-section" reveal [revealDelay]="140">
       <header class="form-section__head">
         <span class="form-section__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -370,7 +370,7 @@
       </div>
     </section>
 
-    <section class="form-section">
+    <section class="form-section" reveal>
       <header class="form-section__head">
         <span class="form-section__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -418,7 +418,7 @@
       </div>
     </section>
 
-    <footer class="form-actions-bar">
+    <footer class="form-actions-bar" reveal variant="fade">
       <span class="form-actions-bar__hint">Las imágenes y su encuadre se guardan al momento; los textos se guardan con este botón.</span>
       <app-btn type="submit" [loading]="saving">Guardar contenido</app-btn>
     </footer>

@@ -11,6 +11,7 @@ import { InputComponent } from '../../../shared/components/input/input';
 import { TextareaComponent } from '../../../shared/components/textarea/textarea';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
+import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import type { Role } from '../../../core/models/role';
@@ -18,7 +19,7 @@ import type { Permission } from '../../../core/models/permission';
 
 @Component({
   selector: 'app-role-list',
-  imports: [RouterLink, ReactiveFormsModule, ButtonComponent, BadgeComponent, IconComponent, RowMenuComponent, InputComponent, TextareaComponent, ModalComponent, HasPermissionDirective],
+  imports: [RouterLink, ReactiveFormsModule, ButtonComponent, BadgeComponent, IconComponent, RowMenuComponent, InputComponent, TextareaComponent, ModalComponent, HasPermissionDirective, RevealDirective],
   templateUrl: './role-list.html',
   styleUrl: './role-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

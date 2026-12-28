@@ -5,11 +5,12 @@ import { AuthService } from '../../core/services/auth.service';
 import { Router } from '@angular/router';
 import { ButtonComponent } from '../../shared/components/button/button';
 import { InputComponent } from '../../shared/components/input/input';
+import { RevealDirective } from '../../shared/directives/reveal.directive';
 import { ToastService } from '../../shared/services/toast.service';
 
 @Component({
   selector: 'app-change-password',
-  imports: [ReactiveFormsModule, ButtonComponent, InputComponent],
+  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, RevealDirective],
   templateUrl: './change-password.html',
   styleUrl: './change-password.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

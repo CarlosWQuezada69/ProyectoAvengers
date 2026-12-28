@@ -5,12 +5,13 @@ import { AuditService } from '../../../core/services/audit.service';
 import { ButtonComponent } from '../../../shared/components/button/button';
 import { BadgeComponent } from '../../../shared/components/badge/badge';
 import { IconComponent } from '../../../shared/components/icon/icon';
+import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { ToastService } from '../../../shared/services/toast.service';
 import type { AuditLog } from '../../../core/models/index';
 
 @Component({
   selector: 'app-audit-log',
-  imports: [DatePipe, JsonPipe, FormsModule, ButtonComponent, BadgeComponent, IconComponent],
+  imports: [DatePipe, JsonPipe, FormsModule, ButtonComponent, BadgeComponent, IconComponent, RevealDirective],
   templateUrl: './audit-log.html',
   styleUrl: './audit-log.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

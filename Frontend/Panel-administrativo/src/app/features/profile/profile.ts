@@ -9,6 +9,7 @@ import { InputComponent } from '../../shared/components/input/input';
 import { BadgeComponent } from '../../shared/components/badge/badge';
 import { ToastService } from '../../shared/services/toast.service';
 import { ConfirmDialogService } from '../../shared/services/confirm-dialog.service';
+import { RevealDirective } from '../../shared/directives/reveal.directive';
 import { ProfileImageEditorComponent } from './profile-image-editor/profile-image-editor';
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -21,6 +22,7 @@ const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
     ButtonComponent,
     InputComponent,
     BadgeComponent,
+    RevealDirective,
     ProfileImageEditorComponent,
   ],
   templateUrl: './profile.html',

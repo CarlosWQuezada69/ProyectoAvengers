@@ -1,9 +1,9 @@
 <div class="profile-page page-stack">
-  <header class="section-header">
+  <header class="section-header" reveal variant="fade">
     <h2>Mi perfil</h2>
   </header>
 
-  <div class="profile-card profile-card--info">
+  <div class="profile-card profile-card--info" reveal variant="fade">
     <div class="profile-info">
       <div class="profile-email">
         <span class="info-label">Correo electrónico</span>
@@ -29,7 +29,7 @@
 
   <div class="profile-grid">
     <div class="profile-stack">
-      <section class="profile-card">
+      <section class="profile-card" reveal>
         <form [formGroup]="form" (ngSubmit)="onSubmit()" class="profile-form">
           <h3 class="section-title">Datos personales</h3>
           <div class="form-grid">
@@ -43,7 +43,7 @@
         </form>
       </section>
 
-      <section class="profile-card profile-photo-card">
+      <section class="profile-card profile-photo-card" reveal [revealDelay]="90">
         <div class="profile-photo">
           <div class="profile-photo__avatar">
             @if (photoUrl; as url) {
@@ -85,7 +85,7 @@
     </div>
 
     <div class="profile-stack">
-      <section class="profile-card">
+      <section class="profile-card" reveal [revealDelay]="60">
         <form [formGroup]="emailForm" (ngSubmit)="onChangeEmail()" class="profile-form">
           <h3 class="section-title">Cambiar correo electrónico</h3>
           <app-input formControlName="newEmail" label="Nuevo correo" type="email" [required]="true" placeholder="nuevo@correo.com" />
@@ -100,7 +100,7 @@
         </form>
       </section>
 
-      <section class="profile-card">
+      <section class="profile-card" reveal [revealDelay]="150">
         <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="profile-form">
           <h3 class="section-title">Cambiar contraseña</h3>
           <app-input formControlName="currentPassword" label="Contraseña actual" type="password" [required]="true" placeholder="Tu contraseña actual" />
