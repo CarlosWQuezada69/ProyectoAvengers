@@ -28,19 +28,61 @@
   </div>
 
   <div class="profile-grid">
-    <section class="profile-card">
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="profile-form">
-        <h3 class="section-title">Datos personales</h3>
-        <div class="form-grid">
-          <app-input formControlName="firstName" label="Nombre" [required]="true" placeholder="Tu nombre" />
-          <app-input formControlName="lastName" label="Apellido" [required]="true" placeholder="Tu apellido" />
+    <div class="profile-stack">
+      <section class="profile-card">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="profile-form">
+          <h3 class="section-title">Datos personales</h3>
+          <div class="form-grid">
+            <app-input formControlName="firstName" label="Nombre" [required]="true" placeholder="Tu nombre" />
+            <app-input formControlName="lastName" label="Apellido" [required]="true" placeholder="Tu apellido" />
+          </div>
+          <app-input formControlName="phone" label="Teléfono" placeholder="Opcional" />
+          <div class="form-actions">
+            <app-btn type="submit" [loading]="saving" [disabled]="form.invalid">Guardar cambios</app-btn>
+          </div>
+        </form>
+      </section>
+
+      <section class="profile-card profile-photo-card">
+        <div class="profile-photo">
+          <div class="profile-photo__avatar">
+            @if (photoUrl; as url) {
+              <img [src]="url" alt="Foto de perfil" />
+            } @else {
+              <span>{{ initials }}</span>
+            }
+          </div>
+          <div class="profile-photo__info">
+            <h3 class="section-title">Foto de perfil</h3>
+            <p class="hint">
+              Se muestra en tu menú y en la barra superior del panel. Sube una imagen y podrás
+              ajustar la proporción, el zoom y el encuadre antes de guardarla.
+            </p>
+            <p class="hint hint--subtle">JPG, PNG o WebP · máx. 5 MB</p>
+          </div>
         </div>
-        <app-input formControlName="phone" label="Teléfono" placeholder="Opcional" />
-        <div class="form-actions">
-          <app-btn type="submit" [loading]="saving" [disabled]="form.invalid">Guardar cambios</app-btn>
+        <div class="profile-photo__actions">
+          <input
+            #photoInput
+            type="file"
+            class="photo-input"
+            accept="image/jpeg,image/png,image/webp"
+            (change)="onPhotoSelected($event)"
+          />
+          <app-btn variant="primary" [disabled]="uploadingPhoto" (onClick)="photoInput.click()">
+            {{ profileImageUrl ? 'Cambiar foto' : 'Subir foto' }}
+          </app-btn>
+          @if (profileImageUrl) {
+            <app-btn variant="secondary" [disabled]="uploadingPhoto" (onClick)="openPhotoEditor()">
+              Editar foto
+            </app-btn>
+            <app-btn variant="danger" [disabled]="uploadingPhoto" (onClick)="removePhoto()">
+              Quitar
+            </app-btn>
+          }
         </div>
-      </form>
-    </section>
+      </section>
+    </div>
 
     <div class="profile-stack">
       <section class="profile-card">
@@ -78,4 +120,12 @@
       </section>
     </div>
   </div>
+
+  <app-profile-image-editor
+    [imageUrl]="editorSource?.url ?? null"
+    [mimeType]="editorSource?.mimeType ?? 'image/jpeg'"
+    [busy]="uploadingPhoto"
+    (saved)="onPhotoCropped($event)"
+    (closed)="closePhotoEditor()"
+  />
 </div>

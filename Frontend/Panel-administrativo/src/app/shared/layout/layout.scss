@@ -471,6 +471,19 @@
   box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.3);
 }
 
+.sidebar-avatar,
+.avatar,
+.dropdown-avatar {
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
 .dropdown-name {
   font-size: 13px;
   font-weight: 600;

@@ -162,7 +162,7 @@ public class DynamicBrandingTests
             })
             .Returns(Task.CompletedTask);
 
-        var service = new AccountService(context, sender.Object, config, CreateEnvironment());
+        var service = new AccountService(context, sender.Object, Mock.Of<IFileStorage>(), config, CreateEnvironment());
         var (success, _, _, _) = await service.ChangeEmailRequestAsync(
             user.Id,
             new ChangeEmailRequest { NewEmail = "ana.nueva@example.com" },
@@ -189,7 +189,7 @@ public class DynamicBrandingTests
 
         var config = new ConfigurationBuilder().Build();
         var sender = new Mock<IEmailSender>();
-        var service = new AccountService(context, sender.Object, config, CreateEnvironment());
+        var service = new AccountService(context, sender.Object, Mock.Of<IFileStorage>(), config, CreateEnvironment());
 
         var (success, message, confirmationUrl, statusCode) = await service.ChangeEmailRequestAsync(
             user.Id,

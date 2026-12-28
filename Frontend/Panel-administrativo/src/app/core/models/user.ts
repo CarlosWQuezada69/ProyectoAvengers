@@ -4,6 +4,7 @@ export interface User {
   lastName: string;
   email: string;
   phone?: string;
+  profileImageUrl?: string | null;
   isActive: boolean;
   emailConfirmed: boolean;
   roleIds?: string[];

@@ -8,6 +8,7 @@ public class User
     public string Email { get; private set; } = string.Empty;
     public string PasswordHash { get; private set; } = string.Empty;
     public string? Phone { get; private set; }
+    public string? ProfileImageUrl { get; private set; }
     public bool IsActive { get; private set; } = true;
     public bool EmailConfirmed { get; private set; }
     public string SecurityStamp { get; private set; } = string.Empty;
@@ -48,6 +49,12 @@ public class User
         IsActive = isActive;
         if (activeChanged)
             UpdateSecurityStamp();
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void UpdateProfileImage(string? url)
+    {
+        ProfileImageUrl = string.IsNullOrWhiteSpace(url) ? null : url.Trim();
         UpdatedAt = DateTime.UtcNow;
     }
 

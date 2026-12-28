@@ -50,6 +50,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasColumnName("phone")
             .HasMaxLength(30);
 
+        builder.Property(e => e.ProfileImageUrl)
+            .HasColumnName("profile_image_url")
+            .HasMaxLength(500);
+
         builder.Property(e => e.IsActive)
             .HasColumnName("is_active")
             .HasDefaultValue(true);

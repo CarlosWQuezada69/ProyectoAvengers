@@ -113,6 +113,7 @@ public class AuthService : IAuthService
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 Email = user.Email,
+                ProfileImageUrl = user.ProfileImageUrl,
                 Roles = roles,
                 Permissions = permissions
             }
@@ -344,6 +345,7 @@ public class AuthService : IAuthService
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 Email = user.Email,
+                ProfileImageUrl = user.ProfileImageUrl,
                 Roles = roles,
                 Permissions = permissions
             }

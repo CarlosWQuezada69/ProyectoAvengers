@@ -8,6 +8,7 @@ export interface Profile {
   lastName: string;
   email: string;
   phone?: string;
+  profileImageUrl?: string | null;
   emailConfirmed: boolean;
   roles: string[];
   createdAt: string;
@@ -35,6 +36,16 @@ export class AccountService {
 
   updateProfile(payload: UpdateProfilePayload) {
     return this.http.put<Profile>(`${environment.apiUrl}/account/profile`, payload);
+  }
+
+  uploadProfilePhoto(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<Profile>(`${environment.apiUrl}/account/profile/photo`, formData);
+  }
+
+  removeProfilePhoto() {
+    return this.http.delete<Profile>(`${environment.apiUrl}/account/profile/photo`);
   }
 
   changePassword(currentPassword: string, newPassword: string) {

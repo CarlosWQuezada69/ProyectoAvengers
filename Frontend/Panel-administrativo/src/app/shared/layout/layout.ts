@@ -1,7 +1,8 @@
-import { Component, inject, HostListener, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, HostListener, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BrandingService } from '../../core/services/branding.service';
+import { toAssetUrl } from '../../core/utils/asset-url';
 import { BrandComponent } from '../components/brand/brand';
 import { IconComponent } from '../components/icon/icon';
 import { ConfirmDialogComponent } from '../components/confirm-dialog/confirm-dialog';
@@ -38,6 +39,16 @@ export class LayoutComponent {
 
   readonly user = this.authService.user;
   readonly permissions = this.authService.permissions;
+
+  private avatarErrorUrl = signal<string | null>(null);
+  readonly avatarUrl = computed(() => {
+    const url = toAssetUrl(this.user()?.profileImageUrl);
+    return url && url !== this.avatarErrorUrl() ? url : null;
+  });
+
+  protected onAvatarError(url: string): void {
+    this.avatarErrorUrl.set(url);
+  }
 
   @HostListener('window:resize')
   onResize() {

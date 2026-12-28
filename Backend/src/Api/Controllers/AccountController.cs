@@ -35,6 +35,40 @@ public class AccountController : ControllerBase
         return profile == null ? Unauthorized() : Ok(profile);
     }
 
+    [HttpDelete("profile/photo")]
+    [Authorize]
+    public async Task<ActionResult<ProfileResponse>> RemoveProfilePhoto()
+    {
+        var profile = await _accountService.RemoveProfileImageAsync(_currentUser.GetUserId());
+        return profile == null ? Unauthorized() : Ok(profile);
+    }
+
+    [HttpPost("profile/photo")]
+    [Authorize]
+    [EnableRateLimiting("Admin")]
+    public async Task<ActionResult<ProfileResponse>> UploadProfilePhoto(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest(new ProblemDetails { Title = "Archivo vacío", Status = 400 });
+
+        try
+        {
+            await using var stream = file.OpenReadStream();
+            var profile = await _accountService.UploadProfileImageAsync(
+                _currentUser.GetUserId(), stream, file.FileName, file.ContentType);
+            return profile == null ? Unauthorized() : Ok(profile);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Archivo no válido",
+                Status = 400,
+                Detail = ex.Message
+            });
+        }
+    }
+
     [HttpPost("change-password")]
     [Authorize]
     [EnableRateLimiting("Auth")]

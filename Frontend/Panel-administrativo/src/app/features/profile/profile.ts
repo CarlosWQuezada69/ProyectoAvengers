@@ -2,15 +2,27 @@ import { Component, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AccountService } from '../../core/services/account.service';
 import { AuthService } from '../../core/services/auth.service';
+import { toAssetUrl } from '../../core/utils/asset-url';
 import { Router } from '@angular/router';
 import { ButtonComponent } from '../../shared/components/button/button';
 import { InputComponent } from '../../shared/components/input/input';
 import { BadgeComponent } from '../../shared/components/badge/badge';
 import { ToastService } from '../../shared/services/toast.service';
+import { ConfirmDialogService } from '../../shared/services/confirm-dialog.service';
+import { ProfileImageEditorComponent } from './profile-image-editor/profile-image-editor';
+
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, BadgeComponent],
+  imports: [
+    ReactiveFormsModule,
+    ButtonComponent,
+    InputComponent,
+    BadgeComponent,
+    ProfileImageEditorComponent,
+  ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,11 +32,17 @@ export class ProfileComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private toast = inject(ToastService);
+  private confirmDialog = inject(ConfirmDialogService);
   private cdr = inject(ChangeDetectorRef);
 
   protected email = '';
   protected emailConfirmed = false;
   protected roles: string[] = [];
+  protected profileImageUrl = '';
+  protected uploadingPhoto = false;
+  protected editorSource: { url: string; mimeType: string } | null = null;
+  private objectUrl: string | null = null;
+
   protected saving = false;
   protected sendingEmailChange = false;
   protected changingPassword = false;
@@ -52,6 +70,7 @@ export class ProfileComponent {
         this.email = profile.email;
         this.emailConfirmed = profile.emailConfirmed;
         this.roles = profile.roles;
+        this.profileImageUrl = profile.profileImageUrl ?? '';
         this.form.patchValue({
           firstName: profile.firstName,
           lastName: profile.lastName,
@@ -60,6 +79,16 @@ export class ProfileComponent {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  protected get photoUrl(): string | null {
+    return toAssetUrl(this.profileImageUrl);
+  }
+
+  protected get initials(): string {
+    const first = this.form.controls.firstName.value?.trim()[0] ?? '';
+    const last = this.form.controls.lastName.value?.trim()[0] ?? '';
+    return `${first}${last}`.toUpperCase();
   }
 
   private passwordsMatch(group: AbstractControl): { mismatch: boolean } | null {
@@ -89,6 +118,104 @@ export class ProfileComponent {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  protected onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+
+    if (!PHOTO_TYPES.includes(file.type)) {
+      this.toast.error('Formato no permitido. Usa una imagen JPG, PNG o WebP.');
+      return;
+    }
+    if (file.size > PHOTO_MAX_BYTES) {
+      this.toast.error('La foto supera el límite de 5 MB.');
+      return;
+    }
+
+    this.revokeObjectUrl();
+    this.objectUrl = URL.createObjectURL(file);
+    this.editorSource = { url: this.objectUrl, mimeType: file.type };
+    this.cdr.markForCheck();
+  }
+
+  protected openPhotoEditor(): void {
+    const url = toAssetUrl(this.profileImageUrl);
+    if (!url) return;
+
+    const mimeType = /\.png(\?.*)?$/i.test(url)
+      ? 'image/png'
+      : /\.webp(\?.*)?$/i.test(url)
+        ? 'image/webp'
+        : 'image/jpeg';
+    this.revokeObjectUrl();
+    this.editorSource = { url, mimeType };
+    this.cdr.markForCheck();
+  }
+
+  protected onPhotoCropped(file: File): void {
+    if (this.uploadingPhoto) return;
+
+    this.uploadingPhoto = true;
+    this.cdr.markForCheck();
+    this.accountService.uploadProfilePhoto(file).subscribe({
+      next: profile => {
+        this.uploadingPhoto = false;
+        this.profileImageUrl = profile.profileImageUrl ?? '';
+        this.revokeObjectUrl();
+        this.editorSource = null;
+        this.toast.success('Foto de perfil actualizada');
+        this.authService.loadUser();
+        this.cdr.markForCheck();
+      },
+      error: err => {
+        this.uploadingPhoto = false;
+        this.toast.error(err?.error?.detail ?? 'No se pudo guardar la foto de perfil');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  protected closePhotoEditor(): void {
+    if (this.uploadingPhoto) return;
+    this.revokeObjectUrl();
+    this.editorSource = null;
+    this.cdr.markForCheck();
+  }
+
+  protected async removePhoto(): Promise<void> {
+    if (!this.profileImageUrl || this.uploadingPhoto) return;
+
+    const confirmed = await this.confirmDialog.confirm(
+      '¿Quitar tu foto de perfil? Se mostrarán tus iniciales en lugar de la imagen.'
+    );
+    if (!confirmed) return;
+
+    this.uploadingPhoto = true;
+    this.cdr.markForCheck();
+    this.accountService.removeProfilePhoto().subscribe({
+      next: profile => {
+        this.uploadingPhoto = false;
+        this.profileImageUrl = profile.profileImageUrl ?? '';
+        this.toast.success('Foto de perfil eliminada');
+        this.authService.loadUser();
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.uploadingPhoto = false;
+        this.toast.error('No se pudo quitar la foto de perfil');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  private revokeObjectUrl(): void {
+    if (this.objectUrl) {
+      URL.revokeObjectURL(this.objectUrl);
+      this.objectUrl = null;
+    }
   }
 
   protected onChangeEmail(): void {

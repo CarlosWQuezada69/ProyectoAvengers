@@ -1,0 +1,143 @@
+<app-modal
+  [open]="!!imageUrl()"
+  title="Editar foto de perfil"
+  size="lg"
+  (close)="requestClose()"
+>
+  @if (imageUrl(); as url) {
+    <div class="image-editor">
+      <p class="image-editor__intro">
+        Elige la proporción y ajusta el encuadre. La foto recortada se usará en tu perfil y en los
+        avatares del panel; la vista circular muestra cómo se verá en el menú.
+      </p>
+
+      <div class="image-editor__layout">
+        <div class="image-editor__preview">
+          @if (loadError()) {
+            <div class="image-editor__state image-editor__state--error">
+              No se pudo cargar la foto para editarla. Comprueba que la imagen siga disponible.
+            </div>
+          } @else if (!natural()) {
+            <div class="image-editor__state">Cargando foto…</div>
+          } @else {
+            <div
+              #cropFrame
+              class="crop-frame"
+              [class.is-draggable]="canPan()"
+              [style.width]="frameWidth()"
+              [style.aspect-ratio]="targetRatio()"
+              tabindex="0"
+              role="application"
+              aria-label="Zona de recorte. Arrastra la foto o usa las flechas del teclado para mover el encuadre."
+              (pointerdown)="onPointerDown($event)"
+              (pointermove)="onPointerMove($event)"
+              (pointerup)="onPointerUp($event)"
+              (pointercancel)="onPointerUp($event)"
+              (keydown)="onFrameKeydown($event)"
+            >
+              <img
+                [src]="url"
+                alt="Vista previa del recorte de tu foto de perfil"
+                [style.width]="previewStyle().width"
+                [style.left]="previewStyle().left"
+                [style.top]="previewStyle().top"
+                draggable="false"
+              />
+              <span class="crop-frame__grid" aria-hidden="true"></span>
+              @if (targetRatio() === 1) {
+                <span class="crop-frame__circle-guide" aria-hidden="true"></span>
+              }
+            </div>
+
+            @if (outputSize(); as size) {
+              <span class="image-editor__dimensions">
+                Resultado: {{ size.width }} × {{ size.height }} px
+              </span>
+            }
+
+            <div class="avatar-preview-row">
+              <div class="avatar-preview" aria-hidden="true">
+                <img
+                  [src]="url"
+                  alt=""
+                  [style.width]="avatarPreviewStyle().width"
+                  [style.left]="avatarPreviewStyle().left"
+                  [style.top]="avatarPreviewStyle().top"
+                  draggable="false"
+                />
+              </div>
+              <span class="image-editor__tip">Vista previa del avatar circular.</span>
+            </div>
+          }
+        </div>
+
+        <div class="image-editor__controls">
+          <fieldset class="ratio-fieldset">
+            <legend>Relación de aspecto</legend>
+            <div class="ratio-grid">
+              @for (preset of presets; track preset.id) {
+                <button
+                  type="button"
+                  class="ratio-option"
+                  [class.is-active]="selectedPreset() === preset.id"
+                  [attr.aria-pressed]="selectedPreset() === preset.id"
+                  [disabled]="!natural() || busy()"
+                  (click)="selectPreset(preset.id)"
+                >
+                  <strong>{{ preset.label }}</strong>
+                  <small>{{ preset.hint }}</small>
+                </button>
+              }
+            </div>
+          </fieldset>
+
+          <div class="zoom-control">
+            <label for="profile-crop-zoom">
+              Zoom
+              <span>{{ zoom() }}%</span>
+            </label>
+            <input
+              id="profile-crop-zoom"
+              type="range"
+              [min]="100"
+              [max]="300"
+              step="5"
+              [value]="zoom()"
+              [disabled]="!natural() || busy()"
+              (input)="onZoomInput($event)"
+            />
+          </div>
+
+          <div class="image-editor__tools">
+            <button
+              type="button"
+              class="link-button"
+              [disabled]="!natural() || busy()"
+              (click)="resetCrop()"
+            >
+              Restablecer encuadre
+            </button>
+            <span class="image-editor__tip">Arrastra la foto o usa las flechas para encuadrarla.</span>
+          </div>
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <p class="image-editor__error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <div class="modal-actions">
+        <app-btn variant="secondary" [disabled]="busy()" (onClick)="requestClose()">
+          Cancelar
+        </app-btn>
+        <app-btn
+          [loading]="busy()"
+          [disabled]="!natural() || busy() || loadError()"
+          (onClick)="save()"
+        >
+          Guardar foto
+        </app-btn>
+      </div>
+    </div>
+  }
+</app-modal>

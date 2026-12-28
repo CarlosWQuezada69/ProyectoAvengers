@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using ProyectoAvengers.Application.Interfaces;
 using ProyectoAvengers.Domain.Entities;
 using ProyectoAvengers.Infrastructure.Persistence;
+using ProyectoAvengers.Infrastructure.Validation;
 using ProyectoAvengers.Shared.DTOs.Account;
 
 namespace ProyectoAvengers.Infrastructure.Services;
@@ -13,14 +14,16 @@ public class AccountService : IAccountService
 {
     private readonly AppDbContext _context;
     private readonly IEmailSender _emailSender;
+    private readonly IFileStorage _fileStorage;
     private readonly IConfiguration _configuration;
     private readonly IHostEnvironment _environment;
 
-    public AccountService(AppDbContext context, IEmailSender emailSender, IConfiguration configuration,
-        IHostEnvironment environment)
+    public AccountService(AppDbContext context, IEmailSender emailSender, IFileStorage fileStorage,
+        IConfiguration configuration, IHostEnvironment environment)
     {
         _context = context;
         _emailSender = emailSender;
+        _fileStorage = fileStorage;
         _configuration = configuration;
         _environment = environment;
     }
@@ -51,6 +54,60 @@ public class AccountService : IAccountService
             string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(), user.IsActive);
 
         await _context.SaveChangesAsync(ct);
+
+        return BuildProfile(user, await GetRoleNamesAsync(user.Id, ct));
+    }
+
+    public async Task<ProfileResponse?> UploadProfileImageAsync(Guid? userId, Stream fileStream, string fileName,
+        string contentType, CancellationToken ct = default)
+    {
+        if (userId == null) return null;
+
+        var user = await _context.Users
+            .IgnoreQueryFilters()
+            .AsTracking()
+            .FirstOrDefaultAsync(u => u.Id == userId && u.DeletedAt == null && u.IsActive, ct);
+        if (user == null) return null;
+
+        if (fileStream.Length == 0)
+            throw new InvalidOperationException("El archivo está vacío.");
+
+        var validated = await ImageFileValidator.ValidateAsync(
+            fileStream, contentType, fileStream.Length, ct: ct);
+        await using var validatedStream = new MemoryStream(validated.Bytes);
+        var url = await _fileStorage.SaveAsync(
+            validatedStream, $"avatar.{validated.Extension}", "avatars", ct);
+
+        var previousUrl = user.ProfileImageUrl;
+        user.UpdateProfileImage(url);
+        await _context.SaveChangesAsync(ct);
+
+        if (!string.IsNullOrWhiteSpace(previousUrl) &&
+            !string.Equals(previousUrl, url, StringComparison.Ordinal))
+        {
+            await _fileStorage.DeleteAsync(previousUrl, ct);
+        }
+
+        return BuildProfile(user, await GetRoleNamesAsync(user.Id, ct));
+    }
+
+    public async Task<ProfileResponse?> RemoveProfileImageAsync(Guid? userId, CancellationToken ct = default)
+    {
+        if (userId == null) return null;
+
+        var user = await _context.Users
+            .IgnoreQueryFilters()
+            .AsTracking()
+            .FirstOrDefaultAsync(u => u.Id == userId && u.DeletedAt == null && u.IsActive, ct);
+        if (user == null) return null;
+
+        var previousUrl = user.ProfileImageUrl;
+        if (!string.IsNullOrWhiteSpace(previousUrl))
+        {
+            user.UpdateProfileImage(null);
+            await _context.SaveChangesAsync(ct);
+            await _fileStorage.DeleteAsync(previousUrl, ct);
+        }
 
         return BuildProfile(user, await GetRoleNamesAsync(user.Id, ct));
     }
@@ -221,6 +278,7 @@ public class AccountService : IAccountService
         LastName = user.LastName,
         Email = user.Email,
         Phone = user.Phone,
+        ProfileImageUrl = user.ProfileImageUrl,
         EmailConfirmed = user.EmailConfirmed,
         Roles = roles,
         CreatedAt = user.CreatedAt,
