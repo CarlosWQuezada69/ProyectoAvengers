@@ -278,6 +278,11 @@ app.UseResponseCompression();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 
+// CORS debe ir antes de los archivos estáticos para que el panel pueda leer las
+// imágenes mediante canvas (edición/recorte) desde otro origen en desarrollo.
+if (corsEnabled)
+    app.UseCors();
+
 var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "uploads");
 Directory.CreateDirectory(uploadsPath);
 var uploadsContentTypes = new FileExtensionContentTypeProvider();
@@ -312,8 +317,6 @@ else
     app.UseHttpsRedirection();
 }
 
-if (corsEnabled)
-    app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

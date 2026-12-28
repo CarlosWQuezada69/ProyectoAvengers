@@ -32,4 +32,6 @@ public class ProductImage
     }
 
     public void SetPrimary(bool isPrimary) => IsPrimary = isPrimary;
+
+    public void UpdateUrl(string url) => Url = url;
 }

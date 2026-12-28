@@ -1,0 +1,124 @@
+<app-modal
+  [open]="!!image()"
+  title="Editar foto del producto"
+  size="lg"
+  (close)="requestClose()"
+>
+  @if (image(); as img) {
+    <div class="image-editor">
+      <p class="image-editor__intro">
+        Elige la relación de aspecto y ajusta el encuadre. La foto recortada sustituirá a la actual y se
+        mostrará sin franjas en la ficha y el catálogo.
+      </p>
+
+      <div class="image-editor__layout">
+        <div class="image-editor__preview">
+          @if (loadError()) {
+            <div class="image-editor__state image-editor__state--error">
+              No se pudo cargar la foto para editarla. Comprueba que la imagen siga disponible.
+            </div>
+          } @else if (!natural()) {
+            <div class="image-editor__state">Cargando foto…</div>
+          } @else {
+            <div
+              #cropFrame
+              class="crop-frame"
+              [class.is-draggable]="canPan()"
+              [style.width]="frameWidth()"
+              [style.aspect-ratio]="targetRatio()"
+              tabindex="0"
+              role="application"
+              aria-label="Zona de recorte. Arrastra la foto o usa las flechas del teclado para mover el encuadre."
+              (pointerdown)="onPointerDown($event)"
+              (pointermove)="onPointerMove($event)"
+              (pointerup)="onPointerUp($event)"
+              (pointercancel)="onPointerUp($event)"
+              (keydown)="onFrameKeydown($event)"
+            >
+              @if (previewUrl(); as url) {
+                <img
+                  [src]="url"
+                  [alt]="img.altText || 'Vista previa del recorte'"
+                  [style.width]="previewStyle().width"
+                  [style.left]="previewStyle().left"
+                  [style.top]="previewStyle().top"
+                  draggable="false"
+                />
+              }
+              <span class="crop-frame__grid" aria-hidden="true"></span>
+            </div>
+
+            @if (outputSize(); as size) {
+              <span class="image-editor__dimensions">
+                Resultado: {{ size.width }} × {{ size.height }} px
+              </span>
+            }
+          }
+        </div>
+
+        <div class="image-editor__controls">
+          <fieldset class="ratio-fieldset">
+            <legend>Relación de aspecto</legend>
+            <div class="ratio-grid">
+              @for (preset of presets; track preset.id) {
+                <button
+                  type="button"
+                  class="ratio-option"
+                  [class.is-active]="selectedPreset() === preset.id"
+                  [attr.aria-pressed]="selectedPreset() === preset.id"
+                  [disabled]="!natural() || saving()"
+                  (click)="selectPreset(preset.id)"
+                >
+                  <strong>{{ preset.label }}</strong>
+                  <small>{{ preset.hint }}</small>
+                </button>
+              }
+            </div>
+          </fieldset>
+
+          <div class="zoom-control">
+            <label for="product-crop-zoom">
+              Zoom
+              <span>{{ zoom() }}%</span>
+            </label>
+            <input
+              id="product-crop-zoom"
+              type="range"
+              [min]="100"
+              [max]="300"
+              step="5"
+              [value]="zoom()"
+              [disabled]="!natural() || saving()"
+              (input)="onZoomInput($event)"
+            />
+          </div>
+
+          <div class="image-editor__tools">
+            <button
+              type="button"
+              class="link-button"
+              [disabled]="!natural() || saving()"
+              (click)="resetCrop()"
+            >
+              Restablecer encuadre
+            </button>
+            <span class="image-editor__tip">Arrastra la foto o usa las flechas para encuadrarla.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <app-btn variant="secondary" [disabled]="saving()" (onClick)="requestClose()">
+          Cancelar
+        </app-btn>
+        <app-btn
+          [loading]="saving()"
+          [disabled]="!natural() || saving() || loadError()"
+          (onClick)="save()"
+        >
+          Guardar recorte
+        </app-btn>
+      </div>
+    </div>
+  }
+</app-modal>

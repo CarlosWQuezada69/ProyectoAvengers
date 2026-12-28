@@ -11,6 +11,7 @@ import { BadgeComponent } from '../../../shared/components/badge/badge';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { ModalComponent } from '../../../shared/components/modal/modal';
 import { UploaderComponent } from '../../../shared/components/uploader/uploader';
+import { ProductImageEditorComponent } from '../product-image-editor/product-image-editor';
 import { ToastService } from '../../../shared/services/toast.service';
 import { HasPermissionDirective } from '../../../shared/directives/has-permission.directive';
 import { AssetUrlPipe } from '../../../core/pipes/asset-url.pipe';
@@ -19,7 +20,7 @@ import type { Category } from '../../../core/models/category';
 
 @Component({
   selector: 'app-product-form',
-  imports: [ReactiveFormsModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextareaComponent, BadgeComponent, IconComponent, ModalComponent, UploaderComponent, HasPermissionDirective, AssetUrlPipe],
+  imports: [ReactiveFormsModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextareaComponent, BadgeComponent, IconComponent, ModalComponent, UploaderComponent, ProductImageEditorComponent, HasPermissionDirective, AssetUrlPipe],
   templateUrl: './product-form.html',
   styleUrl: './product-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +43,7 @@ export class ProductFormComponent implements OnInit {
   protected restrictions: ProductRestriction[] = [];
   protected restrictionModalOpen = false;
   protected editingRestriction: ProductRestriction | null = null;
+  protected editingImage: ProductImage | null = null;
 
   protected form = new FormGroup({
     name: new FormControl('', [Validators.required]),
@@ -156,6 +158,22 @@ export class ProductFormComponent implements OnInit {
         this.cdr.markForCheck();
       });
     }
+  }
+
+  protected openImageEditor(image: ProductImage): void {
+    this.editingImage = image;
+    this.cdr.markForCheck();
+  }
+
+  protected closeImageEditor(): void {
+    this.editingImage = null;
+    this.cdr.markForCheck();
+  }
+
+  protected onImageSaved(updated: ProductImage): void {
+    this.images = this.images.map(img => (img.id === updated.id ? updated : img));
+    this.editingImage = null;
+    this.cdr.markForCheck();
   }
 
   protected removeImage(imageId: string): void {

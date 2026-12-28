@@ -11,6 +11,7 @@ public interface IProductService
     Task<ProductDto?> UpdateAsync(Guid id, UpdateProductRequest request);
     Task<bool> DeleteAsync(Guid id);
     Task<ProductImageDto?> UploadImageAsync(Guid productId, Stream fileStream, string fileName, string contentType);
+    Task<ProductImageDto?> ReplaceImageAsync(Guid productId, Guid imageId, Stream fileStream, string fileName, string contentType);
     Task<bool> DeleteImageAsync(Guid productId, Guid imageId);
     Task<bool> UpdateImageOrderAsync(Guid productId, List<UpdateImageOrderItem> order);
     Task<ProductRestrictionDto?> CreateRestrictionAsync(Guid productId, CreateRestrictionRequest request);

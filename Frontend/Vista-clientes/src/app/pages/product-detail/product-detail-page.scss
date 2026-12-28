@@ -96,7 +96,8 @@
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  --pf-object-fit: contain;
+  /* La foto siempre cubre el marco para evitar franjas oscuras; el panel permite recortarla. */
+  --pf-object-fit: cover;
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);

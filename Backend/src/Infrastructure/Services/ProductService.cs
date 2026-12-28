@@ -214,6 +214,29 @@ public class ProductService : IProductService
         return image.ToDto();
     }
 
+    public async Task<ProductImageDto?> ReplaceImageAsync(Guid productId, Guid imageId, Stream fileStream, string fileName, string contentType)
+    {
+        var image = await _context.ProductImages
+            .AsTracking()
+            .FirstOrDefaultAsync(i => i.Id == imageId && i.ProductId == productId);
+
+        if (image == null) return null;
+
+        if (fileStream.Length == 0)
+            throw new BusinessRuleException("Archivo vacío.", 400);
+
+        var validated = await ImageFileValidator.ValidateAsync(fileStream, contentType, fileStream.Length);
+        await using var validatedStream = new MemoryStream(validated.Bytes);
+        var url = await _fileStorage.SaveAsync(validatedStream, $"product.{validated.Extension}", "products");
+
+        var previousUrl = image.Url;
+        image.UpdateUrl(url);
+        await _context.SaveChangesAsync();
+        await _fileStorage.DeleteAsync(previousUrl);
+
+        return image.ToDto();
+    }
+
     public async Task<bool> DeleteImageAsync(Guid productId, Guid imageId)
     {
         var image = await _context.ProductImages

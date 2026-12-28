@@ -89,7 +89,7 @@
             </span>
             <div class="form-section__heading">
               <h3 class="form-section__title">Imágenes</h3>
-              <p class="form-section__desc">La primera imagen será la principal. Puedes marcar otra o eliminarlas.</p>
+              <p class="form-section__desc">La primera imagen será la principal. Puedes editar o recortar cada foto, elegir su relación de aspecto, marcar otra como principal o eliminarla.</p>
             </div>
           </header>
 
@@ -102,6 +102,9 @@
                     <div class="image-card" [class.primary]="img.isPrimary">
                       <img [src]="img.url | assetUrl" [alt]="img.altText || ''" />
                       <div class="image-overlay">
+                        <button type="button" class="img-action" (click)="openImageEditor(img)" title="Editar o recortar" aria-label="Editar o recortar imagen">
+                          <app-icon name="edit" />
+                        </button>
                         @if (!img.isPrimary) {
                           <button type="button" class="img-action" (click)="setPrimaryImage(img.id)" title="Marcar principal" aria-label="Marcar principal">
                             <app-icon name="star" />
@@ -373,3 +376,12 @@
     </div>
   </form>
 </app-modal>
+
+@if (productId) {
+  <app-product-image-editor
+    [productId]="productId"
+    [image]="editingImage"
+    (saved)="onImageSaved($event)"
+    (closed)="closeImageEditor()"
+  />
+}

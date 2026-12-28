@@ -51,6 +51,15 @@ export class ProductsService {
     return this.http.post<ProductImage>(`${environment.apiUrl}/admin/products/${productId}/images`, formData);
   }
 
+  replaceImage(productId: string, imageId: string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.put<ProductImage>(
+      `${environment.apiUrl}/admin/products/${productId}/images/${imageId}`,
+      formData
+    );
+  }
+
   deleteImage(productId: string, imageId: string) {
     return this.http.delete(`${environment.apiUrl}/admin/products/${productId}/images/${imageId}`);
   }

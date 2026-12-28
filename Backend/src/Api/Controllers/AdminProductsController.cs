@@ -75,6 +75,16 @@ public class AdminProductsController : AdminBaseController
         return Ok(image);
     }
 
+    [HttpPut("products/{id:guid}/images/{imageId:guid}")]
+    [RequirePermission("products.update")]
+    public async Task<ActionResult<ProductImageDto>> ReplaceImage(Guid id, Guid imageId, IFormFile file)
+    {
+        await using var stream = file.OpenReadStream();
+        var image = await _productService.ReplaceImageAsync(id, imageId, stream, file.FileName, file.ContentType);
+        if (image == null) return NotFound();
+        return Ok(image);
+    }
+
     [HttpDelete("products/{id:guid}/images/{imageId:guid}")]
     [RequirePermission("products.update")]
     public async Task<ActionResult> DeleteImage(Guid id, Guid imageId)
