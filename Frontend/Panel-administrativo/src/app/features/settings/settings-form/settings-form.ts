@@ -129,6 +129,12 @@ export class SettingsFormComponent implements OnInit {
   protected seoImageUrl = '';
   private loadedBusinessName = '';
 
+  /** Sellos de confianza de la ficha de producto (visibilidad y textos editables). */
+  protected readonly trustBadgeMeta = TRUST_BADGES;
+  protected trustBadges = new FormArray<TrustBadgeGroup>(
+    TRUST_BADGES.map(meta => this.createTrustBadge(meta))
+  );
+
   protected form = new FormGroup({
     business_name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     copyright_text: new FormControl('', { nonNullable: true }),
@@ -146,6 +152,7 @@ export class SettingsFormComponent implements OnInit {
     quote_facebook: new FormControl(true, { nonNullable: true }),
     quote_tiktok: new FormControl(true, { nonNullable: true }),
     quote_youtube: new FormControl(true, { nonNullable: true }),
+    trustBadges: this.trustBadges,
   });
 
   /** Correos y teléfonos: el primero es el público; cada uno decide si va en la cotización. */
@@ -154,12 +161,6 @@ export class SettingsFormComponent implements OnInit {
 
   /** Redes adicionales definidas por el negocio (Pinterest, X, Threads…). */
   protected customLinks = new FormArray<CustomLinkGroup>([]);
-
-  /** Sellos de confianza de la ficha de producto (visibilidad y textos editables). */
-  protected readonly trustBadgeMeta = TRUST_BADGES;
-  protected trustBadges = new FormArray<TrustBadgeGroup>(
-    TRUST_BADGES.map(meta => this.createTrustBadge(meta))
-  );
 
   ngOnInit(): void {
     this.loadSettings();
