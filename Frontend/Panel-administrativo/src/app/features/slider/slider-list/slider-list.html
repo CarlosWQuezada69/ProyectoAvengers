@@ -18,7 +18,6 @@
           <tr>
             <th>Imagen</th>
             <th>Título</th>
-            <th>Subtítulo</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
@@ -40,7 +39,6 @@
                 }
               </td>
               <td>{{ item.title }}</td>
-              <td>{{ item.subtitle }}</td>
               <td><app-badge [variant]="item.isActive ? 'success' : 'neutral'">{{ item.isActive ? 'Activo' : 'Inactivo' }}</app-badge></td>
               <td>
                 <app-row-menu [label]="'Acciones para ' + (item.title || 'este ítem')">
@@ -58,7 +56,7 @@
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="5" class="empty">Sin ítems en el slider</td></tr>
+            <tr><td colspan="4" class="empty">Sin ítems en el slider</td></tr>
           }
         </tbody>
       </table>
@@ -75,13 +73,6 @@
       [required]="true"
       [maxlength]="200"
       hint="Se divide en dos líneas en la portada."
-    />
-    <app-input
-      formControlName="subtitle"
-      label="Antetítulo"
-      placeholder="Ej. Edición limitada:"
-      [maxlength]="300"
-      hint="Texto pequeño que aparece encima del título."
     />
     <app-textarea
       formControlName="description"

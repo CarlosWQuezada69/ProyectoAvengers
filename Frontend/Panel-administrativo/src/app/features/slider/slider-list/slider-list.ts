@@ -43,7 +43,6 @@ export class SliderListComponent implements OnInit {
 
   protected form = new FormGroup({
     title: new FormControl(''),
-    subtitle: new FormControl(''),
     description: new FormControl(''),
     ctaLabel: new FormControl(''),
     linkUrl: new FormControl(''),
@@ -69,7 +68,6 @@ export class SliderListComponent implements OnInit {
     this.editingItem = null;
     this.form.reset({
       title: '',
-      subtitle: '',
       description: '',
       ctaLabel: '',
       linkUrl: '',
@@ -85,7 +83,6 @@ export class SliderListComponent implements OnInit {
     this.editingItem = item;
     this.form.patchValue({
       title: item.title,
-      subtitle: item.subtitle ?? '',
       // Si el slide aún no tiene textos propios en BD, se muestran los que la tienda enseña
       // para que el administrador los edite tal como aparecen en la portada.
       description: item.description?.trim() ? item.description : DEFAULT_DESCRIPTION,

@@ -18,7 +18,6 @@ const DEFAULT_SLIDE_DESCRIPTION =
 
 interface HeroSlide {
   id: string;
-  kicker: string;
   titleLine1: string;
   titleLine2: string;
   description: string;
@@ -31,7 +30,6 @@ interface HeroSlide {
 const FALLBACK_SLIDES: HeroSlide[] = [
   {
     id: 'fallback-1',
-    kicker: 'Oro 18 quilates:',
     titleLine1: 'Anillos de Oro',
     titleLine2: '18 Quilates',
     description: DEFAULT_SLIDE_DESCRIPTION,
@@ -42,7 +40,6 @@ const FALLBACK_SLIDES: HeroSlide[] = [
   },
   {
     id: 'fallback-2',
-    kicker: 'Plata 925 esterlina:',
     titleLine1: 'Cadenas y Colgantes',
     titleLine2: 'de Plata',
     description: DEFAULT_SLIDE_DESCRIPTION,
@@ -53,7 +50,6 @@ const FALLBACK_SLIDES: HeroSlide[] = [
   },
   {
     id: 'fallback-3',
-    kicker: 'Certificado de calidad:',
     titleLine1: 'Diamantes',
     titleLine2: 'Eternos',
     description: DEFAULT_SLIDE_DESCRIPTION,
@@ -134,7 +130,6 @@ function toSlide(item: SliderItemDto): HeroSlide {
 
   return {
     id: item.id,
-    kicker: item.subtitle?.trim() || 'Edición limitada:',
     titleLine1: line1 || 'Joyería',
     titleLine2: line2 || 'de Autor',
     description: item.description?.trim() || DEFAULT_SLIDE_DESCRIPTION,
