@@ -194,7 +194,7 @@ public class RoleDeletionRulesTests
 
         using (var context = CreateContext(dbName))
         {
-            var userService = new UserService(context, CreateCurrentUser(adminId).Object);
+            var userService = new UserService(context, CreateCurrentUser(adminId).Object, new Mock<ITokenService>().Object);
 
             var deleted = await userService.DeleteAsync(targetUserId);
 

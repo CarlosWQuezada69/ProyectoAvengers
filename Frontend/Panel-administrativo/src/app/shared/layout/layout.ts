@@ -124,16 +124,4 @@ export class LayoutComponent {
     });
   }
 
-  logoutAll(): void {
-    this.authService.logoutAll().subscribe({
-      next: () => {
-        this.authService.clearSession();
-        this.router.navigate(['/auth/login'], { replaceUrl: true });
-      },
-      error: () => {
-        this.authService.clearSession();
-        this.router.navigate(['/auth/login'], { replaceUrl: true });
-      },
-    });
-  }
 }

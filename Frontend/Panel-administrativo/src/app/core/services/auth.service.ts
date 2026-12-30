@@ -123,14 +123,6 @@ export class AuthService {
     );
   }
 
-  logoutAll() {
-    return this.http.post<void>(
-      `${environment.apiUrl}/auth/logout-all`,
-      {},
-      { withCredentials: true }
-    );
-  }
-
   me() {
     return this.http.get<User>(`${environment.apiUrl}/auth/me`, { withCredentials: true });
   }

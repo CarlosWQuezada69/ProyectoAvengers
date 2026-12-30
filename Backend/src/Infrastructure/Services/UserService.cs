@@ -1,6 +1,8 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using ProyectoAvengers.Application.Interfaces;
 using ProyectoAvengers.Application.Mapping;
+using ProyectoAvengers.Domain;
 using ProyectoAvengers.Domain.Entities;
 using ProyectoAvengers.Domain.Exceptions;
 using ProyectoAvengers.Infrastructure.Persistence;
@@ -13,11 +15,13 @@ public class UserService : IUserService
 {
     private readonly AppDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly ITokenService _tokenService;
 
-    public UserService(AppDbContext context, ICurrentUserService currentUser)
+    public UserService(AppDbContext context, ICurrentUserService currentUser, ITokenService tokenService)
     {
         _context = context;
         _currentUser = currentUser;
+        _tokenService = tokenService;
     }
 
     private async Task<int> GetCurrentUserLevelAsync()
@@ -302,5 +306,81 @@ public class UserService : IUserService
 
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<(RevokeSessionsResponse? response, string? refreshToken)> RevokeSessionsAsync(Guid id)
+    {
+        var currentUserId = _currentUser.GetUserId();
+        var currentLevel = await GetCurrentUserLevelAsync();
+
+        var user = await _context.Users
+            .AsTracking()
+            .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
+            .FirstOrDefaultAsync(u => u.Id == id && u.DeletedAt == null);
+
+        if (user == null) return (null, null);
+
+        var isSelf = currentUserId.HasValue && currentUserId.Value == user.Id;
+        if (!CanManageUser(currentLevel, GetHighestRoleLevel(user), isSelf))
+            throw new BusinessRuleException(
+                "No puedes gestionar las sesiones de un usuario de nivel igual o superior al tuyo.", 403);
+
+        var activeTokens = await _context.RefreshTokens
+            .AsTracking()
+            .Where(rt => rt.UserId == user.Id && rt.RevokedAt == null)
+            .ToListAsync();
+
+        foreach (var token in activeTokens)
+            token.Revoke("sessions_revoked");
+
+        // Rotar el sello invalida al instante los access tokens de todas las sesiones.
+        user.UpdateSecurityStamp();
+
+        string? refreshToken = null;
+        RevokeSessionsResponse response;
+
+        if (isSelf)
+        {
+            // La sesión actual se conserva reemitiendo credenciales frescas para el actor.
+            var roles = await _context.UserRoles
+                .Where(ur => ur.UserId == user.Id)
+                .Select(ur => ur.Role.Name)
+                .ToListAsync();
+
+            var permissions = await _context.UserRoles
+                .Where(ur => ur.UserId == user.Id)
+                .SelectMany(ur => ur.Role.RolePermissions)
+                .Select(rp => rp.Permission.Code)
+                .Distinct()
+                .ToListAsync();
+
+            var (accessToken, expiresIn) = _tokenService.GenerateAccessToken(user, roles, permissions);
+            refreshToken = _tokenService.GenerateRefreshToken();
+            _context.RefreshTokens.Add(new RefreshToken(
+                user.Id, TokenHasher.Hash(refreshToken), DateTime.UtcNow.AddDays(7),
+                _currentUser.GetIpAddress()));
+
+            response = new RevokeSessionsResponse
+            {
+                AccessToken = accessToken,
+                ExpiresIn = expiresIn,
+                KeptActiveSession = true
+            };
+        }
+        else
+        {
+            response = new RevokeSessionsResponse { KeptActiveSession = false };
+        }
+
+        _context.AuditLogs.Add(new AuditLog(
+            currentUserId,
+            "USER_SESSIONS_REVOKED",
+            "User",
+            user.Id,
+            JsonSerializer.Serialize(new { userEmail = user.Email, keptActiveSession = isSelf }),
+            _currentUser.GetIpAddress()));
+
+        await _context.SaveChangesAsync();
+        return (response, refreshToken);
     }
 }

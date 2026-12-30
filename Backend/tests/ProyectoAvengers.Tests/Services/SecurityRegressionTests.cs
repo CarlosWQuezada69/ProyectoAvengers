@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ProyectoAvengers.Api.Controllers;
 using ProyectoAvengers.Application.Interfaces;
+using ProyectoAvengers.Domain;
 using ProyectoAvengers.Domain.Entities;
 using ProyectoAvengers.Domain.Exceptions;
 using ProyectoAvengers.Infrastructure.Persistence;
@@ -191,7 +192,7 @@ public class SecurityRegressionTests
         }
 
         using var context = CreateContext(dbName, actorId);
-        var service = new UserService(context, CreateCurrentUser(actorId));
+        var service = new UserService(context, CreateCurrentUser(actorId), new Mock<ITokenService>().Object);
 
         var selfEx = await Assert.ThrowsAsync<BusinessRuleException>(() =>
             service.UpdateAsync(actorId, new UpdateUserRequest
@@ -206,6 +207,147 @@ public class SecurityRegressionTests
                 FirstName = "Peer", LastName = "Edited", IsActive = true
             }));
         Assert.Equal(403, peerEx.StatusCode);
+    }
+
+    // ---------- Cierre de sesiones desde Usuarios ----------
+
+    [Fact]
+    public async Task RevokeSessions_Self_KeepsActiveSessionWithFreshTokens()
+    {
+        var dbName = $"RevokeSelf_{Guid.NewGuid()}";
+        Guid actorId;
+        string previousStamp;
+
+        using (var seed = CreateContext(dbName))
+        {
+            var perm = MakePermission("users.logout-all");
+            seed.Permissions.Add(perm);
+            var role = new Role("Mid", "mid", 50);
+            role.AssignPermissions(new[] { perm.Id });
+            var actor = new User("Mid", "Actor", "mid.sessions@example.com", "hash", null);
+            actorId = actor.Id;
+            actor.AssignRoles(new[] { role.Id });
+            seed.Roles.Add(role);
+            seed.Users.Add(actor);
+            seed.RefreshTokens.Add(new RefreshToken(
+                actor.Id, TokenHasher.Hash("old-refresh"), DateTime.UtcNow.AddDays(7), "127.0.0.1"));
+            await seed.SaveChangesAsync();
+            previousStamp = actor.SecurityStamp;
+        }
+
+        using (var context = CreateContext(dbName, actorId))
+        {
+            var tokenService = new Mock<ITokenService>();
+            tokenService
+                .Setup(t => t.GenerateAccessToken(It.IsAny<User>(), It.IsAny<List<string>>(), It.IsAny<List<string>>()))
+                .Returns(("new-access", 900));
+            tokenService.Setup(t => t.GenerateRefreshToken()).Returns("new-refresh");
+
+            var service = new UserService(context, CreateCurrentUser(actorId), tokenService.Object);
+            var (response, refreshToken) = await service.RevokeSessionsAsync(actorId);
+
+            Assert.NotNull(response);
+            Assert.Equal("new-access", response!.AccessToken);
+            Assert.Equal(900, response.ExpiresIn);
+            Assert.True(response.KeptActiveSession);
+            Assert.Equal("new-refresh", refreshToken);
+        }
+
+        using (var verify = CreateContext(dbName, actorId))
+        {
+            var user = await verify.Users.SingleAsync(u => u.Id == actorId);
+            Assert.NotEqual(previousStamp, user.SecurityStamp);
+
+            var refreshTokens = await verify.RefreshTokens
+                .Where(t => t.UserId == actorId)
+                .ToListAsync();
+            Assert.Equal(2, refreshTokens.Count);
+            Assert.Null(refreshTokens.Single(t => t.Token == TokenHasher.Hash("new-refresh")).RevokedAt);
+            Assert.NotNull(refreshTokens.Single(t => t.Token == TokenHasher.Hash("old-refresh")).RevokedAt);
+        }
+    }
+
+    [Fact]
+    public async Task RevokeSessions_OtherUser_RevokesTheirSessionsAndKeepsActorSession()
+    {
+        var dbName = $"RevokeOther_{Guid.NewGuid()}";
+        Guid actorId;
+        Guid targetId;
+
+        using (var seed = CreateContext(dbName))
+        {
+            var adminRole = new Role("Admin", "admin", 100);
+            var targetRole = new Role("User", "user", 50);
+            var actor = new User("Admin", "Actor", "admin.sessions@example.com", "hash", null);
+            var target = new User("Target", "User", "target.sessions@example.com", "hash", null);
+            actorId = actor.Id;
+            targetId = target.Id;
+            actor.AssignRoles(new[] { adminRole.Id });
+            target.AssignRoles(new[] { targetRole.Id });
+            seed.Roles.AddRange(adminRole, targetRole);
+            seed.Users.AddRange(actor, target);
+            seed.RefreshTokens.AddRange(
+                new RefreshToken(actor.Id, TokenHasher.Hash("actor-refresh"), DateTime.UtcNow.AddDays(7), "127.0.0.1"),
+                new RefreshToken(target.Id, TokenHasher.Hash("target-refresh-1"), DateTime.UtcNow.AddDays(7), "127.0.0.1"),
+                new RefreshToken(target.Id, TokenHasher.Hash("target-refresh-2"), DateTime.UtcNow.AddDays(7), "127.0.0.1"));
+            await seed.SaveChangesAsync();
+        }
+
+        using (var context = CreateContext(dbName, actorId))
+        {
+            var tokenService = new Mock<ITokenService>();
+            tokenService
+                .Setup(t => t.GenerateAccessToken(It.IsAny<User>(), It.IsAny<List<string>>(), It.IsAny<List<string>>()))
+                .Returns(("should-not-be-used", 900));
+
+            var service = new UserService(context, CreateCurrentUser(actorId), tokenService.Object);
+            var (response, refreshToken) = await service.RevokeSessionsAsync(targetId);
+
+            Assert.NotNull(response);
+            Assert.Null(response!.AccessToken);
+            Assert.False(response.KeptActiveSession);
+            Assert.Null(refreshToken);
+            tokenService.Verify(
+                t => t.GenerateAccessToken(It.IsAny<User>(), It.IsAny<List<string>>(), It.IsAny<List<string>>()),
+                Times.Never);
+        }
+
+        using (var verify = CreateContext(dbName, actorId))
+        {
+            var targetTokens = await verify.RefreshTokens.Where(t => t.UserId == targetId).ToListAsync();
+            Assert.All(targetTokens, t => Assert.NotNull(t.RevokedAt));
+
+            var actorToken = await verify.RefreshTokens.SingleAsync(t => t.UserId == actorId);
+            Assert.Null(actorToken.RevokedAt);
+        }
+    }
+
+    [Fact]
+    public async Task RevokeSessions_Peer_ThrowsForbidden()
+    {
+        var dbName = $"RevokePeer_{Guid.NewGuid()}";
+        Guid actorId;
+        Guid peerId;
+
+        using (var seed = CreateContext(dbName))
+        {
+            var role = new Role("Mid", "mid", 50);
+            var actor = new User("Mid", "Actor", "mid.revoke@example.com", "hash", null);
+            var peer = new User("Peer", "Same", "peer.revoke@example.com", "hash", null);
+            actorId = actor.Id;
+            peerId = peer.Id;
+            actor.AssignRoles(new[] { role.Id });
+            peer.AssignRoles(new[] { role.Id });
+            seed.Roles.Add(role);
+            seed.Users.AddRange(actor, peer);
+            await seed.SaveChangesAsync();
+        }
+
+        using var context = CreateContext(dbName, actorId);
+        var service = new UserService(context, CreateCurrentUser(actorId), new Mock<ITokenService>().Object);
+
+        var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => service.RevokeSessionsAsync(peerId));
+        Assert.Equal(403, ex.StatusCode);
     }
 
     // ---------- CR-03: validación real de imágenes ----------

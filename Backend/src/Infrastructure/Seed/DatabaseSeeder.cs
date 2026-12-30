@@ -198,6 +198,7 @@ public class DatabaseSeeder : IDatabaseSeeder
             new() { Code = "users.update",                Module = "users",       Action = "update", Description = "Editar usuarios" },
             new() { Code = "users.delete",                Module = "users",       Action = "delete", Description = "Desactivar usuarios" },
             new() { Code = "users.manage-roles",          Module = "users",       Action = "manage", Description = "Asignar roles a usuarios" },
+            new() { Code = "users.logout-all",            Module = "users",       Action = "logout-all", Description = "Cerrar las sesiones activas de los usuarios" },
             new() { Code = "roles.view",                  Module = "roles",       Action = "view",   Description = "Ver roles y permisos" },
             new() { Code = "roles.create",                Module = "roles",       Action = "create", Description = "Crear roles" },
             new() { Code = "roles.update",                Module = "roles",       Action = "update", Description = "Editar roles y sus permisos" },

@@ -19,6 +19,7 @@ public class SecurityHeadersMiddleware
         "/api/v1/auth/login", "/api/v1/auth/refresh-token", "/api/v1/auth/me",
         "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password",
         "/api/v1/auth/logout", "/api/v1/auth/logout-all",
+        "/api/v1/admin/users",
         "/api/v1/account"
     ];
 

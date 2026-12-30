@@ -5,6 +5,12 @@ import type { User } from '../models/user';
 import type { PagedResult } from '../models/paged-result';
 import type { Role } from '../models/role';
 
+export interface RevokeSessionsResponse {
+  accessToken: string | null;
+  expiresIn: number;
+  keptActiveSession: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class UsersService {
   private http = inject(HttpClient);
@@ -38,6 +44,13 @@ export class UsersService {
 
   updateRoles(id: string, roleIds: string[]) {
     return this.http.put(`${environment.apiUrl}/admin/users/${id}/roles`, { roleIds });
+  }
+
+  revokeSessions(id: string) {
+    return this.http.post<RevokeSessionsResponse>(
+      `${environment.apiUrl}/admin/users/${id}/logout-all`,
+      {}
+    );
   }
 
   getRoles() {

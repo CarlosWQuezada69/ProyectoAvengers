@@ -11,4 +11,5 @@ public interface IUserService
     Task<UserDto?> UpdateAsync(Guid id, UpdateUserRequest request);
     Task<bool> DeleteAsync(Guid id);
     Task<bool> AssignRolesAsync(Guid id, AssignRolesRequest request);
+    Task<(RevokeSessionsResponse? response, string? refreshToken)> RevokeSessionsAsync(Guid id);
 }

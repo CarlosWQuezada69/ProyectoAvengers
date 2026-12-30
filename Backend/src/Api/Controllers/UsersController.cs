@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ProyectoAvengers.Api.Authorization;
+using ProyectoAvengers.Api.Security;
 using ProyectoAvengers.Application.Interfaces;
 using ProyectoAvengers.Shared.DTOs;
 using ProyectoAvengers.Shared.DTOs.Admin;
@@ -11,10 +12,12 @@ namespace ProyectoAvengers.Api.Controllers;
 public class UsersController : AdminBaseController
 {
     private readonly IUserService _userService;
+    private readonly IWebHostEnvironment _environment;
 
-    public UsersController(IUserService userService)
+    public UsersController(IUserService userService, IWebHostEnvironment environment)
     {
         _userService = userService;
+        _environment = environment;
     }
 
     [HttpGet("users")]
@@ -96,5 +99,18 @@ public class UsersController : AdminBaseController
                 Detail = ex.Message
             });
         }
+    }
+
+    [HttpPost("users/{id:guid}/logout-all")]
+    [RequirePermission("users.logout-all")]
+    public async Task<ActionResult<RevokeSessionsResponse>> RevokeSessions(Guid id)
+    {
+        var (response, refreshToken) = await _userService.RevokeSessionsAsync(id);
+        if (response == null) return NotFound();
+
+        if (!string.IsNullOrEmpty(refreshToken))
+            RefreshTokenCookie.Set(Response, Request, _environment, refreshToken);
+
+        return Ok(response);
     }
 }

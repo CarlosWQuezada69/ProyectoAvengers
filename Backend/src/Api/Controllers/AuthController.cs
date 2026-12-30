@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using ProyectoAvengers.Api.Security;
 using ProyectoAvengers.Application.Interfaces;
 using ProyectoAvengers.Shared.DTOs.Account;
 using ProyectoAvengers.Shared.DTOs.Auth;
@@ -11,10 +12,6 @@ namespace ProyectoAvengers.Api.Controllers;
 [Route("api/v1/auth")]
 public class AuthController : ControllerBase
 {
-    private const string RefreshCookieName = "avengers_refresh";
-    private const string RefreshCookiePath = "/api/v1/auth";
-    private static readonly TimeSpan RefreshCookieLifetime = TimeSpan.FromDays(7);
-
     private readonly IAuthService _authService;
     private readonly ICurrentUserService _currentUser;
     private readonly IWebHostEnvironment _environment;
@@ -26,43 +23,18 @@ public class AuthController : ControllerBase
         _environment = environment;
     }
 
-    private bool SecureCookie => Request.IsHttps || _environment.IsProduction();
-
     private void SetRefreshCookie(string token)
-    {
-        Response.Cookies.Append(
-            RefreshCookieName,
-            token,
-            new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = SecureCookie,
-                SameSite = SameSiteMode.Strict,
-                Path = RefreshCookiePath,
-                MaxAge = RefreshCookieLifetime,
-                IsEssential = true
-            });
-    }
+        => RefreshTokenCookie.Set(Response, Request, _environment, token);
 
     private void ClearRefreshCookie()
-    {
-        Response.Cookies.Delete(
-            RefreshCookieName,
-            new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = SecureCookie,
-                SameSite = SameSiteMode.Strict,
-                Path = RefreshCookiePath
-            });
-    }
+        => RefreshTokenCookie.Clear(Response, Request, _environment);
 
     private string? ResolveRefreshToken(RefreshTokenRequest? request)
     {
         if (!string.IsNullOrWhiteSpace(request?.RefreshToken))
             return request.RefreshToken;
 
-        return Request.Cookies.TryGetValue(RefreshCookieName, out var cookie) &&
+        return Request.Cookies.TryGetValue(RefreshTokenCookie.Name, out var cookie) &&
                !string.IsNullOrWhiteSpace(cookie)
             ? cookie
             : null;
