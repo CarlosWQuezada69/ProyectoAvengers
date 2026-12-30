@@ -3,6 +3,9 @@
     <h2>Usuarios</h2>
     <div class="header-actions">
       <input class="search-input" [(ngModel)]="search" placeholder="Buscar usuarios..." (keyup.enter)="onSearch()" />
+      <div *hasPermission="'users.logout-all'">
+        <app-btn variant="secondary" type="button" (onClick)="revokeOwnSessions()">Cerrar otras sesiones</app-btn>
+      </div>
       <div *hasPermission="'users.create'">
         <app-btn routerLink="/users/new">Nuevo usuario</app-btn>
       </div>
@@ -46,18 +49,18 @@
                   <app-icon name="edit" />
                   Editar
                 </a>
-                <div *hasPermission="'users.logout-all'">
-                  <button
-                    class="row-menu__item"
-                    type="button"
-                    role="menuitem"
-                    (click)="revokeSessions(u)"
-                  >
-                    <app-icon name="logout" />
-                    {{ u.id === currentUserId()?.id ? 'Cerrar otras sesiones' : 'Cerrar todas las sesiones' }}
-                  </button>
-                </div>
                 @if (u.id !== currentUserId()?.id) {
+                  <div *hasPermission="'users.logout-all'">
+                    <button
+                      class="row-menu__item"
+                      type="button"
+                      role="menuitem"
+                      (click)="revokeSessions(u)"
+                    >
+                      <app-icon name="logout" />
+                      Cerrar todas las sesiones
+                    </button>
+                  </div>
                   <div *hasPermission="'users.delete'">
                     <button
                       class="row-menu__item danger"

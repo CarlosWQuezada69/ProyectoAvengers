@@ -66,22 +66,31 @@ export class UserListComponent implements OnInit {
     this.loadUsers();
   }
 
-  protected async revokeSessions(user: User): Promise<void> {
-    const isSelf = user.id === this.currentUserId()?.id;
+  protected async revokeOwnSessions(): Promise<void> {
+    const me = this.currentUserId();
+    if (!me) return;
     const confirmed = await this.confirmDialog.confirm(
-      isSelf
-        ? '¿Cerrar todas tus demás sesiones activas? Tu sesión actual se mantendrá abierta.'
-        : `¿Cerrar todas las sesiones activas de ${user.firstName} ${user.lastName}?`
+      '¿Cerrar todas tus demás sesiones activas? Tu sesión actual se mantendrá abierta.'
+    );
+    if (!confirmed) return;
+
+    this.usersService.revokeSessions(me.id).subscribe({
+      next: res => {
+        if (res?.accessToken) this.authService.setTokens(res.accessToken);
+        this.toast.success('Se cerraron tus demás sesiones');
+      },
+      error: () => this.toast.error('No se pudieron cerrar las sesiones'),
+    });
+  }
+
+  protected async revokeSessions(user: User): Promise<void> {
+    const confirmed = await this.confirmDialog.confirm(
+      `¿Cerrar todas las sesiones activas de ${user.firstName} ${user.lastName}?`
     );
     if (!confirmed) return;
 
     this.usersService.revokeSessions(user.id).subscribe({
-      next: res => {
-        if (res?.accessToken) this.authService.setTokens(res.accessToken);
-        this.toast.success(isSelf
-          ? 'Se cerraron tus demás sesiones'
-          : 'Se cerraron todas las sesiones del usuario');
-      },
+      next: () => this.toast.success('Se cerraron todas las sesiones del usuario'),
       error: () => this.toast.error('No se pudieron cerrar las sesiones'),
     });
   }
