@@ -3,29 +3,55 @@
     <h2>Mi perfil</h2>
   </header>
 
-  <div class="profile-card profile-card--info" reveal variant="fade">
-    <div class="profile-info">
-      <div class="profile-email">
-        <span class="info-label">Correo electrónico</span>
-        <div class="info-line">
-          <span class="info-value">{{ email }}</span>
-          <app-badge [variant]="emailConfirmed ? 'success' : 'warning'">
-            {{ emailConfirmed ? 'Verificado' : 'No verificado' }}
-          </app-badge>
-        </div>
-      </div>
-      @if (roles.length) {
-        <div class="profile-roles">
-          <span class="info-label">Roles</span>
+  <section class="profile-hero" reveal variant="fade">
+    <div class="profile-hero__avatar">
+      @if (photoUrl; as url) {
+        <img [src]="url" alt="Foto de perfil" />
+      } @else {
+        <span>{{ initials }}</span>
+      }
+    </div>
+
+    <div class="profile-hero__body">
+      <div class="profile-hero__heading">
+        <h3 class="profile-hero__name">{{ fullName || email }}</h3>
+        @if (roles.length) {
           <div class="roles-badges">
             @for (role of roles; track role) {
               <app-badge variant="neutral">{{ role }}</app-badge>
             }
           </div>
-        </div>
+        }
+      </div>
+      <div class="profile-hero__email">
+        <span class="info-value">{{ email }}</span>
+        <app-badge [variant]="emailConfirmed ? 'success' : 'warning'">
+          {{ emailConfirmed ? 'Verificado' : 'No verificado' }}
+        </app-badge>
+      </div>
+    </div>
+
+    <div class="profile-hero__actions">
+      <input
+        #photoInput
+        type="file"
+        class="photo-input"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="onPhotoSelected($event)"
+      />
+      <app-btn variant="primary" size="sm" [disabled]="uploadingPhoto" (onClick)="photoInput.click()">
+        {{ profileImageUrl ? 'Cambiar foto' : 'Subir foto' }}
+      </app-btn>
+      @if (profileImageUrl) {
+        <app-btn variant="secondary" size="sm" [disabled]="uploadingPhoto" (onClick)="openPhotoEditor()">
+          Editar foto
+        </app-btn>
+        <app-btn variant="danger" size="sm" [disabled]="uploadingPhoto" (onClick)="removePhoto()">
+          Quitar
+        </app-btn>
       }
     </div>
-  </div>
+  </section>
 
   <div class="profile-grid">
     <div class="profile-stack">
@@ -41,46 +67,6 @@
             <app-btn type="submit" [loading]="saving" [disabled]="form.invalid">Guardar cambios</app-btn>
           </div>
         </form>
-      </section>
-
-      <section class="profile-card profile-photo-card" reveal [revealDelay]="90">
-        <div class="profile-photo">
-          <div class="profile-photo__avatar">
-            @if (photoUrl; as url) {
-              <img [src]="url" alt="Foto de perfil" />
-            } @else {
-              <span>{{ initials }}</span>
-            }
-          </div>
-          <div class="profile-photo__info">
-            <h3 class="section-title">Foto de perfil</h3>
-            <p class="hint">
-              Se muestra en tu menú y en la barra superior del panel. Sube una imagen y podrás
-              ajustar la proporción, el zoom y el encuadre antes de guardarla.
-            </p>
-            <p class="hint hint--subtle">JPG, PNG o WebP · máx. 5 MB</p>
-          </div>
-        </div>
-        <div class="profile-photo__actions">
-          <input
-            #photoInput
-            type="file"
-            class="photo-input"
-            accept="image/jpeg,image/png,image/webp"
-            (change)="onPhotoSelected($event)"
-          />
-          <app-btn variant="primary" [disabled]="uploadingPhoto" (onClick)="photoInput.click()">
-            {{ profileImageUrl ? 'Cambiar foto' : 'Subir foto' }}
-          </app-btn>
-          @if (profileImageUrl) {
-            <app-btn variant="secondary" [disabled]="uploadingPhoto" (onClick)="openPhotoEditor()">
-              Editar foto
-            </app-btn>
-            <app-btn variant="danger" [disabled]="uploadingPhoto" (onClick)="removePhoto()">
-              Quitar
-            </app-btn>
-          }
-        </div>
       </section>
     </div>
 
@@ -100,7 +86,7 @@
         </form>
       </section>
 
-      <section class="profile-card" reveal [revealDelay]="150">
+      <section class="profile-card" reveal [revealDelay]="120">
         <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="profile-form">
           <h3 class="section-title">Cambiar contraseña</h3>
           <app-input formControlName="currentPassword" label="Contraseña actual" type="password" [required]="true" placeholder="Tu contraseña actual" />

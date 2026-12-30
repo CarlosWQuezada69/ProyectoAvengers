@@ -43,22 +43,6 @@
       </a>
     }
   </nav>
-
-  <div class="sidebar-footer">
-    <div class="sidebar-user">
-      <div class="sidebar-avatar">
-        @if (avatarUrl(); as url) {
-          <img [src]="url" [alt]="'Foto de perfil de ' + (user()?.firstName ?? '')" (error)="onAvatarError(url)" />
-        } @else {
-          {{ user()?.firstName?.[0] }}{{ user()?.lastName?.[0] }}
-        }
-      </div>
-      <div class="sidebar-user-info">
-        <span class="sidebar-user-name">{{ user()?.firstName }} {{ user()?.lastName }}</span>
-        <span class="sidebar-user-role">{{ user()?.roles?.[0] }}</span>
-      </div>
-    </div>
-  </div>
 </aside>
 
 <div
@@ -104,6 +88,10 @@
             } @else {
               {{ user()?.firstName?.[0] }}{{ user()?.lastName?.[0] }}
             }
+          </div>
+          <div class="avatar-meta">
+            <span class="avatar-name">{{ user()?.firstName }} {{ user()?.lastName }}</span>
+            <span class="avatar-role">{{ user()?.roles?.[0] }}</span>
           </div>
           <svg class="avatar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <polyline points="6 9 12 15 18 9"/>

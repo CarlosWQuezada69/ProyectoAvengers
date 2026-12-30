@@ -131,27 +131,6 @@
   gap: 12px;
 }
 
-.link-btn {
-  flex: 0 0 auto;
-  padding: 4px 2px;
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: color var(--transition-fast);
-}
-
-.link-btn:hover:not(:disabled) {
-  color: var(--danger);
-}
-
-.link-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 .custom-links app-btn {
   align-self: flex-start;
 }

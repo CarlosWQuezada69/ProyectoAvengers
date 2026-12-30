@@ -92,44 +92,8 @@
   gap: 10px;
 }
 
-.error-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 24px;
-  border-radius: var(--radius-md);
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  text-decoration: none;
-
-  svg { width: 16px; height: 16px; }
-}
-
-.error-btn--primary {
-  background: var(--accent-gradient);
-  border: none;
-  color: #0A0A0A;
-
-  &:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 20px rgba(var(--accent-rgb), 0.3);
-  }
-}
-
-.error-btn--secondary {
-  background: none;
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-
-  &:hover {
-    color: var(--text-primary);
-    border-color: var(--text-muted);
-    background: var(--bg-hover);
-  }
+.error-actions .btn {
+  width: 100%;
 }
 
 @keyframes cardIn {

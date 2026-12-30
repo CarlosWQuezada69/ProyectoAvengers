@@ -73,12 +73,12 @@
       </div>
 
       <button
-        class="login-submit"
+        class="btn btn-primary btn-block"
         type="submit"
         [disabled]="loading"
       >
         @if (loading) {
-          <span class="login-submit-spinner"></span>
+          <span class="spinner"></span>
         }
         <span>{{ loading ? 'Ingresando…' : 'Iniciar sesión' }}</span>
       </button>

@@ -93,6 +93,12 @@ export class ProfileComponent {
     return `${first}${last}`.toUpperCase();
   }
 
+  protected get fullName(): string {
+    const first = this.form.controls.firstName.value?.trim() ?? '';
+    const last = this.form.controls.lastName.value?.trim() ?? '';
+    return [first, last].filter(Boolean).join(' ');
+  }
+
   private passwordsMatch(group: AbstractControl): { mismatch: boolean } | null {
     const newPassword = group.get('newPassword')?.value;
     const confirm = group.get('confirmPassword')?.value;

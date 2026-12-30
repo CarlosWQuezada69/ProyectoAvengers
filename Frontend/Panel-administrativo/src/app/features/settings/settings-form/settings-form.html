@@ -275,7 +275,7 @@
                     </label>
                     <button
                       type="button"
-                      class="link-btn"
+                      class="btn btn-danger btn-sm"
                       [disabled]="emails.length === 1"
                       (click)="removeEmail(i)"
                       aria-label="Quitar este correo"
@@ -286,7 +286,7 @@
                 </div>
               }
 
-              <app-btn variant="secondary" size="sm" type="button" (click)="addEmail()">
+              <app-btn variant="soft" size="sm" type="button" (click)="addEmail()">
                 + Agregar correo
               </app-btn>
             </div>
@@ -313,7 +313,7 @@
                     </label>
                     <button
                       type="button"
-                      class="link-btn"
+                      class="btn btn-danger btn-sm"
                       [disabled]="phones.length === 1"
                       (click)="removePhone(i)"
                       aria-label="Quitar este teléfono"
@@ -324,7 +324,7 @@
                 </div>
               }
 
-              <app-btn variant="secondary" size="sm" type="button" (click)="addPhone()">
+              <app-btn variant="soft" size="sm" type="button" (click)="addPhone()">
                 + Agregar teléfono
               </app-btn>
             </div>
@@ -434,7 +434,7 @@
                 </label>
                 <button
                   type="button"
-                  class="link-btn"
+                  class="btn btn-danger btn-sm"
                   (click)="removeCustomLink(i)"
                   [attr.aria-label]="'Quitar ' + (link.controls.name.value || 'red social')"
                 >
@@ -444,7 +444,7 @@
             </div>
           }
 
-          <app-btn variant="secondary" size="sm" type="button" (click)="addCustomLink()">
+          <app-btn variant="soft" size="sm" type="button" (click)="addCustomLink()">
             + Agregar otra red
           </app-btn>
         </div>
