@@ -220,7 +220,9 @@
 .main-wrapper {
   margin-left: var(--sidebar-width);
   min-height: 100dvh;
-  background: var(--bg-primary);
+  background:
+    radial-gradient(1000px 520px at 78% -12%, rgba(var(--accent-rgb), 0.05), transparent 62%),
+    var(--bg-primary);
   transition: margin-left var(--transition-base);
   display: flex;
   flex-direction: column;
@@ -237,9 +239,9 @@
   justify-content: space-between;
   padding: 0 24px;
   height: var(--topbar-height);
-  background: rgba(20, 20, 20, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(10, 10, 12, 0.78);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
   border-bottom: 1px solid var(--border);
 }
 
@@ -370,7 +372,7 @@
   height: 34px;
   border-radius: 50%;
   background: var(--accent-gradient);
-  color: #0A0A0A;
+  color: #1a1a1a;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -400,9 +402,9 @@
   top: calc(100% + 8px);
   right: 0;
   min-width: 240px;
-  background: rgba(20, 20, 20, 0.95);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(15, 15, 19, 0.96);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
   padding: 6px;
@@ -425,7 +427,7 @@
   height: 36px;
   border-radius: 50%;
   background: var(--accent-gradient);
-  color: #0A0A0A;
+  color: #1a1a1a;
   display: flex;
   align-items: center;
   justify-content: center;

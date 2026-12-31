@@ -16,3 +16,22 @@
 .table td app-badge {
   vertical-align: middle;
 }
+
+/* Toolbar de usuarios: en pantallas medianas el buscador ocupa su fila
+   y las acciones quedan balanceadas a izquierda y derecha. */
+@media (max-width: 1024px) {
+  .users-page .section-header {
+    align-items: flex-start;
+  }
+
+  .users-page .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .users-page .header-actions .search-input {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+}

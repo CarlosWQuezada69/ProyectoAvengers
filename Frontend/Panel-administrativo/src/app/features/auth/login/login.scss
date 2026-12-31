@@ -89,10 +89,10 @@
   position: relative;
   width: 100%;
   max-width: 420px;
-  background: rgba(20, 20, 20, 0.8);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(42, 42, 42, 0.6);
+  background: rgba(15, 15, 19, 0.84);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-xl);
   padding: 48px 40px 40px;
   animation: cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -182,7 +182,7 @@
 .login-error {
   padding: 12px 16px;
   background: var(--danger-bg);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border: 1px solid rgba(248, 113, 113, 0.35);
   border-radius: var(--radius-md);
   color: var(--danger);
   font-size: 13px;
@@ -242,7 +242,7 @@
 
   &.ng-invalid.ng-touched {
     border-color: var(--danger);
-    &:focus { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1); }
+    &:focus { box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.12); }
   }
 }
 

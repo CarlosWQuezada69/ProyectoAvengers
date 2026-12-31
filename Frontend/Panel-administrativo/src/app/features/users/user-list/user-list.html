@@ -4,10 +4,16 @@
     <div class="header-actions">
       <input class="search-input" [(ngModel)]="search" placeholder="Buscar usuarios..." (keyup.enter)="onSearch()" />
       <div *hasPermission="'users.logout-all'">
-        <app-btn variant="secondary" type="button" (onClick)="revokeOwnSessions()">Cerrar otras sesiones</app-btn>
+        <app-btn variant="ghost" type="button" (onClick)="revokeOwnSessions()">
+          <app-icon name="logout" />
+          Cerrar otras sesiones
+        </app-btn>
       </div>
       <div *hasPermission="'users.create'">
-        <app-btn routerLink="/users/new">Nuevo usuario</app-btn>
+        <app-btn routerLink="/users/new">
+          <app-icon name="plus" />
+          Nuevo usuario
+        </app-btn>
       </div>
     </div>
   </header>
