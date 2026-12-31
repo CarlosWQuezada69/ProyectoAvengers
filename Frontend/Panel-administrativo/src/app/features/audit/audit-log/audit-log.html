@@ -25,7 +25,7 @@
             <td><app-badge [variant]="actionVariant(log.action)">{{ log.action }}</app-badge></td>
             <td>{{ log.entityName }}</td>
             <td>
-              <app-icon [name]="expandedId === log.id ? 'arrow-up' : 'arrow-down'" />
+              <app-icon [name]="expandedId === log.id ? 'chevron-up' : 'chevron-down'" />
             </td>
           </tr>
           @if (expandedId === log.id && log.changes) {

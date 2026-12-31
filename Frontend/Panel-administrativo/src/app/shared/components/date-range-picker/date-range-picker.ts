@@ -1,8 +1,9 @@
 import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { IconComponent } from '../icon/icon';
 
 @Component({
   selector: 'app-date-range-picker',
-  imports: [],
+  imports: [IconComponent],
   templateUrl: './date-range-picker.html',
   styleUrl: './date-range-picker.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

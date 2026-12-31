@@ -152,7 +152,7 @@
                   (click)="addToCart()"
                 >
                   <app-icon [name]="added() ? 'check' : 'cart'" size="17"></app-icon>
-                  {{ added() ? 'Agregado ✓' : inStock() ? 'Agregar a cotización' : 'Agotado por ahora' }}
+                  {{ added() ? 'Agregado' : inStock() ? 'Agregar a cotización' : 'Agotado por ahora' }}
                 </button>
 
                 @if (whatsappHref(); as wa) {
@@ -187,7 +187,7 @@
                 <ul>
                   @for (restriction of product.restrictions; track restriction.id) {
                     <li>
-                      <app-icon name="shield-check" size="15"></app-icon>
+                      <app-icon name="info" size="15"></app-icon>
                       {{ restrictionLabel(restriction.restrictionType) }}
                     </li>
                   }

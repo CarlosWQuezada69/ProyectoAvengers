@@ -9,7 +9,7 @@
         (click)="bar.addToCart()"
       >
         <app-icon [name]="state.added() ? 'check' : 'cart'" size="17"></app-icon>
-        {{ state.added() ? 'Agregado ✓' : state.inStock() ? 'Agregar a cotización' : 'Agotado por ahora' }}
+        {{ state.added() ? 'Agregado' : state.inStock() ? 'Agregar a cotización' : 'Agotado por ahora' }}
       </button>
 
       @if (state.whatsappHref(); as wa) {

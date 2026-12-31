@@ -116,7 +116,7 @@ export class ProductDetailPageComponent {
     };
     const icons: Record<TrustBadgeKey, IconName> = {
       shipping: 'truck',
-      limited: 'shield-check',
+      limited: 'star',
       materials: 'gem'
     };
 

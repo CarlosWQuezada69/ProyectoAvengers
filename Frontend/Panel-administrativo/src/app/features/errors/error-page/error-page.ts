@@ -14,7 +14,7 @@ const ERROR_MAP: Record<string, ErrorConfig> = {
     code: '404',
     title: 'Página no encontrada',
     message: 'La página que buscas no existe o ha sido movida.',
-    icon: 'M12 9v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+    icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.24 5.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z',
   },
   '403': {
     code: '403',
@@ -26,7 +26,7 @@ const ERROR_MAP: Record<string, ErrorConfig> = {
     code: '500',
     title: 'Error del servidor',
     message: 'Ocurrió un error inesperado. Intenta de nuevo más tarde.',
-    icon: 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+    icon: 'M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4m0 4h.01',
   },
 };
 

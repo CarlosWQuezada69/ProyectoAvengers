@@ -1,8 +1,9 @@
 import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { IconComponent } from '../icon/icon';
 
 @Component({
   selector: 'app-uploader',
-  imports: [],
+  imports: [IconComponent],
   templateUrl: './uploader.html',
   styleUrl: './uploader.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

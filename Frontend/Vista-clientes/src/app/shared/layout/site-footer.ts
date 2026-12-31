@@ -43,7 +43,7 @@ export class SiteFooterComponent {
     parseSocialLinks(this.catalog.settings()?.social_links ?? null)
   );
 
-  private static readonly SOCIAL_ICONS = new Set(['facebook', 'instagram', 'youtube', 'whatsapp']);
+  private static readonly SOCIAL_ICONS = new Set(['facebook', 'instagram', 'youtube', 'whatsapp', 'tiktok', 'x']);
 
   protected iconFor(name: string): IconName {
     const key = name.toLowerCase();

@@ -38,7 +38,10 @@
 }
 
 .date-separator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
   color: var(--text-secondary);
-  padding-bottom: 8px;
   font-size: 16px;
 }

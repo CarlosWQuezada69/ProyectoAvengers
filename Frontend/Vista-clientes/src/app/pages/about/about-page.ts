@@ -42,7 +42,7 @@ const GALLERY_SECTIONS = [
   { key: 'location', label: 'Ubicación' }
 ] as const;
 
-const SOCIAL_ICONS = new Set(['facebook', 'instagram', 'youtube', 'whatsapp']);
+const SOCIAL_ICONS = new Set(['facebook', 'instagram', 'youtube', 'whatsapp', 'tiktok', 'x']);
 
 const FALLBACK_HISTORY = `nació en Santo Domingo de la unión entre la pasión por el cómic y la joyería de autor. Desde nuestros primeros talleres, cada pieza ha sido concebida como una edición limitada inspirada en los héroes más poderosos de la Tierra.
 

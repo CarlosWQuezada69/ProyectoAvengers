@@ -5,6 +5,7 @@ import { CatalogService } from '../../core/services/catalog.service';
 import { ConsentService } from '../../core/services/consent.service';
 import { SeoService } from '../../core/services/seo.service';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
+import { IconComponent } from '../../shared/icon/icon';
 
 type LegalKind = 'aviso-legal' | 'privacidad' | 'cookies';
 
@@ -16,7 +17,7 @@ interface LegalSection {
 @Component({
   selector: 'app-legal-page',
   standalone: true,
-  imports: [RouterLink, RevealDirective],
+  imports: [RouterLink, RevealDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="legal">
@@ -53,7 +54,10 @@ interface LegalSection {
               el correo de contacto publicado en la tienda
             }.
           </p>
-          <a class="legal__back" routerLink="/">← Volver al inicio</a>
+          <a class="legal__back" routerLink="/">
+            <app-icon name="arrow-left" size="15"></app-icon>
+            Volver al inicio
+          </a>
         </div>
       </div>
     </article>
@@ -130,7 +134,9 @@ interface LegalSection {
       text-decoration: underline;
     }
     .legal__back {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       margin-top: 12px;
       font-size: 13px;
     }

@@ -63,7 +63,7 @@ export class ProductCardComponent {
 
   readonly ctaLabel = computed(() => {
     if (this.outOfStock()) return 'Agotado';
-    if (this.added()) return 'Agregado ✓';
+    if (this.added()) return 'Agregado';
     return 'Agregar a cotización';
   });
 

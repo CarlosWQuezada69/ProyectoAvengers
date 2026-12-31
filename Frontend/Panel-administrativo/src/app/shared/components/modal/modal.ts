@@ -8,12 +8,13 @@ import {
   input,
   output,
 } from '@angular/core';
+import { IconComponent } from '../icon/icon';
 
 let nextModalId = 0;
 
 @Component({
   selector: 'app-modal',
-  imports: [],
+  imports: [IconComponent],
   templateUrl: './modal.html',
   styleUrl: './modal.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
