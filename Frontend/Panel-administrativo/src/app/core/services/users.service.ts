@@ -11,6 +11,16 @@ export interface RevokeSessionsResponse {
   keptActiveSession: boolean;
 }
 
+export interface UserSession {
+  id: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class UsersService {
   private http = inject(HttpClient);
@@ -51,6 +61,14 @@ export class UsersService {
       `${environment.apiUrl}/admin/users/${id}/logout-all`,
       {}
     );
+  }
+
+  getSessions(id: string) {
+    return this.http.get<UserSession[]>(`${environment.apiUrl}/admin/users/${id}/sessions`);
+  }
+
+  revokeSession(id: string, sessionId: string) {
+    return this.http.delete(`${environment.apiUrl}/admin/users/${id}/sessions/${sessionId}`);
   }
 
   getRoles() {

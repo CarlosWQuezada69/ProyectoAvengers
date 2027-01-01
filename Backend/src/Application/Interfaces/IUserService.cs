@@ -12,4 +12,6 @@ public interface IUserService
     Task<bool> DeleteAsync(Guid id);
     Task<bool> AssignRolesAsync(Guid id, AssignRolesRequest request);
     Task<(RevokeSessionsResponse? response, string? refreshToken)> RevokeSessionsAsync(Guid id);
+    Task<List<UserSessionDto>?> GetActiveSessionsAsync(Guid id, string? currentRefreshToken);
+    Task<bool> RevokeSessionAsync(Guid id, Guid sessionId, string? currentRefreshToken);
 }

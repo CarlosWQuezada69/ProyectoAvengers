@@ -1,92 +1,189 @@
-<div class="users-page page-stack">
-  <header class="section-header" reveal variant="fade">
-    <h2>Usuarios</h2>
-    <div class="header-actions">
-      <input class="search-input" [(ngModel)]="search" placeholder="Buscar usuarios..." (keyup.enter)="onSearch()" />
+<div class="users-page bento-page">
+  <section class="bento-card bento-toolbar bento-span-12" reveal variant="fade">
+    <div class="bento-toolbar__leading">
+      <span class="form-section__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </span>
+      <div class="bento-toolbar__text">
+        <h3 class="bento-toolbar__title">Usuarios</h3>
+        <p class="bento-toolbar__desc">Administra accesos, roles y sesiones activas del equipo.</p>
+      </div>
+    </div>
+
+    <div class="bento-toolbar__tools">
+      <input
+        class="search-input"
+        [(ngModel)]="search"
+        placeholder="Buscar usuarios..."
+        (keyup.enter)="onSearch()"
+      />
       <div *hasPermission="'users.logout-all'">
-        <app-btn variant="ghost" type="button" (onClick)="revokeOwnSessions()">
+        <app-btn variant="ghost" size="sm" type="button" (onClick)="revokeOwnSessions()">
           <app-icon name="logout" />
           Cerrar otras sesiones
         </app-btn>
       </div>
       <div *hasPermission="'users.create'">
-        <app-btn routerLink="/users/new">
+        <app-btn routerLink="/users/new" size="sm">
           <app-icon name="plus" />
           Nuevo usuario
         </app-btn>
       </div>
     </div>
-  </header>
 
-  <div class="table-card" reveal variant="fade">
+    <div class="bento-toolbar__meta">
+      <span class="bento-stat">
+        <strong>{{ totalCount() }}</strong>
+        usuarios registrados
+      </span>
+    </div>
+  </section>
+
+  <div class="table-card bento-card bento-card--table bento-span-12" reveal variant="fade">
+    <div class="bento-table-head">
+      <span>Equipo</span>
+      <span><strong>{{ totalCount() }}</strong> usuarios</span>
+    </div>
     @if (loading()) {
       <div class="table-loading" role="status" aria-label="Cargando usuarios">
         <div class="spinner"></div>
       </div>
     }
     <div class="table-scroll">
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Nombre</th><th>Correo</th><th>Roles</th><th>Estado</th><th>Última conexión</th><th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (u of users(); track u.id) {
-          <tr [class.is-me]="u.id === currentUserId()?.id">
-            <td>{{ u.firstName }} {{ u.lastName }}
-              @if (u.id === currentUserId()?.id) {
-                <app-badge variant="success">Tú</app-badge>
-              }
-            </td>
-            <td>{{ u.email }}</td>
-            <td>
-              <div class="roles-list">
-                @for (role of u.roles; track role) {
-                  <app-badge variant="info">{{ role }}</app-badge>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Roles</th>
+            <th>Estado</th>
+            <th>Última conexión</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of users(); track u.id) {
+            <tr [class.is-me]="u.id === currentUserId()?.id">
+              <td>
+                {{ u.firstName }} {{ u.lastName }}
+                @if (u.id === currentUserId()?.id) {
+                  <app-badge variant="success">Tú</app-badge>
                 }
-              </div>
-            </td>
-            <td><app-badge [variant]="u.isActive ? 'success' : 'danger'">{{ u.isActive ? 'Activo' : 'Inactivo' }}</app-badge></td>
-            <td>{{ u.lastLoginAt ? (u.lastLoginAt | date:'short') : '—' }}</td>
-            <td>
-              <app-row-menu [label]="'Acciones para ' + u.firstName + ' ' + u.lastName">
-                <a [routerLink]="['/users', u.id]" class="row-menu__item" role="menuitem">
-                  <app-icon name="edit" />
-                  Editar
-                </a>
-                @if (u.id !== currentUserId()?.id) {
+              </td>
+              <td>{{ u.email }}</td>
+              <td>
+                <div class="roles-list">
+                  @for (role of u.roles; track role) {
+                    <app-badge variant="info">{{ role }}</app-badge>
+                  }
+                </div>
+              </td>
+              <td>
+                <app-badge [variant]="u.isActive ? 'success' : 'danger'">
+                  {{ u.isActive ? 'Activo' : 'Inactivo' }}
+                </app-badge>
+              </td>
+              <td>{{ u.lastLoginAt ? (u.lastLoginAt | date:'short') : '—' }}</td>
+              <td>
+                <app-row-menu [label]="'Acciones para ' + u.firstName + ' ' + u.lastName">
+                  <a [routerLink]="['/users', u.id]" class="row-menu__item" role="menuitem">
+                    <app-icon name="edit" />
+                    Editar
+                  </a>
                   <div *hasPermission="'users.logout-all'">
                     <button
                       class="row-menu__item"
                       type="button"
                       role="menuitem"
-                      (click)="revokeSessions(u)"
+                      (click)="openSessions(u)"
                     >
-                      <app-icon name="logout" />
-                      Cerrar todas las sesiones
+                      <app-icon name="shield" />
+                      Sesiones activas
                     </button>
                   </div>
-                  <div *hasPermission="'users.delete'">
-                    <button
-                      class="row-menu__item danger"
-                      type="button"
-                      role="menuitem"
-                      (click)="deleteUser(u.id)"
-                    >
-                      <app-icon name="trash" />
-                      Eliminar
-                    </button>
-                  </div>
-                }
-              </app-row-menu>
-            </td>
-          </tr>
-        } @empty {
-          <tr><td colspan="6" class="empty">Sin usuarios</td></tr>
-        }
-      </tbody>
-    </table>
+                  @if (u.id !== currentUserId()?.id) {
+                    <div *hasPermission="'users.logout-all'">
+                      <button
+                        class="row-menu__item"
+                        type="button"
+                        role="menuitem"
+                        (click)="revokeSessions(u)"
+                      >
+                        <app-icon name="logout" />
+                        Cerrar todas las sesiones
+                      </button>
+                    </div>
+                    <div *hasPermission="'users.delete'">
+                      <button
+                        class="row-menu__item danger"
+                        type="button"
+                        role="menuitem"
+                        (click)="deleteUser(u.id)"
+                      >
+                        <app-icon name="trash" />
+                        Eliminar
+                      </button>
+                    </div>
+                  }
+                </app-row-menu>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="empty">Sin usuarios</td></tr>
+          }
+        </tbody>
+      </table>
     </div>
   </div>
 </div>
+
+<app-modal [open]="sessionsOpen()" [title]="sessionTitle()" size="md" (close)="closeSessions()">
+  @if (sessionsLoading()) {
+    <div class="loading-state" role="status" aria-label="Cargando sesiones activas">
+      <div class="spinner"></div>
+    </div>
+  } @else if (sessions().length === 0) {
+    <div class="sessions-empty">
+      <strong>Sin sesiones activas</strong>
+      <span>Este usuario no tiene sesiones abiertas en este momento.</span>
+    </div>
+  } @else {
+    <ul class="sessions-list">
+      @for (session of sessions(); track session.id) {
+        <li class="session-row">
+          <div class="session-row__info">
+            <span class="session-row__agent">{{ describeAgent(session.userAgent) }}</span>
+            <span class="session-row__meta">
+              @if (session.isCurrent) {
+                <span class="session-row__current">Sesión actual</span>
+              }
+              <span>{{ session.ipAddress || 'IP desconocida' }}</span>
+              <span>·</span>
+              <span>Inició {{ session.createdAt | date:'short' }}</span>
+              <span>·</span>
+              <span>Última actividad {{ (session.lastUsedAt || session.createdAt) | date:'short' }}</span>
+            </span>
+          </div>
+          @if (!session.isCurrent) {
+            <div class="session-row__action">
+              <app-btn variant="danger" size="sm" type="button" (onClick)="revokeSession(session)">
+                Cerrar
+              </app-btn>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="sessions-footer">
+    <app-btn variant="ghost" size="sm" type="button" (onClick)="closeSessions()">
+      Cerrar ventana
+    </app-btn>
+  </div>
+</app-modal>

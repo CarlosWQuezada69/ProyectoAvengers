@@ -1,15 +1,45 @@
-<div class="audit-page page-stack">
-  <header class="section-header" reveal variant="fade">
-    <h2>Auditoría</h2>
-    <div class="filters">
-      <input class="filter-input" [(ngModel)]="entityName" placeholder="Entidad..." />
-      <input class="filter-input" [(ngModel)]="from" type="date" placeholder="Desde" />
-      <input class="filter-input" [(ngModel)]="to" type="date" placeholder="Hasta" />
-      <app-btn (click)="onFilter()">Filtrar</app-btn>
+<div class="audit-page bento-page">
+  <section class="bento-card bento-toolbar bento-span-12" reveal variant="fade">
+    <div class="bento-toolbar__leading">
+      <span class="form-section__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+          <rect x="8" y="2" width="8" height="4" rx="1"/>
+          <line x1="9" y1="13" x2="15" y2="13"/>
+          <line x1="9" y1="17" x2="13" y2="17"/>
+        </svg>
+      </span>
+      <div class="bento-toolbar__text">
+        <h3 class="bento-toolbar__title">Auditoría</h3>
+        <p class="bento-toolbar__desc">Consulta los cambios realizados en el panel y filtra por entidad o fecha.</p>
+      </div>
     </div>
-  </header>
 
-  <div class="table-card" reveal variant="fade">
+    <div class="bento-toolbar__tools">
+      <div class="filters">
+        <input class="filter-input" [(ngModel)]="entityName" placeholder="Entidad..." />
+        <input class="filter-input" [(ngModel)]="from" type="date" placeholder="Desde" />
+        <input class="filter-input" [(ngModel)]="to" type="date" placeholder="Hasta" />
+        <app-btn size="sm" type="button" (click)="onFilter()">
+          <app-icon name="search" />
+          Filtrar
+        </app-btn>
+      </div>
+    </div>
+
+    <div class="bento-toolbar__meta">
+      <span class="bento-stat">
+        <strong>{{ totalCount }}</strong>
+        registros encontrados
+      </span>
+    </div>
+  </section>
+
+  <div class="table-card bento-card bento-card--table bento-span-12" reveal variant="fade">
+    <div class="bento-table-head">
+      <span>Actividad</span>
+      <span>Página <strong>{{ page }}</strong> de {{ totalPages() || 1 }}</span>
+    </div>
     <div class="table-scroll">
     <table class="table">
       <thead>

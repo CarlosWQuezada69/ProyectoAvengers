@@ -4,6 +4,82 @@
   gap: 14px;
 }
 
+/* Bento grid: tarjetas de distinto ancho y alto que se reparten el espacio. */
+.settings-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.bento-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.bento-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent 72%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bento-card:hover {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.bento-card:hover::before {
+  opacity: 0.9;
+}
+
+.bento-card .form-section__body {
+  flex: 1;
+}
+
+.bento-card .form-section__head {
+  padding: 16px 18px;
+}
+
+.bento-card .form-section__body {
+  padding: 18px;
+}
+
+.bento-card--identity {
+  grid-column: span 7;
+  background:
+    radial-gradient(120% 130% at 100% 0%, rgba(var(--accent-rgb), 0.08), transparent 55%),
+    var(--bg-elevated);
+}
+
+.bento-card--legal {
+  grid-column: span 5;
+}
+
+.bento-card--contact {
+  grid-column: span 5;
+}
+
+.bento-card--social {
+  grid-column: span 7;
+}
+
+.bento-card--trust {
+  grid-column: span 12;
+  background:
+    radial-gradient(80% 120% at 0% 0%, rgba(var(--accent-rgb), 0.07), transparent 55%),
+    var(--bg-elevated);
+}
+
 .logo-row {
   display: flex;
   align-items: center;
@@ -50,14 +126,14 @@
 
 .social-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 16px;
   align-items: start;
 }
 
 .trust-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -81,8 +157,192 @@
 
 .trust-editor__fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+}
+
+.trust-icon-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.trust-icon-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.trust-icon-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.trust-icon-preview app-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.trust-icon-image {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.trust-icon-emoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.trust-icon-upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.trust-icon-upload:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.trust-icon-upload.is-loading {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.trust-icon-upload input[type='file'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.trust-icon-upload svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.trust-icon-upload .spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: trustIconSpin 0.6s linear infinite;
+  flex: 0 0 auto;
+}
+
+@keyframes trustIconSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.trust-icon-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.trust-icon-input::placeholder {
+  color: var(--text-muted);
+}
+
+.trust-icon-input:focus {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.08);
+}
+
+.trust-icon-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.trust-icon-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.trust-icon-chip:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.trust-icon-chip.is-active {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.trust-icon-chip app-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.trust-icon-chip__emoji {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.trust-icon-chip--reset {
+  border-style: dashed;
+  color: var(--text-muted);
+  font-size: 15px;
 }
 
 .social-item,
@@ -135,21 +395,71 @@
   align-self: flex-start;
 }
 
-@media (max-width: 1240px) {
-  .social-grid {
+@media (max-width: 1180px) {
+  .settings-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bento-card,
+  .bento-card--identity,
+  .bento-card--legal,
+  .bento-card--contact,
+  .bento-card--social {
+    grid-column: span 1;
+  }
+
+  .bento-card--trust {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 960px) {
+  .trust-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trust-list .trust-editor:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
+  .trust-editor__fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
+  .settings-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bento-card,
+  .bento-card--identity,
+  .bento-card--legal,
+  .bento-card--contact,
+  .bento-card--social,
+  .bento-card--trust {
+    grid-column: span 1;
+  }
+
   .social-grid,
+  .trust-list,
   .custom-link__fields,
   .trust-editor__fields {
     grid-template-columns: 1fr;
   }
+
+  .trust-list .trust-editor:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
 }
 
 @media (max-width: 520px) {
+  .bento-card .form-section__head,
+  .bento-card .form-section__body {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
   .logo-row {
     align-items: flex-start;
     gap: 12px;

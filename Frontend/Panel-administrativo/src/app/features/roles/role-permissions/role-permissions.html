@@ -1,33 +1,55 @@
-<div class="permissions-page page-stack">
-  <header class="section-header" reveal variant="fade">
-    <h2>Permisos: {{ role()?.name }}</h2>
+<div class="permissions-page form-page">
+  <header class="page-header" reveal variant="fade">
+    <div class="page-header__text">
+      <span class="page-eyebrow">Roles y permisos</span>
+      <h2>Permisos: {{ role()?.name }}</h2>
+      <p class="page-header__desc">Marca las acciones que este rol habilita en el panel.</p>
+    </div>
   </header>
 
-  @for (group of groupedPermissions(); track group.module; let i = $index) {
-      <div class="perm-section" reveal [revealDelay]="i * 60">
-        <h3>{{ group.module }}</h3>
-        <div class="perm-grid">
-          @for (perm of group.perms; track perm.id) {
-            <label class="perm-item">
-              <input
-                type="checkbox"
-                [checked]="selectedIds().includes(perm.id)"
-                (change)="toggle(perm.id)"
-              />
-              <div class="perm-info">
-                <span class="perm-code">{{ perm.code }}</span>
-                <span class="perm-desc">{{ perm.description }}</span>
-              </div>
-            </label>
-          }
+  <div class="bento-page">
+    @for (group of groupedPermissions(); track group.module; let i = $index) {
+      <section class="form-section bento-card bento-span-6" reveal [revealDelay]="i * 60">
+        <header class="form-section__head">
+          <span class="form-section__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+          </span>
+          <div class="form-section__heading">
+            <h3 class="form-section__title">{{ group.module }}</h3>
+            <p class="form-section__desc">
+              {{ group.perms.length }} {{ group.perms.length === 1 ? 'permiso disponible' : 'permisos disponibles' }}
+            </p>
+          </div>
+        </header>
+        <div class="form-section__body">
+          <div class="perm-grid">
+            @for (perm of group.perms; track perm.id) {
+              <label class="perm-item">
+                <input
+                  type="checkbox"
+                  [checked]="selectedIds().includes(perm.id)"
+                  (change)="toggle(perm.id)"
+                />
+                <div class="perm-info">
+                  <span class="perm-code">{{ perm.code }}</span>
+                  <span class="perm-desc">{{ perm.description }}</span>
+                </div>
+              </label>
+            }
+          </div>
         </div>
-      </div>
+      </section>
     }
 
-    <div class="form-actions" reveal variant="fade">
+    <div class="form-actions-bar bento-span-12" reveal variant="fade">
       @if (selectedIds().length === 0) {
         <span class="perm-required-hint">Selecciona al menos un permiso.</span>
       }
+      <span class="form-actions-bar__hint" [hidden]="selectedIds().length === 0">Los cambios se aplican a todos los usuarios con este rol.</span>
       <app-btn (click)="save()" [loading]="saving()" [disabled]="selectedIds().length === 0 || saving()">Guardar permisos</app-btn>
     </div>
+  </div>
 </div>

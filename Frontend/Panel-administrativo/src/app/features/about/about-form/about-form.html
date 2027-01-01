@@ -11,7 +11,8 @@
   </header>
 
   <form [formGroup]="form" (ngSubmit)="save()" [hidden]="loading" class="about-form">
-    <section class="form-section" reveal>
+    <div class="bento-page">
+      <section class="form-section bento-card bento-card--highlight bento-span-12" reveal>
       <header class="form-section__head">
         <span class="form-section__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -69,7 +70,7 @@
       </div>
     </section>
 
-    <section class="form-section" reveal [revealDelay]="70">
+    <section class="form-section bento-card bento-span-12" reveal [revealDelay]="70">
       <header class="form-section__head">
         <span class="form-section__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -162,7 +163,7 @@
       </div>
     </section>
 
-    <section class="form-section gallery-section" reveal [revealDelay]="140">
+    <section class="form-section gallery-section bento-card bento-span-12" reveal [revealDelay]="140">
       <header class="form-section__head">
         <span class="form-section__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -370,7 +371,7 @@
       </div>
     </section>
 
-    <section class="form-section" reveal>
+    <section class="form-section bento-card bento-span-12" reveal>
       <header class="form-section__head">
         <span class="form-section__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -417,6 +418,7 @@
         </p>
       </div>
     </section>
+    </div>
 
     <footer class="form-actions-bar" reveal variant="fade">
       <span class="form-actions-bar__hint">Las imágenes y su encuadre se guardan al momento; los textos se guardan con este botón.</span>

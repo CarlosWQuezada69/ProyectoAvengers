@@ -200,7 +200,13 @@
                 @for (badge of trustBadges(); track badge.key) {
                   <div class="detail__trust-item">
                     <span class="detail__trust-icon">
-                      <app-icon [name]="badge.icon" size="18"></app-icon>
+                      @if (badge.iconUrl) {
+                        <img class="detail__trust-image" [src]="badge.iconUrl" alt="" aria-hidden="true" />
+                      } @else if (badge.iconName) {
+                        <app-icon [name]="badge.iconName" size="18"></app-icon>
+                      } @else {
+                        <span class="detail__trust-emoji" aria-hidden="true">{{ badge.iconEmoji }}</span>
+                      }
                     </span>
                     <span class="detail__trust-copy">
                       <strong>{{ badge.title }}</strong>

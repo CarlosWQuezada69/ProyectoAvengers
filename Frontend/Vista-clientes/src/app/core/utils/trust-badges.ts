@@ -3,27 +3,31 @@ export type TrustBadgeKey = 'shipping' | 'limited' | 'materials';
 export interface TrustBadgeConfig {
   key: TrustBadgeKey;
   enabled: boolean;
+  icon: string;
   title: string;
   subtitle: string;
 }
 
-/** Textos por defecto de los sellos de confianza de la ficha de producto. */
+/** Textos e iconos por defecto de los sellos de confianza de la ficha de producto. */
 export const DEFAULT_TRUST_BADGES: ReadonlyArray<TrustBadgeConfig> = [
   {
     key: 'shipping',
     enabled: true,
+    icon: 'truck',
     title: 'Envío asegurado',
     subtitle: 'Cuidado en cada detalle'
   },
   {
     key: 'limited',
     enabled: true,
+    icon: 'star',
     title: 'Edición limitada',
     subtitle: 'Pieza numerada'
   },
   {
     key: 'materials',
     enabled: true,
+    icon: 'gem',
     title: 'Materiales nobles',
     subtitle: 'Acabados premium'
   }
@@ -48,6 +52,7 @@ export function parseTrustBadges(raw: string | null | undefined): TrustBadgeConf
           if (typeof key !== 'string') continue;
           stored.set(key, {
             enabled: typeof record['enabled'] === 'boolean' ? record['enabled'] : undefined,
+            icon: typeof record['icon'] === 'string' ? record['icon'].trim() : undefined,
             title: typeof record['title'] === 'string' ? record['title'].trim() : undefined,
             subtitle: typeof record['subtitle'] === 'string' ? record['subtitle'].trim() : undefined
           });
@@ -63,6 +68,7 @@ export function parseTrustBadges(raw: string | null | undefined): TrustBadgeConf
     return {
       key: fallback.key,
       enabled: saved?.enabled ?? fallback.enabled,
+      icon: saved?.icon?.trim() || fallback.icon,
       title: saved?.title?.trim() || fallback.title,
       subtitle: saved?.subtitle !== undefined ? saved.subtitle : fallback.subtitle
     };

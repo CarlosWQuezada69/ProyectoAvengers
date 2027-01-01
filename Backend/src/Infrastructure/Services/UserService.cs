@@ -383,4 +383,85 @@ public class UserService : IUserService
         await _context.SaveChangesAsync();
         return (response, refreshToken);
     }
+
+    public async Task<List<UserSessionDto>?> GetActiveSessionsAsync(Guid id, string? currentRefreshToken)
+    {
+        var currentUserId = _currentUser.GetUserId();
+        var currentLevel = await GetCurrentUserLevelAsync();
+
+        var user = await _context.Users
+            .AsNoTracking()
+            .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
+            .FirstOrDefaultAsync(u => u.Id == id && u.DeletedAt == null);
+
+        if (user == null) return null;
+
+        var isSelf = currentUserId.HasValue && currentUserId.Value == user.Id;
+        if (!CanManageUser(currentLevel, GetHighestRoleLevel(user), isSelf))
+            throw new BusinessRuleException(
+                "No puedes gestionar las sesiones de un usuario de nivel igual o superior al tuyo.", 403);
+
+        var currentHash = string.IsNullOrEmpty(currentRefreshToken)
+            ? null
+            : TokenHasher.Hash(currentRefreshToken);
+        var now = DateTime.UtcNow;
+
+        return await _context.RefreshTokens
+            .AsNoTracking()
+            .Where(rt => rt.UserId == user.Id && rt.RevokedAt == null && rt.ExpiresAt > now)
+            .OrderByDescending(rt => rt.LastUsedAt ?? rt.CreatedAt)
+            .Select(rt => new UserSessionDto
+            {
+                Id = rt.Id,
+                IpAddress = rt.CreatedByIp,
+                UserAgent = rt.UserAgent,
+                CreatedAt = rt.CreatedAt,
+                LastUsedAt = rt.LastUsedAt,
+                ExpiresAt = rt.ExpiresAt,
+                IsCurrent = currentHash != null && rt.Token == currentHash
+            })
+            .ToListAsync();
+    }
+
+    public async Task<bool> RevokeSessionAsync(Guid id, Guid sessionId, string? currentRefreshToken)
+    {
+        var currentUserId = _currentUser.GetUserId();
+        var currentLevel = await GetCurrentUserLevelAsync();
+
+        var user = await _context.Users
+            .AsTracking()
+            .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
+            .FirstOrDefaultAsync(u => u.Id == id && u.DeletedAt == null);
+
+        if (user == null) return false;
+
+        var isSelf = currentUserId.HasValue && currentUserId.Value == user.Id;
+        if (!CanManageUser(currentLevel, GetHighestRoleLevel(user), isSelf))
+            throw new BusinessRuleException(
+                "No puedes gestionar las sesiones de un usuario de nivel igual o superior al tuyo.", 403);
+
+        var token = await _context.RefreshTokens
+            .AsTracking()
+            .FirstOrDefaultAsync(rt => rt.Id == sessionId && rt.UserId == user.Id && rt.RevokedAt == null);
+
+        if (token == null) return false;
+
+        if (!string.IsNullOrEmpty(currentRefreshToken) &&
+            token.Token == TokenHasher.Hash(currentRefreshToken))
+        {
+            throw new BusinessRuleException("No puedes cerrar tu sesión actual desde este panel.", 400);
+        }
+
+        token.Revoke("session_revoked");
+        _context.AuditLogs.Add(new AuditLog(
+            currentUserId,
+            "USER_SESSION_REVOKED",
+            "User",
+            user.Id,
+            JsonSerializer.Serialize(new { userEmail = user.Email, sessionId }),
+            _currentUser.GetIpAddress()));
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
 }

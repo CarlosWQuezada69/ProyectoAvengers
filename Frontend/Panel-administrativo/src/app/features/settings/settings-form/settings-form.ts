@@ -7,6 +7,7 @@ import { environment } from '../../../../environments/environment';
 import { ButtonComponent } from '../../../shared/components/button/button';
 import { InputComponent } from '../../../shared/components/input/input';
 import { UploaderComponent } from '../../../shared/components/uploader/uploader';
+import { IconComponent } from '../../../shared/components/icon/icon';
 import { ToastService } from '../../../shared/services/toast.service';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
@@ -58,6 +59,7 @@ const KNOWN_SOCIALS: ReadonlyArray<readonly [string, SocialKey, QuoteSocialKey]>
 interface TrustBadgeMeta {
   key: 'shipping' | 'limited' | 'materials';
   name: string;
+  defaultIcon: string;
   defaultTitle: string;
   defaultSubtitle: string;
 }
@@ -66,26 +68,53 @@ const TRUST_BADGES: ReadonlyArray<TrustBadgeMeta> = [
   {
     key: 'shipping',
     name: 'Envío asegurado',
+    defaultIcon: 'truck',
     defaultTitle: 'Envío asegurado',
     defaultSubtitle: 'Cuidado en cada detalle',
   },
   {
     key: 'limited',
     name: 'Edición limitada',
+    defaultIcon: 'star',
     defaultTitle: 'Edición limitada',
     defaultSubtitle: 'Pieza numerada',
   },
   {
     key: 'materials',
     name: 'Materiales nobles',
+    defaultIcon: 'gem',
     defaultTitle: 'Materiales nobles',
     defaultSubtitle: 'Acabados premium',
   },
 ];
 
+interface TrustIconOption {
+  value: string;
+  label: string;
+}
+
+/** Iconos SVG y emojis sugeridos para los sellos de confianza. */
+const TRUST_ICON_OPTIONS: ReadonlyArray<TrustIconOption> = [
+  { value: 'truck', label: 'Envío' },
+  { value: 'star', label: 'Estrella' },
+  { value: 'gem', label: 'Gema' },
+  { value: 'sparkles', label: 'Brillo' },
+  { value: 'shield-check', label: 'Escudo' },
+  { value: 'lock', label: 'Candado' },
+  { value: '🚚', label: 'Emoji de camión' },
+  { value: '✨', label: 'Emoji de brillos' },
+  { value: '💎', label: 'Emoji de diamante' },
+  { value: '🛡️', label: 'Emoji de escudo' },
+  { value: '⭐', label: 'Emoji de estrella' },
+  { value: '🔒', label: 'Emoji de candado' },
+  { value: '🎁', label: 'Emoji de regalo' },
+  { value: '❤️', label: 'Emoji de corazón' },
+];
+
 type TrustBadgeGroup = FormGroup<{
   key: FormControl<string>;
   enabled: FormControl<boolean>;
+  icon: FormControl<string>;
   title: FormControl<string>;
   subtitle: FormControl<string>;
 }>;
@@ -103,7 +132,7 @@ type CustomLinkGroup = FormGroup<{
 
 @Component({
   selector: 'app-settings-form',
-  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, UploaderComponent, RevealDirective],
+  imports: [ReactiveFormsModule, ButtonComponent, InputComponent, UploaderComponent, IconComponent, RevealDirective],
   templateUrl: './settings-form.html',
   styleUrl: './settings-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -122,6 +151,9 @@ export class SettingsFormComponent implements OnInit {
 
   /** Sellos de confianza de la ficha de producto (visibilidad y textos editables). */
   protected readonly trustBadgeMeta = TRUST_BADGES;
+  protected readonly trustIconOptions = TRUST_ICON_OPTIONS;
+  private readonly presetIconNames = new Set(['truck', 'star', 'gem', 'sparkles', 'shield-check', 'shield', 'lock']);
+  private readonly uploadingTrustBadgeIcons = new Set<number>();
   protected trustBadges = new FormArray<TrustBadgeGroup>(
     TRUST_BADGES.map(meta => this.createTrustBadge(meta))
   );
@@ -204,7 +236,7 @@ export class SettingsFormComponent implements OnInit {
         this.trustBadges.clear();
         for (const badge of this.parseTrustBadges(values.get('product_trust_badges') ?? '')) {
           this.trustBadges.push(
-            this.createTrustBadge(badge.meta, badge.enabled, badge.title, badge.subtitle)
+            this.createTrustBadge(badge.meta, badge.enabled, badge.title, badge.subtitle, badge.icon)
           );
         }
 
@@ -245,9 +277,10 @@ export class SettingsFormComponent implements OnInit {
       this.settingsService.update(key, String(this.form.controls[key].value ?? '').trim())
     );
 
-    const trustBadges = this.trustBadges.getRawValue().map(badge => ({
+    const trustBadges = this.trustBadges.getRawValue().map((badge, index) => ({
       key: badge.key,
       enabled: badge.enabled,
+      icon: badge.icon.trim() || this.trustBadgeMeta[index]?.defaultIcon || 'star',
       title: badge.title.trim(),
       subtitle: badge.subtitle.trim(),
     }));
@@ -348,11 +381,16 @@ export class SettingsFormComponent implements OnInit {
     meta: TrustBadgeMeta,
     enabled = true,
     title = meta.defaultTitle,
-    subtitle = meta.defaultSubtitle
+    subtitle = meta.defaultSubtitle,
+    icon = meta.defaultIcon
   ): TrustBadgeGroup {
     return new FormGroup({
       key: new FormControl<string>(meta.key, { nonNullable: true }),
       enabled: new FormControl(enabled, { nonNullable: true }),
+      icon: new FormControl(icon, {
+        nonNullable: true,
+        validators: [Validators.maxLength(500)],
+      }),
       title: new FormControl(title, {
         nonNullable: true,
         validators: [Validators.required, Validators.maxLength(80)],
@@ -364,9 +402,73 @@ export class SettingsFormComponent implements OnInit {
     });
   }
 
+  protected iconValue(raw: string, fallback: string): string {
+    return raw.trim() || fallback;
+  }
+
+  protected isPresetIcon(value: string): boolean {
+    return this.presetIconNames.has(value.trim());
+  }
+
+  protected isImageIcon(value: string): boolean {
+    return /^(https?:\/\/|\/uploads\/|data:image\/)/i.test(value.trim());
+  }
+
+  protected trustIconSrc(value: string): string {
+    return this.toAbsolute(value.trim());
+  }
+
+  protected isTrustIconUploading(index: number): boolean {
+    return this.uploadingTrustBadgeIcons.has(index);
+  }
+
+  protected setTrustIcon(badge: TrustBadgeGroup, value: string): void {
+    badge.controls.icon.setValue(value);
+    this.cdr.markForCheck();
+  }
+
+  protected onTrustIconUpload(index: number, badge: TrustBadgeGroup, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+
+    if (!file || this.uploadingTrustBadgeIcons.has(index)) return;
+
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      this.toast.show('Formato no válido. Usa PNG, JPG o WebP.', 'error');
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      this.toast.show('La imagen supera el máximo de 2 MB.', 'error');
+      return;
+    }
+
+    this.uploadingTrustBadgeIcons.add(index);
+    this.cdr.markForCheck();
+
+    this.settingsService.uploadTrustBadgeIcon(file).subscribe({
+      next: res => {
+        this.uploadingTrustBadgeIcons.delete(index);
+        if (res?.url) {
+          badge.controls.icon.setValue(res.url);
+          this.toast.show('Icono subido. Recuerda guardar los cambios.', 'success');
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.uploadingTrustBadgeIcons.delete(index);
+        this.cdr.markForCheck();
+        this.toast.show('No se pudo subir el icono', 'error');
+      },
+    });
+  }
+
   private parseTrustBadges(raw: string): Array<{
     meta: TrustBadgeMeta;
     enabled: boolean;
+    icon: string;
     title: string;
     subtitle: string;
   }> {
@@ -391,11 +493,13 @@ export class SettingsFormComponent implements OnInit {
     return TRUST_BADGES.map(meta => {
       const record = stored.get(meta.key);
       const rawEnabled = record?.['enabled'];
+      const rawIcon = record?.['icon'];
       const rawTitle = record?.['title'];
       const rawSubtitle = record?.['subtitle'];
       return {
         meta,
         enabled: typeof rawEnabled === 'boolean' ? rawEnabled : true,
+        icon: typeof rawIcon === 'string' && rawIcon.trim() ? rawIcon.trim() : meta.defaultIcon,
         title: typeof rawTitle === 'string' && rawTitle.trim() ? rawTitle.trim() : meta.defaultTitle,
         subtitle: typeof rawSubtitle === 'string' ? rawSubtitle.trim() : meta.defaultSubtitle,
       };

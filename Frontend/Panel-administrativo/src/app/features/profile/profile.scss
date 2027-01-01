@@ -1,13 +1,10 @@
 .profile-hero {
   display: flex;
+  flex-direction: row;
   align-items: center;
   flex-wrap: wrap;
   gap: 18px;
   padding: 20px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
   min-width: 0;
 }
 
@@ -86,45 +83,11 @@
   gap: 6px;
 }
 
-.profile-card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-
-.profile-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-}
-
-.profile-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-
 .profile-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
-}
-
-.section-title {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.3;
-  letter-spacing: 0.6px;
-  color: var(--text-primary);
 }
 
 .photo-input {
@@ -167,12 +130,6 @@
 
   a {
     color: var(--warning);
-  }
-}
-
-@media (max-width: 1000px) {
-  .profile-grid {
-    grid-template-columns: 1fr;
   }
 }
 

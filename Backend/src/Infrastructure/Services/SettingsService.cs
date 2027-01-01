@@ -164,6 +164,22 @@ public class SettingsService : ISettingsService
                             throw new BusinessRuleException("Uno de los sellos de confianza no es válido.", 400);
                         }
 
+                        if (item.TryGetProperty("icon", out var iconElement) &&
+                            iconElement.ValueKind == JsonValueKind.String)
+                        {
+                            var iconValue = (iconElement.GetString() ?? string.Empty).Trim();
+                            if (iconValue.Length > 500)
+                            {
+                                throw new BusinessRuleException("El icono de un sello de confianza supera el máximo de 500 caracteres.", 400);
+                            }
+
+                            if ((iconValue.StartsWith('/') || iconValue.Contains("://", StringComparison.Ordinal)) &&
+                                !IsSafeLogoUrl(iconValue))
+                            {
+                                throw new BusinessRuleException("La imagen del sello de confianza no es válida.", 400);
+                            }
+                        }
+
                         if (item.TryGetProperty("title", out var titleElement) &&
                             titleElement.ValueKind == JsonValueKind.String &&
                             (titleElement.GetString() ?? string.Empty).Trim().Length > 80)
@@ -312,6 +328,22 @@ public class SettingsService : ISettingsService
 
     public Task<SiteSettingDto> UploadSeoImageAsync(FileUpload file, Guid? userId, CancellationToken ct = default)
         => UploadImageSettingAsync(file, "seo_image", "seo", "seo", userId, ct);
+
+    public async Task<string> UploadTrustBadgeIconAsync(FileUpload file, CancellationToken ct = default)
+    {
+        if (!file.HasFile)
+            throw new BusinessRuleException("Archivo vacío.", 400);
+
+        await using var stream = file.Content;
+        var validated = await ImageFileValidator.ValidateAsync(
+            stream, file.ContentType, file.Length,
+            allowedTypes: ImageFileValidator.LogoMimeTypes,
+            maxSizeBytes: 2 * 1024 * 1024, ct);
+
+        await using var validatedStream = new MemoryStream(validated.Bytes);
+        return await _fileStorage.SaveAsync(
+            validatedStream, $"trust-icon.{validated.Extension}", "trust", ct);
+    }
 
     private async Task<SiteSettingDto> UploadImageSettingAsync(
         FileUpload file, string settingKey, string folder, string baseName,

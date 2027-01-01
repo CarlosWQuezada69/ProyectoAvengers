@@ -7,8 +7,9 @@ import { CartService } from '../../core/services/cart.service';
 import { ProductActionBarService } from '../../core/services/product-action-bar.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ProductDto, ProductListDto } from '../../core/models/product';
-import { IconComponent, type IconName } from '../../shared/icon/icon';
+import { IconComponent, ICON_NAMES, type IconName } from '../../shared/icon/icon';
 import { parseTrustBadges, type TrustBadgeKey } from '../../core/utils/trust-badges';
+import { toAssetUrl } from '../../core/utils/asset-url';
 import { ProductImageFallbackComponent } from '../../shared/components/product-image-fallback/product-image-fallback';
 import { formatPrice } from '../../core/utils/format';
 import { formatTaxRate, resolveTaxRate } from '../../core/utils/quote-calc';
@@ -114,15 +115,19 @@ export class ProductDetailPageComponent {
       limited: product.showLimitedEdition,
       materials: product.showNobleMaterials
     };
-    const icons: Record<TrustBadgeKey, IconName> = {
-      shipping: 'truck',
-      limited: 'star',
-      materials: 'gem'
-    };
-
     return parseTrustBadges(this.catalog.settings()?.product_trust_badges)
       .filter(badge => badge.enabled && productFlags[badge.key] && !!badge.title)
-      .map(badge => ({ ...badge, icon: icons[badge.key] }));
+      .map(badge => {
+        const rawIcon = badge.icon.trim();
+        const isImageIcon = /^(https?:\/\/|\/uploads\/|data:image\/)/i.test(rawIcon);
+        const isSvgIcon = !isImageIcon && ICON_NAMES.has(rawIcon);
+        return {
+          ...badge,
+          iconName: (isSvgIcon ? rawIcon : null) as IconName | null,
+          iconEmoji: !isImageIcon && !isSvgIcon ? (rawIcon || '✨') : '',
+          iconUrl: isImageIcon ? toAssetUrl(rawIcon) : null
+        };
+      });
   });
 
   constructor() {

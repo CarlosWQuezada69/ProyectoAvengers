@@ -3,7 +3,7 @@ namespace ProyectoAvengers.Api.Security;
 public static class RefreshTokenCookie
 {
     public const string Name = "avengers_refresh";
-    public const string Path = "/api/v1/auth";
+    public const string Path = "/api/v1";
     public static readonly TimeSpan Lifetime = TimeSpan.FromDays(7);
 
     private static bool IsSecure(HttpRequest request, IWebHostEnvironment environment)

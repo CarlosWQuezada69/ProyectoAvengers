@@ -113,4 +113,24 @@ public class UsersController : AdminBaseController
 
         return Ok(response);
     }
+
+    [HttpGet("users/{id:guid}/sessions")]
+    [RequirePermission("users.logout-all")]
+    public async Task<ActionResult<List<UserSessionDto>>> GetSessions(Guid id)
+    {
+        var currentRefreshToken = Request.Cookies[RefreshTokenCookie.Name];
+        var sessions = await _userService.GetActiveSessionsAsync(id, currentRefreshToken);
+        if (sessions == null) return NotFound();
+        return Ok(sessions);
+    }
+
+    [HttpDelete("users/{id:guid}/sessions/{sessionId:guid}")]
+    [RequirePermission("users.logout-all")]
+    public async Task<ActionResult> RevokeSession(Guid id, Guid sessionId)
+    {
+        var currentRefreshToken = Request.Cookies[RefreshTokenCookie.Name];
+        var revoked = await _userService.RevokeSessionAsync(id, sessionId, currentRefreshToken);
+        if (!revoked) return NotFound();
+        return NoContent();
+    }
 }

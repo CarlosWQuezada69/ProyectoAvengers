@@ -24,4 +24,10 @@ export class SettingsService {
     fd.append('file', file);
     return this.http.post<SiteSetting>(`${environment.apiUrl}/admin/settings/logo`, fd);
   }
+
+  uploadTrustBadgeIcon(file: File) {
+    const fd = new FormData();
+    fd.append('file', file);
+    return this.http.post<{ url: string }>(`${environment.apiUrl}/admin/settings/trust-badge-icon`, fd);
+  }
 }

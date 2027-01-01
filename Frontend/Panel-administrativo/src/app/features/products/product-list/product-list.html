@@ -1,22 +1,47 @@
-<div class="product-list page-stack">
-  <header class="section-header" reveal variant="fade">
-    <h2>Productos</h2>
-    <div class="header-actions">
-      <div class="search-bar">
-        <input
-          class="search-input"
-          [(ngModel)]="search"
-          placeholder="Buscar productos..."
-          (keyup.enter)="onSearch()"
-        />
-      </div>
-      <div *hasPermission="'products.create'">
-        <app-btn routerLink="/products/new">Nuevo producto</app-btn>
+<div class="product-list bento-page">
+  <section class="bento-card bento-toolbar bento-span-12" reveal variant="fade">
+    <div class="bento-toolbar__leading">
+      <span class="form-section__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+      </span>
+      <div class="bento-toolbar__text">
+        <h3 class="bento-toolbar__title">Productos</h3>
+        <p class="bento-toolbar__desc">Busca, ordena y administra las piezas del catálogo.</p>
       </div>
     </div>
-  </header>
 
-  <div class="table-card" reveal variant="fade">
+    <div class="bento-toolbar__tools">
+      <input
+        class="search-input"
+        [(ngModel)]="search"
+        placeholder="Buscar productos..."
+        (keyup.enter)="onSearch()"
+      />
+      <div *hasPermission="'products.create'">
+        <app-btn routerLink="/products/new" size="sm">
+          <app-icon name="plus" />
+          Nuevo producto
+        </app-btn>
+      </div>
+    </div>
+
+    <div class="bento-toolbar__meta">
+      <span class="bento-stat">
+        <strong>{{ totalCount }}</strong>
+        productos registrados
+      </span>
+    </div>
+  </section>
+
+  <div class="table-card bento-card bento-card--table bento-span-12" reveal variant="fade">
+    <div class="bento-table-head">
+      <span>Catálogo</span>
+      <span>Página <strong>{{ page }}</strong> de {{ totalPages() || 1 }}</span>
+    </div>
     @if (loading()) {
       <div class="table-loading" role="status" aria-label="Cargando productos">
         <div class="spinner"></div>

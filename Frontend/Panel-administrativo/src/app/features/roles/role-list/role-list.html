@@ -1,35 +1,39 @@
-<div class="roles-page page-stack">
-  <header class="section-header" reveal variant="fade">
-    <h2>Roles</h2>
-    <div class="header-actions" *hasPermission="'roles.create'">
-      <app-btn (click)="openCreateModal()">Nuevo rol</app-btn>
-    </div>
-  </header>
-
-  @if (currentUser(); as me) {
-    <div class="access-card" reveal variant="fade">
-      <h3 class="access-title">Mis roles y accesos</h3>
-      <p class="access-user">{{ me.firstName }} {{ me.lastName }} · {{ me.email }}</p>
-      <div class="access-group">
-        <span class="access-label">Roles:</span>
-        <div class="access-chips">
-          @for (role of me.roles; track role) {
-            <app-badge variant="success">{{ role }}</app-badge>
-          }
-        </div>
-      </div>
-      <div class="access-group">
-        <span class="access-label">Permisos ({{ myPermissions().length }}):</span>
-        <div class="access-chips">
-          @for (perm of myPermissions(); track perm) {
-            <span class="perm-chip">{{ perm }}</span>
-          }
-        </div>
+<div class="roles-page bento-page">
+  <section class="bento-card bento-toolbar bento-span-12" reveal variant="fade">
+    <div class="bento-toolbar__leading">
+      <span class="form-section__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+        </svg>
+      </span>
+      <div class="bento-toolbar__text">
+        <h3 class="bento-toolbar__title">Roles</h3>
+        <p class="bento-toolbar__desc">Define perfiles y qué permisos habilita cada uno.</p>
       </div>
     </div>
-  }
 
-  <div class="table-card" reveal [revealDelay]="80">
+    <div class="bento-toolbar__tools">
+      <div *hasPermission="'roles.create'">
+        <app-btn size="sm" type="button" (click)="openCreateModal()">
+          <app-icon name="plus" />
+          Nuevo rol
+        </app-btn>
+      </div>
+    </div>
+
+    <div class="bento-toolbar__meta">
+      <span class="bento-stat">
+        <strong>{{ roles().length }}</strong>
+        roles configurados
+      </span>
+    </div>
+  </section>
+
+  <div class="table-card bento-card bento-card--table bento-span-12" reveal variant="fade">
+    <div class="bento-table-head">
+      <span>Listado de roles</span>
+      <span><strong>{{ roles().length }}</strong> en total</span>
+    </div>
     @if (loading()) {
       <div class="table-loading" role="status" aria-label="Cargando roles">
         <div class="spinner"></div>
@@ -89,6 +93,42 @@
     </table>
     </div>
   </div>
+
+  @if (currentUser(); as me) {
+    <section class="bento-card bento-span-12" reveal [revealDelay]="60">
+      <header class="form-section__head">
+        <span class="form-section__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <div class="form-section__heading">
+          <h3 class="form-section__title">Mis roles y accesos</h3>
+          <p class="form-section__desc">Resumen de tu cuenta y permisos activos.</p>
+        </div>
+      </header>
+      <div class="form-section__body">
+        <p class="access-user">{{ me.firstName }} {{ me.lastName }} · {{ me.email }}</p>
+        <div class="access-group">
+          <span class="access-label">Roles:</span>
+          <div class="access-chips">
+            @for (role of me.roles; track role) {
+              <app-badge variant="success">{{ role }}</app-badge>
+            }
+          </div>
+        </div>
+        <div class="access-group">
+          <span class="access-label">Permisos ({{ myPermissions().length }}):</span>
+          <div class="access-chips">
+            @for (perm of myPermissions(); track perm) {
+              <span class="perm-chip">{{ perm }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  }
 </div>
 
 <app-modal [open]="createOpen()" title="Nuevo rol" size="md" (close)="closeCreateModal()">

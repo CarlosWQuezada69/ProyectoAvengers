@@ -565,6 +565,18 @@
   transform: scale(0.85);
 }
 
+.detail__trust-emoji {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.detail__trust-image {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
+}
+
 .detail__trust-copy {
   display: flex;
   flex-direction: column;
