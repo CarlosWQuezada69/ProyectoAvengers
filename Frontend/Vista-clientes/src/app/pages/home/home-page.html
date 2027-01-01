@@ -100,12 +100,12 @@
   </div>
 </section>
 
-<section class="collections" aria-labelledby="colecciones-title">
+<section class="collections" id="categorias" aria-labelledby="colecciones-title">
   <div class="container">
     <div class="section-head" reveal>
       <div>
-        <p class="section-head__eyebrow">Lo más destacado</p>
-        <h2 id="colecciones-title">Colecciones seleccionadas</h2>
+        <p class="section-head__eyebrow">Explora</p>
+        <h2 id="colecciones-title">Nuestras categorías</h2>
       </div>
       <a class="section-head__link" routerLink="/productos">
         Ver todo
@@ -113,9 +113,9 @@
       </a>
     </div>
 
-    @if (loading()) {
+    @if (categoriesLoading()) {
       <div class="collections__grid" aria-hidden="true">
-        @for (_ of [1, 2, 3, 4, 5, 6, 7, 8]; track $index) {
+        @for (_ of [1, 2, 3, 4]; track $index) {
           <div class="card-skeleton">
             <div class="card-skeleton__media"></div>
             <div class="card-skeleton__lines">
@@ -125,13 +125,42 @@
           </div>
         }
       </div>
+    } @else if (categories().length === 0) {
+      <div class="collections__empty" reveal variant="fade">
+        <app-icon name="gem" size="38"></app-icon>
+        <p>Pronto tendremos nuevas colecciones para ti.</p>
+        <a class="btn btn-gold" routerLink="/productos">Ver catálogo</a>
+      </div>
     } @else {
       <div class="collections__grid stagger" reveal variant="fade">
-        @for (product of featured(); track product.id) {
-          <app-product-card
-            [product]="product"
-            (addRequested)="addToCart($event)"
-          />
+        @for (category of categories(); track category.id; let i = $index) {
+          <a
+            class="category-card"
+            [routerLink]="['/productos']"
+            [queryParams]="{ cat: category.id }"
+            [attr.aria-label]="'Ver productos de ' + category.name"
+          >
+            <span class="category-card__media">
+              <app-product-image-fallback
+                [product]="{ name: category.name }"
+                [imageUrl]="category.imageUrl"
+                [alt]="category.name"
+                [eager]="i < 4"
+              />
+              <span class="category-card__shade" aria-hidden="true"></span>
+            </span>
+            <span class="category-card__body">
+              <span class="category-card__eyebrow">Categoría</span>
+              <span class="category-card__name">{{ category.name }}</span>
+              @if (category.description) {
+                <span class="category-card__desc">{{ category.description }}</span>
+              }
+              <span class="category-card__link">
+                Ver productos
+                <app-icon name="arrow-right" size="14"></app-icon>
+              </span>
+            </span>
+          </a>
         }
       </div>
     }

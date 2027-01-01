@@ -8,7 +8,7 @@
       </span>
       <div class="bento-toolbar__text">
         <h3 class="bento-toolbar__title">Categorías</h3>
-        <p class="bento-toolbar__desc">Organiza las colecciones y su orden dentro del catálogo.</p>
+        <p class="bento-toolbar__desc">Organiza las colecciones, su orden y la foto que se muestra en la tienda.</p>
       </div>
     </div>
 
@@ -53,7 +53,28 @@
         <tbody>
           @for (cat of flatCategories(); track cat.id) {
             <tr>
-              <td>{{ cat.name }}</td>
+              <td>
+                <div class="category-name-cell">
+                  @if (cat.imageUrl) {
+                    <img
+                      class="category-thumb"
+                      [src]="cat.imageUrl | assetUrl"
+                      [alt]="'Foto de ' + cat.name"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <span class="category-thumb category-thumb--empty" aria-hidden="true">
+                      <app-icon name="gem" />
+                    </span>
+                  }
+                  <span class="category-name-copy">
+                    <span>{{ cat.name }}</span>
+                    @if (!cat.imageUrl) {
+                      <span class="category-missing">Falta foto</span>
+                    }
+                  </span>
+                </div>
+              </td>
               <td>{{ cat.slug }}</td>
               <td>{{ cat.displayOrder }}</td>
               <td>
@@ -87,8 +108,34 @@
   </div>
 </div>
 
-<app-modal [open]="modalOpen" [title]="editingCategory ? 'Editar categoría' : 'Nueva categoría'" (close)="modalOpen = false">
+<app-modal [open]="modalOpen" [title]="editingCategory ? 'Editar categoría' : 'Nueva categoría'" (close)="closeModal()">
   <form [formGroup]="form" (ngSubmit)="save()" class="category-form">
+    <div class="form-group category-image-field">
+      <label class="input-label">Foto de la categoría <span class="required-mark">*</span></label>
+      @if (selectedImagePreview(); as preview) {
+        <div class="category-image-preview">
+          <img [src]="preview" alt="Vista previa de la nueva foto de la categoría" />
+        </div>
+      } @else if (editingCategory?.imageUrl) {
+        <div class="category-image-preview">
+          <img [src]="editingCategory!.imageUrl | assetUrl" alt="Foto actual de la categoría" />
+        </div>
+      }
+      <app-uploader
+        [compact]="true"
+        accept="image/jpeg,image/png,image/webp"
+        [maxSizeMb]="5"
+        [label]="hasImage() ? 'Cambiar foto' : 'Subir foto de la categoría'"
+        (filesChange)="onImageSelected($event)"
+      />
+      <p class="category-image-hint">
+        @if (editingCategory?.imageUrl) {
+          Para reemplazar la foto actual, sube una nueva imagen (JPG, PNG o WebP, máx. 5 MB).
+        } @else {
+          La foto es obligatoria (JPG, PNG o WebP, máx. 5 MB). Se mostrará en la tarjeta de la categoría en la tienda.
+        }
+      </p>
+    </div>
     <app-input formControlName="name" label="Nombre" [required]="true" placeholder="Nombre de la categoría" />
     <app-input formControlName="slug" label="Slug" [required]="true" placeholder="nombre-de-la-categoria" />
     <div class="form-group">
@@ -106,8 +153,8 @@
       <span>Activa</span>
     </label>
     <div class="modal-actions">
-      <app-btn variant="secondary" type="button" [disabled]="saving()" (click)="modalOpen = false">Cancelar</app-btn>
-      <app-btn type="submit" [loading]="saving()" [disabled]="form.invalid || saving()">{{ editingCategory ? 'Guardar' : 'Crear' }}</app-btn>
+      <app-btn variant="secondary" type="button" [disabled]="saving()" (click)="closeModal()">Cancelar</app-btn>
+      <app-btn type="submit" [loading]="saving()" [disabled]="form.invalid || saving() || !hasImage()">{{ editingCategory ? 'Guardar' : 'Crear' }}</app-btn>
     </div>
   </form>
 </app-modal>

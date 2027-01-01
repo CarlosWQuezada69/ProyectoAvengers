@@ -1,1 +1,73 @@
 /* El listado y el formulario modal usan el sistema compartido de styles.scss */
+
+.category-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.category-thumb {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.category-thumb--empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+
+.category-thumb--empty app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.category-name-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.category-missing {
+  color: #f0b76a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.category-image-field {
+  gap: 8px;
+}
+
+.required-mark {
+  color: var(--danger);
+}
+
+.category-image-preview {
+  height: 150px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #161618;
+}
+
+.category-image-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.category-image-hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  line-height: 1.45;
+}

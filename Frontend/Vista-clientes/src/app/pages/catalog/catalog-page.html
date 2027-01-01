@@ -1,7 +1,18 @@
 <section class="page-hero" reveal>
   <div class="container">
-    <h1>Colecciones</h1>
-    <p>Joyería de edición limitada inspirada en los héroes más poderosos. Piezas numeradas con acabados premium.</p>
+    @if (selectedCategory()) {
+      <a class="page-hero__back" routerLink="/" fragment="categorias">
+        <app-icon name="arrow-left" size="14"></app-icon>
+        Todas las categorías
+      </a>
+    }
+    <h1>{{ selectedCategory()?.name || 'Colecciones' }}</h1>
+    <p>
+      {{
+        selectedCategory()?.description ||
+          'Joyería de edición limitada inspirada en los héroes más poderosos. Piezas numeradas con acabados premium.'
+      }}
+    </p>
   </div>
 </section>
 

@@ -527,6 +527,125 @@
   gap: 12px;
 }
 
+.collections__grid > .category-card {
+  min-width: 0;
+}
+
+/* Tarjetas de categoría */
+.category-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-soft);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform var(--motion-base-ease),
+    box-shadow var(--motion-base-ease),
+    border-color var(--motion-base-ease);
+}
+
+.category-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #161618;
+}
+
+.category-card__media app-product-image-fallback {
+  transition: transform var(--motion-slow-ease);
+  will-change: transform;
+}
+
+.category-card__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 6, 9, 0) 52%, rgba(6, 6, 9, 0.72) 100%);
+}
+
+.category-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 5px;
+  padding: 14px;
+}
+
+.category-card__eyebrow {
+  color: var(--color-gold);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+}
+
+.category-card__name {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: 1.1px;
+  transition: color var(--motion-fast-ease);
+}
+
+.category-card__desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.category-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+  color: var(--color-gold-bright);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  transition: color var(--motion-fast-ease), gap var(--motion-fast-ease);
+}
+
+.category-card:hover .category-card__name {
+  color: var(--color-gold-bright);
+}
+
+.category-card:hover .category-card__link {
+  gap: 9px;
+}
+
+.collections__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 42px 18px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.collections__empty app-icon {
+  color: var(--color-gold);
+}
+
+.collections__empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
 /* Skeletons con la misma proporción 4:5 que las tarjetas reales */
 .card-skeleton {
   display: flex;
@@ -560,6 +679,19 @@
 
 .card-skeleton__line.short {
   width: 45%;
+}
+
+/* Solo escritorio con puntero fino: elevación + zoom leve */
+@media (hover: hover) and (pointer: fine) {
+  .category-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(var(--color-gold-rgb), 0.34);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .category-card:hover .category-card__media app-product-image-fallback {
+    transform: scale(1.05);
+  }
 }
 
 /* =========================================================
@@ -687,6 +819,28 @@
     gap: 10px;
   }
 
+  .category-card {
+    border-radius: var(--radius-sm);
+  }
+
+  .category-card__body {
+    gap: 4px;
+    padding: 11px;
+  }
+
+  .category-card__name {
+    font-size: 17px;
+  }
+
+  .category-card__desc {
+    font-size: 11px;
+  }
+
+  .category-card__link {
+    padding-top: 7px;
+    font-size: 9px;
+  }
+
   .card-skeleton {
     border-radius: var(--radius-sm);
   }
@@ -756,5 +910,10 @@
   .hero__dot.is-active .hero__dot-fill {
     animation: none;
     transform: scaleX(1);
+  }
+
+  .category-card:hover,
+  .category-card:hover .category-card__media app-product-image-fallback {
+    transform: none;
   }
 }

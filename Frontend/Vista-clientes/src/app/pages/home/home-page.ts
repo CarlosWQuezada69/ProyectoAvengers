@@ -3,12 +3,10 @@ import { Router, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 
 import { CatalogService } from '../../core/services/catalog.service';
-import { CartService } from '../../core/services/cart.service';
 import { AccessibilityService } from '../../core/services/accessibility.service';
-import { ProductListDto } from '../../core/models/product';
+import { CategoryDto } from '../../core/models/category';
 import { SliderItemDto } from '../../core/models/slider';
 import { IconComponent } from '../../shared/icon/icon';
-import { ProductCardComponent } from '../../shared/components/product-card/product-card';
 import { ProductImageFallbackComponent } from '../../shared/components/product-image-fallback/product-image-fallback';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 import { SeoService } from '../../core/services/seo.service';
@@ -60,69 +58,6 @@ const FALLBACK_SLIDES: HeroSlide[] = [
   }
 ];
 
-const FALLBACK_PRODUCTS: ProductListDto[] = [
-  {
-    id: '00000000-0000-4000-8000-000000000001',
-    sku: 'FALLBACK-CA-001',
-    name: 'Colgante Capitán América',
-    slug: 'colgante-capitan-america',
-    price: 149.99,
-    compareAtPrice: null,
-    stock: 12,
-    categoryName: 'Colecciones',
-    isActive: true,
-    isFeatured: true,
-    taxRate: 0.18,
-    primaryImageUrl: null,
-    createdAt: new Date().toISOString()
-  },
-  {
-    id: '00000000-0000-4000-8000-000000000002',
-    sku: 'FALLBACK-AR-002',
-    name: 'Anillo Arc Reactor Iron Man',
-    slug: 'anillo-arc-reactor-iron-man',
-    price: 149.99,
-    compareAtPrice: 179.99,
-    stock: 8,
-    categoryName: 'Colecciones',
-    isActive: true,
-    isFeatured: true,
-    taxRate: 0.18,
-    primaryImageUrl: null,
-    createdAt: new Date().toISOString()
-  },
-  {
-    id: '00000000-0000-4000-8000-000000000003',
-    sku: 'FALLBACK-MT-003',
-    name: 'Brazalete Martillo Thor',
-    slug: 'brazalete-martillo-thor',
-    price: 149.99,
-    compareAtPrice: null,
-    stock: 20,
-    categoryName: 'Colecciones',
-    isActive: true,
-    isFeatured: true,
-    taxRate: 0.18,
-    primaryImageUrl: null,
-    createdAt: new Date().toISOString()
-  },
-  {
-    id: '00000000-0000-4000-8000-000000000004',
-    sku: 'FALLBACK-GI-004',
-    name: 'Colgante Gemas del Infinito',
-    slug: 'colgante-gemas-del-infinito',
-    price: 149.99,
-    compareAtPrice: 189.99,
-    stock: 5,
-    categoryName: 'Colecciones',
-    isActive: true,
-    isFeatured: true,
-    taxRate: 0.18,
-    primaryImageUrl: null,
-    createdAt: new Date().toISOString()
-  }
-];
-
 function toSlide(item: SliderItemDto): HeroSlide {
   const words = item.title.trim().split(/\s+/);
   const line1 = words.slice(0, Math.ceil(words.length / 2)).join(' ');
@@ -145,14 +80,13 @@ const AUTOPLAY_MS = 8000;
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [IconComponent, ProductCardComponent, ProductImageFallbackComponent, RouterLink, DecimalPipe, RevealDirective],
+  imports: [IconComponent, ProductImageFallbackComponent, RouterLink, DecimalPipe, RevealDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-page.html',
   styleUrls: ['./home-page.scss']
 })
 export class HomePageComponent {
   private readonly catalog = inject(CatalogService);
-  private readonly cart = inject(CartService);
   private readonly router = inject(Router);
   private readonly a11y = inject(AccessibilityService);
   private readonly destroyRef = inject(DestroyRef);
@@ -162,8 +96,8 @@ export class HomePageComponent {
   readonly current = signal(0);
   readonly paused = signal(false);
 
-  readonly featured = signal<ProductListDto[]>(FALLBACK_PRODUCTS);
-  readonly loading = signal(true);
+  readonly categories = signal<CategoryDto[]>([]);
+  readonly categoriesLoading = signal(true);
 
   readonly currentSlide = computed(() => this.slides()[this.current()] ?? this.slides()[0]);
 
@@ -205,14 +139,17 @@ export class HomePageComponent {
         this.current.set(0);
         this.resetAutoplay();
       }
-      this.loading.set(false);
     });
 
-    this.catalog.getFeaturedProducts(8).subscribe((products) => {
-      if (products.length > 0) {
-        this.featured.set(products.slice(0, 8));
+    this.catalog.getCategories().subscribe({
+      next: (categories) => {
+        this.categories.set(categories);
+        this.categoriesLoading.set(false);
+      },
+      error: () => {
+        this.categories.set([]);
+        this.categoriesLoading.set(false);
       }
-      this.loading.set(false);
     });
   }
 
@@ -276,10 +213,6 @@ export class HomePageComponent {
 
     event.preventDefault();
     void this.router.navigateByUrl(url);
-  }
-
-  protected addToCart(product: ProductListDto): void {
-    this.cart.add(product);
   }
 
   private step(delta: number): void {

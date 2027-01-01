@@ -18,17 +18,21 @@ public class AdminCategoriesController : AdminBaseController
 
     [HttpPost("categories")]
     [RequirePermission("categories.create")]
-    public async Task<ActionResult<CategoryDto>> CreateCategory([FromBody] CreateCategoryRequest request)
+    public async Task<ActionResult<CategoryDto>> CreateCategory(IFormFile? image, [FromForm] CreateCategoryRequest request)
     {
-        var category = await _categoryService.CreateAsync(request);
+        await using var imageStream = image?.OpenReadStream();
+        var category = await _categoryService.CreateAsync(
+            request, imageStream, image?.FileName, image?.ContentType);
         return Ok(category);
     }
 
     [HttpPut("categories/{id:guid}")]
     [RequirePermission("categories.update")]
-    public async Task<ActionResult<CategoryDto>> UpdateCategory(Guid id, [FromBody] UpdateCategoryRequest request)
+    public async Task<ActionResult<CategoryDto>> UpdateCategory(Guid id, IFormFile? image, [FromForm] UpdateCategoryRequest request)
     {
-        var category = await _categoryService.UpdateAsync(id, request);
+        await using var imageStream = image?.OpenReadStream();
+        var category = await _categoryService.UpdateAsync(
+            id, request, imageStream, image?.FileName, image?.ContentType);
         if (category == null) return NotFound();
         return Ok(category);
     }

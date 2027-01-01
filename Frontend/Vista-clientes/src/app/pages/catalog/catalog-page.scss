@@ -1,3 +1,22 @@
+.page-hero__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--color-gold-bright);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color var(--motion-fast-ease), gap var(--motion-fast-ease);
+}
+
+.page-hero__back:hover {
+  color: #fff;
+  gap: 9px;
+}
+
 .catalog {
   padding-bottom: 24px;
 }

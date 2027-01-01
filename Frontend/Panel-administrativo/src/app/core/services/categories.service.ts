@@ -18,11 +18,11 @@ export class CategoriesService {
     return this.http.get<Category>(`${environment.apiUrl}/categories/${slug}`);
   }
 
-  create(data: Partial<Category>) {
+  create(data: FormData) {
     return this.http.post<Category>(`${environment.apiUrl}/admin/categories`, data);
   }
 
-  update(id: string, data: Partial<Category>) {
+  update(id: string, data: FormData) {
     return this.http.put<Category>(`${environment.apiUrl}/admin/categories/${id}`, data);
   }
 

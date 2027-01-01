@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { CatalogService } from '../../core/services/catalog.service';
@@ -46,7 +46,7 @@ function priceRangeKey(min: number | null, max: number | null): string {
 @Component({
   selector: 'app-catalog-page',
   standalone: true,
-  imports: [IconComponent, ProductCardComponent, RevealDirective],
+  imports: [IconComponent, ProductCardComponent, RevealDirective, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './catalog-page.html',
   styleUrls: ['./catalog-page.scss']
@@ -77,6 +77,9 @@ export class CatalogPageComponent {
 
   readonly categories = signal<CategoryDto[]>([]);
   readonly flatCategories = computed(() => flatten(this.categories()));
+  readonly selectedCategory = computed(
+    () => this.flatCategories().find((item) => item.id === this.categoryId()) ?? null
+  );
 
   readonly result = signal<PagedResult<ProductListDto> | null>(null);
   readonly loading = signal(true);
