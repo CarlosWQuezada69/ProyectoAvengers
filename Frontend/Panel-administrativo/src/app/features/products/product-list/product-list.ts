@@ -28,6 +28,7 @@ export class ProductListComponent implements OnInit {
 
   protected products = signal<Product[]>([]);
   protected loading = signal(true);
+  protected loadError = signal(false);
   protected search = '';
   protected page = 1;
   protected pageSize = 20;
@@ -42,6 +43,7 @@ export class ProductListComponent implements OnInit {
 
   protected loadProducts(): void {
     this.loading.set(true);
+    this.loadError.set(false);
     this.productsService.list({
       search: this.search || undefined,
       page: this.page,
@@ -60,7 +62,13 @@ export class ProductListComponent implements OnInit {
               : 'Aún no hay productos registrados');
           }
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.products.set([]);
+          this.totalCount = 0;
+          this.totalPages.set(0);
+          this.loadError.set(true);
+          this.loading.set(false);
+        },
       });
   }
 

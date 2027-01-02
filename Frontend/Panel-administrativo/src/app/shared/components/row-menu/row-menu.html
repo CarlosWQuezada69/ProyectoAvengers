@@ -1,32 +1,35 @@
-<button
-  type="button"
-  class="icon-btn row-menu__trigger"
-  [attr.aria-label]="label()"
-  [attr.aria-expanded]="open()"
-  aria-haspopup="menu"
-  (click)="toggle($event)"
->
-  <svg
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    stroke="none"
-    aria-hidden="true"
+@if (!inlineMode()) {
+  <button
+    type="button"
+    class="icon-btn row-menu__trigger"
+    [attr.aria-label]="label()"
+    [attr.aria-expanded]="open()"
+    aria-haspopup="menu"
+    (click)="toggle($event)"
   >
-    <circle cx="5" cy="12" r="1.7" />
-    <circle cx="12" cy="12" r="1.7" />
-    <circle cx="19" cy="12" r="1.7" />
-  </svg>
-</button>
-
-@if (open()) {
-  <div
-    #panel
-    class="row-menu__panel"
-    role="menu"
-    [style.top.px]="position().top"
-    [style.left.px]="position().left"
-    (click)="close()"
-  >
-    <ng-content />
-  </div>
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="none"
+      aria-hidden="true"
+    >
+      <circle cx="5" cy="12" r="1.7" />
+      <circle cx="12" cy="12" r="1.7" />
+      <circle cx="19" cy="12" r="1.7" />
+    </svg>
+  </button>
 }
+
+<div
+  #panel
+  [class.row-menu__panel]="!inlineMode()"
+  [class.row-menu__inline]="inlineMode()"
+  [hidden]="!inlineMode() && !open()"
+  [attr.role]="inlineMode() ? 'group' : 'menu'"
+  [attr.aria-label]="inlineMode() ? label() : null"
+  [style.top.px]="inlineMode() ? null : position().top"
+  [style.left.px]="inlineMode() ? null : position().left"
+  (click)="close()"
+>
+  <ng-content />
+</div>

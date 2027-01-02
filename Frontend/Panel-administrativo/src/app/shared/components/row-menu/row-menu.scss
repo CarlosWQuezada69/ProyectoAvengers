@@ -10,3 +10,10 @@
   width: 15px;
   height: 15px;
 }
+
+.row-menu__inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}

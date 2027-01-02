@@ -32,15 +32,3 @@
   max-height: 300px;
   white-space: pre-wrap;
 }
-
-@media (max-width: 640px) {
-  .filters {
-    width: 100%;
-  }
-
-  .filter-input,
-  .filter-input[type='date'] {
-    flex: 1 1 130px;
-    width: auto;
-  }
-}

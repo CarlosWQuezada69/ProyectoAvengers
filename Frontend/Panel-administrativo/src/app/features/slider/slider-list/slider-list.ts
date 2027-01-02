@@ -35,6 +35,7 @@ export class SliderListComponent implements OnInit {
 
   protected items = signal<SliderItem[]>([]);
   protected loading = signal(true);
+  protected loadError = signal(false);
   protected saving = signal(false);
   protected modalOpen = false;
   protected editingItem: SliderItem | null = null;
@@ -54,13 +55,18 @@ export class SliderListComponent implements OnInit {
     this.loadItems();
   }
 
-  private loadItems(): void {
+  protected loadItems(): void {
     this.loading.set(true);
+    this.loadError.set(false);
     this.sliderService.list().subscribe({
       next: data => { this.items.set(data); this.loading.set(false);
         if (data.length === 0) this.toast.info('Aún no hay ítems en el slider');
       },
-      error: () => this.loading.set(false),
+      error: () => {
+        this.items.set([]);
+        this.loadError.set(true);
+        this.loading.set(false);
+      },
     });
   }
 

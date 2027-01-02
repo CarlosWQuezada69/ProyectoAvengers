@@ -29,6 +29,7 @@ export class CategoryListComponent implements OnInit {
 
   protected categories = signal<Category[]>([]);
   protected loading = signal(true);
+  protected loadError = signal(false);
   protected saving = signal(false);
   protected modalOpen = false;
   protected editingCategory: Category | null = null;
@@ -48,15 +49,20 @@ export class CategoryListComponent implements OnInit {
     this.loadCategories();
   }
 
-  private loadCategories(): void {
+  protected loadCategories(): void {
     this.loading.set(true);
+    this.loadError.set(false);
     this.categoriesService.list(true).subscribe({
       next: res => {
         this.categories.set(Array.isArray(res) ? res : (res as any).data ?? []);
         this.loading.set(false);
         if (this.categories().length === 0) this.toast.info('Aún no hay categorías registradas');
       },
-      error: () => this.loading.set(false),
+      error: () => {
+        this.categories.set([]);
+        this.loadError.set(true);
+        this.loading.set(false);
+      },
     });
   }
 

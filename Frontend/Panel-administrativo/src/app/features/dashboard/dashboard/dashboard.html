@@ -98,7 +98,7 @@
               @for (item of lowStock(); track item.productId) {
                 <tr>
                   <td>{{ item.productName }}</td>
-                  <td>
+                  <td data-label="Stock">
                     <app-badge [variant]="item.count === 0 ? 'danger' : 'warning'">
                       {{ item.count }}
                     </app-badge>
@@ -106,7 +106,7 @@
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="2" class="empty">Sin productos con stock bajo</td>
+                  <td colspan="2" class="empty">No hay productos con stock bajo.</td>
                 </tr>
               }
             </tbody>

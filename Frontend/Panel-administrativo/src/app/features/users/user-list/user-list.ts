@@ -30,6 +30,7 @@ export class UserListComponent implements OnInit {
 
   protected users = signal<User[]>([]);
   protected loading = signal(true);
+  protected loadError = signal(false);
   protected search = '';
   protected page = 1;
   protected pageSize = 20;
@@ -48,6 +49,7 @@ export class UserListComponent implements OnInit {
 
   protected loadUsers(): void {
     this.loading.set(true);
+    this.loadError.set(false);
     this.usersService.list({ search: this.search || undefined, page: this.page, pageSize: this.pageSize })
       .subscribe({
         next: res => {
@@ -58,7 +60,12 @@ export class UserListComponent implements OnInit {
               : 'Aún no hay usuarios registrados');
           }
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.users.set([]);
+          this.totalCount.set(0);
+          this.loadError.set(true);
+          this.loading.set(false);
+        },
       });
   }
 

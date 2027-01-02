@@ -17,9 +17,9 @@
 
     <div class="bento-toolbar__tools">
       <div class="filters">
-        <input class="filter-input" [(ngModel)]="entityName" placeholder="Entidad..." />
-        <input class="filter-input" [(ngModel)]="from" type="date" placeholder="Desde" />
-        <input class="filter-input" [(ngModel)]="to" type="date" placeholder="Hasta" />
+        <input class="filter-input" [(ngModel)]="entityName" placeholder="Entidad..." aria-label="Filtrar por entidad" />
+        <input class="filter-input" [(ngModel)]="from" type="date" placeholder="Desde" aria-label="Fecha desde" />
+        <input class="filter-input" [(ngModel)]="to" type="date" placeholder="Hasta" aria-label="Fecha hasta" />
         <app-btn size="sm" type="button" (click)="onFilter()">
           <app-icon name="search" />
           Filtrar
@@ -40,7 +40,7 @@
       <span>Actividad</span>
       <span>Página <strong>{{ page }}</strong> de {{ totalPages() || 1 }}</span>
     </div>
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de auditoría">
     <table class="table">
       <thead>
         <tr>
@@ -48,13 +48,28 @@
         </tr>
       </thead>
       <tbody>
+        @if (loadError) {
+          <tr>
+            <td colspan="5" class="table-error">
+              <div class="table-error__inner">
+                <span class="table-error__icon"><app-icon name="alert" /></span>
+                <span class="table-error__title">No pudimos cargar la auditoría</span>
+                <p class="table-error__desc">Revisa tu conexión o inténtalo de nuevo en unos segundos.</p>
+                <app-btn variant="secondary" size="sm" type="button" (onClick)="loadLogs()">
+                  <app-icon name="refresh" />
+                  Reintentar
+                </app-btn>
+              </div>
+            </td>
+          </tr>
+        } @else {
         @for (log of logs(); track log.id) {
           <tr (click)="toggleExpand(log.id)" class="clickable">
             <td>{{ log.createdAt | date:'medium' }}</td>
-            <td>{{ log.userName || '—' }}</td>
-            <td><app-badge [variant]="actionVariant(log.action)">{{ log.action }}</app-badge></td>
-            <td>{{ log.entityName }}</td>
-            <td>
+            <td data-label="Usuario">{{ log.userName || '—' }}</td>
+            <td data-label="Acción"><app-badge [variant]="actionVariant(log.action)">{{ log.action }}</app-badge></td>
+            <td data-label="Entidad">{{ log.entityName }}</td>
+            <td data-label="Detalles">
               <app-icon [name]="expandedId === log.id ? 'chevron-up' : 'chevron-down'" />
             </td>
           </tr>
@@ -66,7 +81,8 @@
             </tr>
           }
         } @empty {
-          <tr><td colspan="5" class="empty">Sin registros de auditoría</td></tr>
+          <tr><td colspan="5" class="empty">Aún no hay registros de auditoría.</td></tr>
+        }
         }
       </tbody>
     </table>

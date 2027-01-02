@@ -22,6 +22,7 @@ export class AuditLogComponent implements OnInit {
 
   protected logs = signal<AuditLog[]>([]);
   protected loading = true;
+  protected loadError = false;
   protected entityName = '';
   protected from = '';
   protected to = '';
@@ -37,6 +38,7 @@ export class AuditLogComponent implements OnInit {
 
   protected loadLogs(): void {
     this.loading = true;
+    this.loadError = false;
     this.auditService.list({
       entityName: this.entityName,
       from: this.from,
@@ -47,7 +49,13 @@ export class AuditLogComponent implements OnInit {
       next: res => { this.logs.set(res.data); this.totalCount = res.totalCount; this.totalPages.set(res.totalPages); this.loading = false;
         if (res.data.length === 0) this.toast.info('Aún no hay registros de auditoría');
       },
-      error: () => this.loading = false,
+      error: () => {
+        this.logs.set([]);
+        this.totalCount = 0;
+        this.totalPages.set(0);
+        this.loadError = true;
+        this.loading = false;
+      },
     });
   }
 

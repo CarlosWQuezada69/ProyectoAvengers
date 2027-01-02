@@ -42,7 +42,7 @@
         <div class="spinner"></div>
       </div>
     }
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de diapositivas del slider">
       <table class="table">
         <thead>
           <tr>
@@ -53,6 +53,21 @@
           </tr>
         </thead>
         <tbody>
+          @if (loadError()) {
+            <tr>
+              <td colspan="4" class="table-error">
+                <div class="table-error__inner">
+                  <span class="table-error__icon"><app-icon name="alert" /></span>
+                  <span class="table-error__title">No pudimos cargar el slider</span>
+                  <p class="table-error__desc">Revisa tu conexión o inténtalo de nuevo en unos segundos.</p>
+                  <app-btn variant="secondary" size="sm" type="button" (onClick)="loadItems()">
+                    <app-icon name="refresh" />
+                    Reintentar
+                  </app-btn>
+                </div>
+              </td>
+            </tr>
+          } @else {
           @for (item of items(); track item.id) {
             <tr>
               <td class="thumb-cell">
@@ -68,9 +83,9 @@
                   </span>
                 }
               </td>
-              <td>{{ item.title }}</td>
-              <td><app-badge [variant]="item.isActive ? 'success' : 'neutral'">{{ item.isActive ? 'Activo' : 'Inactivo' }}</app-badge></td>
-              <td>
+              <td data-label="Título">{{ item.title }}</td>
+              <td data-label="Estado"><app-badge [variant]="item.isActive ? 'success' : 'neutral'">{{ item.isActive ? 'Activo' : 'Inactivo' }}</app-badge></td>
+              <td data-label="Acciones">
                 <app-row-menu [label]="'Acciones para ' + (item.title || 'este ítem')">
                   <button class="row-menu__item" type="button" role="menuitem" (click)="openEditModal(item)">
                     <app-icon name="edit" />
@@ -86,7 +101,8 @@
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="4" class="empty">Sin ítems en el slider</td></tr>
+            <tr><td colspan="4" class="empty">Aún no hay diapositivas en el slider.</td></tr>
+          }
           }
         </tbody>
       </table>

@@ -33,6 +33,7 @@ export class RoleListComponent implements OnInit {
 
   protected roles = signal<Role[]>([]);
   protected loading = signal(true);
+  protected loadError = signal(false);
 
   protected createOpen = signal(false);
   protected creating = signal(false);
@@ -51,14 +52,19 @@ export class RoleListComponent implements OnInit {
     this.loadRoles();
   }
 
-  private loadRoles(): void {
+  protected loadRoles(): void {
+    this.loadError.set(false);
     this.rolesService.list().subscribe({
       next: data => {
         this.roles.set(data);
         this.loading.set(false);
         if (data.length === 0) this.toast.info('Aún no hay roles registrados');
       },
-      error: () => this.loading.set(false),
+      error: () => {
+        this.roles.set([]);
+        this.loadError.set(true);
+        this.loading.set(false);
+      },
     });
   }
 

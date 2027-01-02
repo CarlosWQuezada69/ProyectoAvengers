@@ -39,7 +39,7 @@
         <div class="spinner"></div>
       </div>
     }
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de categorías">
       <table class="table">
         <thead>
           <tr>
@@ -51,6 +51,21 @@
           </tr>
         </thead>
         <tbody>
+          @if (loadError()) {
+            <tr>
+              <td colspan="5" class="table-error">
+                <div class="table-error__inner">
+                  <span class="table-error__icon"><app-icon name="alert" /></span>
+                  <span class="table-error__title">No pudimos cargar las categorías</span>
+                  <p class="table-error__desc">Revisa tu conexión o inténtalo de nuevo en unos segundos.</p>
+                  <app-btn variant="secondary" size="sm" type="button" (onClick)="loadCategories()">
+                    <app-icon name="refresh" />
+                    Reintentar
+                  </app-btn>
+                </div>
+              </td>
+            </tr>
+          } @else {
           @for (cat of flatCategories(); track cat.id) {
             <tr>
               <td>
@@ -75,14 +90,14 @@
                   </span>
                 </div>
               </td>
-              <td>{{ cat.slug }}</td>
-              <td>{{ cat.displayOrder }}</td>
-              <td>
+              <td data-label="Slug">{{ cat.slug }}</td>
+              <td data-label="Orden">{{ cat.displayOrder }}</td>
+              <td data-label="Estado">
                 <app-badge [variant]="cat.isActive ? 'success' : 'neutral'">
                   {{ cat.isActive ? 'Activa' : 'Inactiva' }}
                 </app-badge>
               </td>
-              <td>
+              <td data-label="Acciones">
                 <app-row-menu [label]="'Acciones para ' + cat.name">
                   <button class="row-menu__item" type="button" role="menuitem" (click)="openEditModal(cat)">
                     <app-icon name="edit" />
@@ -99,8 +114,9 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="empty">Sin categorías</td>
+              <td colspan="5" class="empty">Aún no hay categorías registradas. Crea la primera con “Nueva categoría”.</td>
             </tr>
+          }
           }
         </tbody>
       </table>

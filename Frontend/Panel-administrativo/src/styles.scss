@@ -418,11 +418,63 @@ router-outlet + * {
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   scrollbar-width: thin;
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .table-scroll > .table {
   min-width: 640px;
+}
+
+/* Estados de error dentro de tablas (sin datos por fallo de red/servidor). */
+.table-error {
+  padding: 28px 16px 30px !important;
+  text-align: center !important;
+  white-space: normal;
+}
+
+.table-error__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.table-error__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 50%;
+  background: var(--danger-bg);
+  color: #fca5a5;
+}
+
+.table-error__icon app-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.table-error__title {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.table-error__desc {
+  margin: 0 0 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1836,48 +1888,71 @@ router-outlet + * {
 }
 
 /* ── Menú de acciones de fila «⋯» ──────────────────────────────────────── */
+.row-menu__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1199;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .row-menu__panel {
   position: fixed;
   z-index: 1200;
-  width: 196px;
+  width: 212px;
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, #ffffff 20%);
+  border-radius: 14px;
   background: var(--bg-elevated);
-  box-shadow: var(--shadow-lg);
-  animation: rowMenuIn 0.12s ease;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  animation: rowMenuIn 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top right;
+  overscroll-behavior: contain;
 }
 
 .row-menu__item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 11px;
   width: 100%;
-  min-height: 38px;
-  padding: 8px 10px;
+  min-height: 46px;
+  padding: 10px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
   color: var(--text-primary);
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.3;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition:
     background var(--transition-fast),
-    color var(--transition-fast);
+    color var(--transition-fast),
+    transform var(--transition-fast);
 
   app-icon {
-    width: 15px;
-    height: 15px;
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
     color: var(--text-secondary);
   }
 
   &:hover {
     background: var(--bg-hover);
+  }
+
+  &:active {
+    background: var(--bg-hover);
+    transform: scale(0.985);
   }
 
   &:focus-visible {
@@ -1886,22 +1961,55 @@ router-outlet + * {
   }
 
   &.danger {
+    margin-top: 6px;
     color: #f87171;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 6px;
+      right: 6px;
+      height: 1px;
+      background: var(--border);
+    }
 
     app-icon {
       color: #f87171;
     }
 
-    &:hover {
+    &:hover,
+    &:active {
       background: var(--danger-bg);
     }
+  }
+}
+
+.row-menu__trigger {
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border);
+  color: var(--text-primary);
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+@media (pointer: coarse) {
+  .row-menu__trigger {
+    width: 44px;
+    height: 44px;
   }
 }
 
 @keyframes rowMenuIn {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    transform: translateY(-4px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -2028,11 +2136,34 @@ body.modal-open {
   }
 
   .modal-actions {
-    flex-direction: column-reverse;
+    flex-direction: column;
+    flex-wrap: nowrap;
   }
 
   .modal-actions app-btn,
   .modal-actions app-btn .btn {
+    width: 100%;
+  }
+
+  /* En móvil, las acciones del modal quedan fijas al pie de la hoja. */
+  .modal .modal-actions,
+  .modal .sessions-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 12px -16px 0;
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border);
+    background: var(--bg-elevated);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .modal .modal-actions app-btn,
+  .modal .modal-actions app-btn .btn,
+  .modal .sessions-footer app-btn,
+  .modal .sessions-footer app-btn .btn {
     width: 100%;
   }
 }
@@ -2109,12 +2240,22 @@ body.modal-open {
 
 @media (max-width: 760px) {
   .bento-toolbar {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .bento-toolbar__leading {
+    flex: 0 0 auto;
+    width: 100%;
+    align-items: flex-start;
   }
 
   .bento-toolbar__tools {
     width: 100%;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .bento-toolbar__tools > div,
@@ -2130,8 +2271,235 @@ body.modal-open {
     align-items: stretch;
   }
 
+  /* Los filtros no deben estirarse en columna ni provocar zoom automático en iOS. */
+  .bento-toolbar__tools .search-input,
+  .bento-toolbar__tools .filters .filter-input,
+  .bento-toolbar__tools .filters .filter-input[type='date'] {
+    flex: 0 0 auto;
+    width: 100%;
+    height: 48px;
+    font-size: 16px;
+  }
+
+  .content input:not([type='checkbox']):not([type='radio']),
+  .content select,
+  .content textarea {
+    font-size: 16px;
+  }
+
   .bento-toolbar__meta {
     margin-left: 0;
+  }
+
+  /* En móvil las tablas se apilan como tarjetas: cada fila es una ficha con sus datos etiquetados. */
+  .table-scroll {
+    overflow-x: visible;
+    padding: 12px;
+  }
+
+  .table-scroll > .table {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .table-scroll > .table thead {
+    display: none;
+  }
+
+  .table-scroll > .table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .table-scroll > .table tbody tr {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    overflow: hidden;
+  }
+
+  .table-scroll > .table tbody tr:hover {
+    background: var(--bg-surface);
+  }
+
+  .table-scroll > .table tbody tr.is-me,
+  .table-scroll > .table tbody tr.is-me:hover {
+    background: rgba(var(--accent-rgb), 0.07);
+    border-color: var(--accent-border);
+  }
+
+  .table-scroll > .table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: auto;
+    padding: 9px 12px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .table-scroll > .table tbody td:last-child {
+    width: auto;
+    padding-right: 12px !important;
+    border-bottom: 0;
+    text-align: right;
+  }
+
+  .table-scroll > .table tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    max-width: 45%;
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-align: left;
+  }
+
+  .table-scroll > .table tbody td:first-child {
+    display: block;
+    padding: 12px 12px 10px !important;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.025);
+    text-align: left;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .table-scroll > .table tbody td:first-child::before {
+    display: none;
+  }
+
+  /* La celda de acciones ocupa todo el ancho y muestra botones visibles, sin menú emergente. */
+  .table-scroll > .table tbody td[data-label='Acciones'] {
+    display: block;
+    padding: 10px 12px 12px !important;
+    text-align: left;
+  }
+
+  .table-scroll > .table tbody td[data-label='Acciones']::before {
+    display: block;
+    max-width: none;
+    margin-bottom: 8px;
+  }
+
+  .table-scroll > .table tbody td[data-label='Acciones'] app-row-menu {
+    display: block;
+    width: 100%;
+  }
+
+  .row-menu__inline > * {
+    display: flex;
+    flex: 1 1 128px;
+    min-width: 0;
+  }
+
+  .row-menu__inline .row-menu__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .row-menu__inline .row-menu__item app-icon {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    color: var(--text-secondary);
+  }
+
+  .row-menu__inline .row-menu__item.danger {
+    margin-top: 0;
+    border-color: rgba(248, 113, 113, 0.26);
+    background: rgba(248, 113, 113, 0.08);
+    color: #fca5a5;
+  }
+
+  .row-menu__inline .row-menu__item.danger::before {
+    content: none;
+  }
+
+  .row-menu__inline .row-menu__item.danger app-icon {
+    color: #fca5a5;
+  }
+
+  .row-menu__inline .row-menu__item:active {
+    background: var(--bg-hover);
+  }
+
+  /* La miniatura del slider encabeza la tarjeta en lugar de mostrarse como una fila más. */
+  .table-scroll > .table tbody td.thumb-cell {
+    display: flex;
+    width: auto;
+  }
+
+  .table-scroll > .table tbody td.thumb-cell .thumb {
+    width: 96px;
+    height: 56px;
+  }
+
+  .table-scroll > .table tbody td .roles-list,
+  .table-scroll > .table tbody td .role-users {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .table-scroll > .table tbody td.empty,
+  .table-scroll > .table tbody td.table-error {
+    display: block;
+    padding: 22px 12px !important;
+    border-bottom: 0;
+    text-align: center;
+  }
+
+  .table-scroll > .table tbody td.empty::before,
+  .table-scroll > .table tbody td.table-error::before {
+    display: none;
+  }
+
+  .table-scroll > .table tbody tr.expanded-row {
+    margin-top: -4px;
+    background: var(--bg-primary);
+  }
+
+  .table-scroll > .table tbody tr.expanded-row td {
+    display: block;
+    padding: 0 !important;
+    text-align: left;
+    border-bottom: 0;
+  }
+
+  .table-scroll > .table tbody tr.expanded-row td::before {
+    display: none;
+  }
+
+  .changes-json {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .table-error {
+    padding: 22px 12px !important;
   }
 
   .session-row {

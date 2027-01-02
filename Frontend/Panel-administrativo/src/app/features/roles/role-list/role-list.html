@@ -39,7 +39,7 @@
         <div class="spinner"></div>
       </div>
     }
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de roles">
     <table class="table">
       <thead>
         <tr>
@@ -47,12 +47,27 @@
         </tr>
       </thead>
       <tbody>
+        @if (loadError()) {
+          <tr>
+            <td colspan="5" class="table-error">
+              <div class="table-error__inner">
+                <span class="table-error__icon"><app-icon name="alert" /></span>
+                <span class="table-error__title">No pudimos cargar los roles</span>
+                <p class="table-error__desc">Revisa tu conexión o inténtalo de nuevo en unos segundos.</p>
+                <app-btn variant="secondary" size="sm" type="button" (onClick)="loadRoles()">
+                  <app-icon name="refresh" />
+                  Reintentar
+                </app-btn>
+              </div>
+            </td>
+          </tr>
+        } @else {
         @for (role of roles(); track role.id) {
           <tr>
             <td class="role-name">{{ role.name }}</td>
-            <td>{{ role.description }}</td>
-            <td><app-badge variant="info">{{ role.permissionIds?.length ?? 0 }}</app-badge></td>
-            <td>
+            <td data-label="Descripción">{{ role.description }}</td>
+            <td data-label="Permisos"><app-badge variant="info">{{ role.permissionIds?.length ?? 0 }}</app-badge></td>
+            <td data-label="Usuarios con este rol">
               @if (role.users?.length) {
                 <div class="role-users">
                   @for (u of role.users; track u.id) {
@@ -66,7 +81,7 @@
                 <span class="muted">Sin usuarios</span>
               }
             </td>
-            <td>
+            <td data-label="Acciones">
               <app-row-menu [label]="'Acciones para el rol ' + role.name">
                 <a [routerLink]="['/roles', role.id]" class="row-menu__item" role="menuitem">
                   <app-icon name="edit" />
@@ -87,7 +102,8 @@
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="5" class="empty">Sin roles</td></tr>
+          <tr><td colspan="5" class="empty">Aún no hay roles configurados.</td></tr>
+        }
         }
       </tbody>
     </table>

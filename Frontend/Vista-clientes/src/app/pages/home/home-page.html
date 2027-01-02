@@ -125,6 +125,14 @@
           </div>
         }
       </div>
+    } @else if (categoriesError()) {
+      <div class="collections__empty" role="alert" reveal variant="fade">
+        <app-icon name="alert-triangle" size="38"></app-icon>
+        <p>No pudimos cargar las categorías en este momento.</p>
+        <button class="btn btn-gold" type="button" (click)="retryCategories()">
+          Reintentar
+        </button>
+      </div>
     } @else if (categories().length === 0) {
       <div class="collections__empty" reveal variant="fade">
         <app-icon name="gem" size="38"></app-icon>

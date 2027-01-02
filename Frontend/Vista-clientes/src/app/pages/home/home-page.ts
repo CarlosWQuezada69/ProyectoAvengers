@@ -98,6 +98,7 @@ export class HomePageComponent {
 
   readonly categories = signal<CategoryDto[]>([]);
   readonly categoriesLoading = signal(true);
+  readonly categoriesError = signal(false);
 
   readonly currentSlide = computed(() => this.slides()[this.current()] ?? this.slides()[0]);
 
@@ -141,6 +142,16 @@ export class HomePageComponent {
       }
     });
 
+    this.loadCategories();
+  }
+
+  protected retryCategories(): void {
+    this.loadCategories();
+  }
+
+  private loadCategories(): void {
+    this.categoriesLoading.set(true);
+    this.categoriesError.set(false);
     this.catalog.getCategories().subscribe({
       next: (categories) => {
         this.categories.set(categories);
@@ -148,6 +159,7 @@ export class HomePageComponent {
       },
       error: () => {
         this.categories.set([]);
+        this.categoriesError.set(true);
         this.categoriesLoading.set(false);
       }
     });

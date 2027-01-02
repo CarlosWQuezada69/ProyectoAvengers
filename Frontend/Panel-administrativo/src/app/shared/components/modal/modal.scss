@@ -88,17 +88,70 @@
 }
 
 @media (max-width: 640px) {
-  .modal-close {
-    width: 44px;
-    height: 44px;
+  .modal-backdrop {
+    align-items: flex-end;
+    justify-content: stretch;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: fadeIn 0.18s ease;
+  }
+
+  .modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: 22px 22px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    overflow: hidden;
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
+    animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .modal::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 40px;
+    height: 4px;
+    margin: 9px auto 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
   }
 
   .modal-header {
-    padding: 10px 12px 10px 16px;
+    flex: 0 0 auto;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 12px 12px 18px;
+  }
+
+  .modal-title {
+    padding-top: 10px;
+    font-size: 13.5px;
+    letter-spacing: 0.4px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .modal-close {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
   }
 
   .modal-body {
-    padding: 14px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 16px 16px 0;
   }
 }
 
@@ -110,4 +163,16 @@
 @keyframes scaleIn {
   from { transform: scale(0.97); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(28px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop,
+  .modal {
+    animation: none;
+  }
 }
